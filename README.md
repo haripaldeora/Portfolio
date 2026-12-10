@@ -2,7 +2,7 @@
 
 My personal site, covering my research, projects and skills in bioinformatics and computational immunology.
 
-**Live site:** add the Vercel link here after deploying.
+**Live site:** [haripal-deora.vercel.app](https://haripal-deora.vercel.app)
 
 ## Edit the content
 
@@ -44,9 +44,7 @@ python3 -m http.server 8000
 3. Leave **Framework Preset** on **Other**, with no build command or output directory, and click **Deploy**.
 4. From then on, every push to `main` redeploys the site automatically.
 
-To get a nicer address, such as `haripal-deora.vercel.app`, rename the project in Vercel's settings.
-
-After deploying, open `index.html` and change `assets/og-image.png` in the `og:image` tag to the full address (for example `https://haripal-deora.vercel.app/assets/og-image.png`) so link previews on LinkedIn show the image.
+This site is deployed as the Vercel project `haripal-deora`. If the address ever changes, update the `canonical`, `og:url` and `og:image` tags in `index.html` so link previews on LinkedIn keep working.
 
 ## What's in the repo
 

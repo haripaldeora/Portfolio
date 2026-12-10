@@ -1,0 +1,135 @@
+/* Builds the page from window.PORTFOLIO (js/data.js). */
+(function () {
+  "use strict";
+
+  var data = window.PORTFOLIO;
+  if (!data) return;
+
+  function el(tag, attrs, children) {
+    var node = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      if (attrs[k] === undefined || attrs[k] === null || attrs[k] === false) return;
+      if (k === "className") node.className = attrs[k];
+      else node.setAttribute(k, attrs[k]);
+    });
+    [].concat(children || []).forEach(function (child) {
+      if (child === null || child === undefined || child === "") return;
+      node.appendChild(typeof child === "string" ? document.createTextNode(child) : child);
+    });
+    return node;
+  }
+
+  // Turns "**bold**" into <strong>bold</strong>; everything else stays plain text.
+  function rich(text) {
+    var frag = document.createDocumentFragment();
+    String(text).split(/(\*\*[^*]+\*\*)/g).forEach(function (part) {
+      if (!part) return;
+      if (/^\*\*[^*]+\*\*$/.test(part)) frag.appendChild(el("strong", {}, part.slice(2, -2)));
+      else frag.appendChild(document.createTextNode(part));
+    });
+    return frag;
+  }
+
+  function span(start, end) {
+    return [start, end].filter(Boolean).join(" – ");
+  }
+
+  function points(list) {
+    if (!list || !list.length) return null;
+    return el("ul", { className: "points" }, list.map(function (p) { return el("li", {}, rich(p)); }));
+  }
+
+  function external(href, label, className) {
+    var isMail = href.indexOf("mailto:") === 0;
+    var isLocal = !/^https?:/.test(href);
+    return el("a", {
+      href: href,
+      className: className,
+      target: isMail || isLocal ? null : "_blank",
+      rel: isMail || isLocal ? null : "noopener",
+    }, label);
+  }
+
+  function fill(id, nodes) {
+    var target = document.getElementById(id);
+    if (!target) return;
+    [].concat(nodes).forEach(function (n) { if (n) target.appendChild(n); });
+  }
+
+  var links = data.links || {};
+
+  // Hero
+  window.renderLogo(document.getElementById("logo"), data.logo);
+  fill("intro", rich(data.intro));
+
+  var actions = [];
+  if (links.email) actions.push(external("mailto:" + links.email, "Email me", "button"));
+  if (links.linkedin) actions.push(external(links.linkedin, "LinkedIn", "text-link"));
+  if (links.github) actions.push(external(links.github, "GitHub", "text-link"));
+  if (links.resume) actions.push(external(links.resume, "Résumé (PDF)", "text-link"));
+  fill("actions", actions);
+
+  // Research
+  fill("research-list", (data.experience || []).map(function (job) {
+    return el("article", { className: "entry" }, [
+      el("p", { className: "meta" }, span(job.start, job.end)),
+      el("h3", {}, job.role),
+      el("p", { className: "org" }, [job.org, job.team, job.place].filter(Boolean).join(", ")),
+      points(job.points),
+    ]);
+  }));
+
+  // Projects
+  fill("project-list", (data.projects || []).map(function (project) {
+    var l = project.links || {};
+    var projectLinks = [
+      l.code && external(l.code, "Code on GitHub", "text-link"),
+      l.demo && external(l.demo, "Live demo", "text-link"),
+      l.report && external(l.report, "Report", "text-link"),
+    ].filter(Boolean);
+
+    return el("article", { className: "project" }, [
+      project.context ? el("p", { className: "meta" }, project.context) : null,
+      el("h3", {}, [project.title, project.status ? el("span", { className: "status" }, project.status) : null]),
+      points(project.points),
+      project.tools && project.tools.length ? el("p", { className: "tools" }, project.tools.join(", ")) : null,
+      projectLinks.length ? el("p", { className: "project-links" }, projectLinks) : null,
+    ]);
+  }));
+
+  // Skills
+  fill("skill-list", (data.skills || []).map(function (s) {
+    return el("div", { className: "skill" }, [el("dt", {}, s.group), el("dd", {}, s.items.join(", "))]);
+  }));
+
+  // Education
+  fill("education-list", (data.education || []).map(function (ed) {
+    return el("article", { className: "entry" }, [
+      el("p", { className: "meta" }, span(ed.start, ed.end)),
+      el("h3", {}, ed.degree),
+      el("p", { className: "org" }, [ed.school, ed.place].filter(Boolean).join(", ")),
+      ed.gpa ? el("p", { className: "detail" }, "GPA " + ed.gpa) : null,
+      ed.courses && ed.courses.length
+        ? el("p", { className: "detail courses" }, [el("span", {}, "Courses: "), ed.courses.join(", ")])
+        : null,
+    ]);
+  }));
+
+  // Contact
+  var contact = [];
+  if (links.email) {
+    contact.push(el("p", { className: "contact-note" }, "Email is the quickest way to reach me."));
+    contact.push(el("p", { className: "contact-email-line" }, external("mailto:" + links.email, links.email, "contact-email")));
+  }
+  var others = [
+    links.linkedin && external(links.linkedin, "LinkedIn", "text-link"),
+    links.github && external(links.github, "GitHub", "text-link"),
+    links.resume && external(links.resume, "Résumé (PDF)", "text-link"),
+  ].filter(Boolean);
+  if (others.length) contact.push(el("ul", { className: "contact-links" }, others.map(function (a) { return el("li", {}, a); })));
+  if (data.location) contact.push(el("p", { className: "where" }, "Based in " + data.location + "."));
+  fill("contact-body", contact);
+
+  // Footer
+  fill("footer-name", document.createTextNode("© " + new Date().getFullYear() + " " + data.name));
+})();

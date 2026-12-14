@@ -3,17 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Haripal Deora | Bioinformatics &amp; Computational Immunology</title>
-  <meta name="description" content="Haripal Deora is a bioinformatics MS student at Northeastern University who analyzes TCR repertoires, single-cell transcriptomes and spatial proteomics to find tumor antigens at Dana-Farber and the Broad Institute.">
-  <meta name="theme-color" content="#16132B">
+  <title>Haripal Deora | Computational Biologist</title>
+  <meta name="description" content="Haripal Deora is a computational biologist and bioinformatics MS student at Northeastern University who analyzes TCR repertoires, single-cell transcriptomes and spatial proteomics to find tumor antigens at Dana-Farber and the Broad Institute.">
+  <meta name="theme-color" content="#f6f6fa">
+
+  <!-- Apply the saved light/dark choice before the page draws, so it never flashes. -->
+  <script>
+    try {
+      if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");
+    } catch (e) {}
+  </script>
 
   <link rel="canonical" href="https://haripal-deora.vercel.app/">
 
   <!-- Link previews (LinkedIn, Slack, iMessage). These need full addresses. -->
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://haripal-deora.vercel.app/">
-  <meta property="og:title" content="Haripal Deora | Bioinformatics &amp; Computational Immunology">
-  <meta property="og:description" content="TCR repertoires, single-cell transcriptomics and tumor-antigen discovery in multiple myeloma.">
+  <meta property="og:title" content="Haripal Deora | Computational Biologist">
+  <meta property="og:description" content="Bioinformatics, single-cell genomics and computational immunology: TCR repertoires and tumor-antigen discovery in multiple myeloma.">
   <meta property="og:image" content="https://haripal-deora.vercel.app/assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -28,7 +35,6 @@
   <a class="skip" href="#main">Skip to content</a>
 
   <header class="site-header wrap">
-    <h1 class="site-name"><a href="#top">Haripal Deora</a></h1>
     <nav aria-label="Sections">
       <ul>
         <li><a href="#research">Research</a></li>
@@ -38,23 +44,22 @@
         <li><a href="#contact">Contact</a></li>
       </ul>
     </nav>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
+      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+      </svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+        <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+    </button>
   </header>
 
   <main id="main">
-    <section class="hero wrap" id="top" aria-label="Introduction">
-      <figure class="logo" id="logo">
-        <div class="logo-grid">
-          <div class="logo-axis" aria-hidden="true"></div>
-          <svg class="logo-svg" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMax meet"></svg>
-          <ol class="logo-positions" aria-hidden="true"></ol>
-        </div>
-        <figcaption>
-          <span class="logo-caption">The tallest letter in each column spells my first name. H, A, R, I, P, A and L are all amino-acid codes.
-            <span class="hint-hover">Point at a column to see its residues.</span><span class="hint-touch">Tap a column to see its residues.</span></span>
-          <span class="logo-readout" hidden></span>
-        </figcaption>
-      </figure>
-
+    <section class="hero wrap" id="top" aria-labelledby="hero-name">
+      <h1 class="hero-name" id="hero-name">Haripal Deora</h1>
+      <p class="hero-role" id="hero-role">Computational Biologist</p>
+      <p class="hero-focus" id="hero-focus">Bioinformatics, single-cell genomics and computational immunology</p>
       <p class="lead" id="intro"></p>
       <div class="actions" id="actions"></div>
     </section>
@@ -95,8 +100,6 @@
   </noscript>
 
   <script src="js/data.js"></script>
-  <script src="js/glyphs.js"></script>
-  <script src="js/logo.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

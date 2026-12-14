@@ -8,7 +8,10 @@
   Wrap words in **double asterisks** to make them bold.
 */
 window.PORTFOLIO = {
+  // The top of the page: your name, your title, and one line on what you work on.
   name: "Haripal Deora",
+  role: "Computational Biologist",
+  focus: "Bioinformatics, single-cell genomics and computational immunology",
   location: "Boston, MA",
 
   intro:
@@ -22,19 +25,6 @@ window.PORTFOLIO = {
     github: "https://github.com/haripaldeora",
     resume: "", // e.g. "assets/Haripal_Deora_Resume.pdf" (put the PDF in assets/)
   },
-
-  // The sequence logo at the top. Each column lists residue frequencies that
-  // add up to 1. The most frequent residue sits on top, so the top row spells
-  // HARIPAL. Column height is the information content in bits.
-  logo: [
-    { H: 0.86, Y: 0.08, N: 0.06 },
-    { A: 0.62, S: 0.22, G: 0.16 },
-    { R: 0.78, K: 0.22 },
-    { I: 0.58, V: 0.27, L: 0.15 },
-    { P: 0.94, A: 0.06 },
-    { A: 0.55, T: 0.25, S: 0.2 },
-    { L: 0.66, M: 0.18, F: 0.16 },
-  ],
 
   experience: [
     {

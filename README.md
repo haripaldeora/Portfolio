@@ -8,6 +8,8 @@ My personal site, covering my research, projects and skills in bioinformatics an
 
 Everything on the page comes from [`js/data.js`](js/data.js). Open it, change the text, save and commit. You don't need to touch the HTML.
 
+The top of the page shows `name`, `role` (Computational Biologist) and `focus` from `data.js`.
+
 ### Add a project
 
 Copy this block into the `projects` list in `js/data.js`, with the newest project at the top:
@@ -46,21 +48,19 @@ python3 -m http.server 8000
 
 This site is deployed as the Vercel project `haripal-deora`. If the address ever changes, update the `canonical`, `og:url` and `og:image` tags in `index.html` so link previews on LinkedIn keep working.
 
+## Light and dark mode
+
+The site opens in light mode. The round button in the top-right corner switches to dark mode, and the visitor's browser remembers the choice. Both sets of colors are at the top of `css/styles.css`: `:root` for light and `:root[data-theme="dark"]` for dark.
+
 ## What's in the repo
 
 ```
 index.html        page structure and link-preview tags
-css/styles.css    all styling
+css/styles.css    all styling, including the light and dark colors
 js/data.js        all the content (edit this one)
-js/main.js        builds the page from data.js
-js/logo.js        draws the HARIPAL sequence logo
-js/glyphs.js      letter outlines for the logo, generated from Archivo
+js/main.js        builds the page from data.js and runs the light/dark button
 assets/           fonts, favicon and link-preview image
 ```
-
-## About the logo
-
-The top of the page is a protein sequence logo. Each column's height is its information content in bits (log2(20) minus the Shannon entropy), and each letter's height is its frequency times the column height. Colors follow residue chemistry: basic residues are blue, polar residues green and hydrophobic residues light. The frequencies are illustrative. The consensus spells HARIPAL because every letter of the name is a one-letter amino-acid code. You can change the frequencies in the `logo` section of `js/data.js`.
 
 ## Credits
 

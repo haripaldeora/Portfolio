@@ -58,8 +58,44 @@
 
   var links = data.links || {};
 
+  // Light / dark mode. The saved choice is applied in index.html before the
+  // page draws; this keeps the button, its label and the browser bar in step.
+  var root = document.documentElement;
+  var toggle = document.getElementById("theme-toggle");
+  var themeColor = document.querySelector('meta[name="theme-color"]');
+
+  function applyTheme(theme) {
+    var dark = theme === "dark";
+    if (dark) root.setAttribute("data-theme", "dark");
+    else root.removeAttribute("data-theme");
+    var label = dark ? "Switch to light mode" : "Switch to dark mode";
+    if (toggle) {
+      toggle.setAttribute("aria-label", label);
+      toggle.setAttribute("title", label);
+    }
+    if (themeColor) themeColor.setAttribute("content", dark ? "#16132b" : "#f6f6fa");
+  }
+
+  applyTheme(root.getAttribute("data-theme") === "dark" ? "dark" : "light");
+  if (toggle) {
+    toggle.addEventListener("click", function () {
+      var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      applyTheme(next);
+      try { localStorage.setItem("theme", next); } catch (e) {}
+    });
+  }
+
   // Hero
-  window.renderLogo(document.getElementById("logo"), data.logo);
+  // A line left as "" in data.js is hidden.
+  function setText(id, text) {
+    var node = document.getElementById(id);
+    if (!node || text === undefined) return;
+    if (text) node.textContent = text;
+    else node.hidden = true;
+  }
+  setText("hero-name", data.name);
+  setText("hero-role", data.role);
+  setText("hero-focus", data.focus);
   fill("intro", rich(data.intro));
 
   var actions = [];

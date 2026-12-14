@@ -10,7 +10,7 @@ Everything on the page comes from [`js/data.js`](js/data.js). Open it, change th
 
 The top of the page shows `name`, `role` (the line in italics) and `intro` from `data.js`, with Figure 1 beside them.
 
-**Figure 1** draws the `toolkit` groups as a segmented tissue section: every tool becomes one cell, colored by its group, and `at` sets where each group sits in the picture (0 to 1 across, 0 to 1 down). Visitors can point at or tap a group to list its tools. The drawing code is in `js/toolkit.js`.
+**Figure 1** is a small multiplexed-imaging viewer built from the `toolkit` groups: every tool becomes one cell, colored by its group, and `at` sets where each group sits in the picture (0 to 1 across, 0 to 1 down). It has three views (Stained, Fluorescence and Segmentation), reveals itself with a laser-style scan the first time it comes into view, and when a visitor points at or taps a group it draws that group's nearest-neighbor graph and lists its tools. The drawing code is in `js/toolkit.js`.
 
 The **About** section shows `photo` and the paragraphs in `about`.
 
@@ -65,7 +65,7 @@ index.html        page structure and link-preview tags
 css/styles.css    all styling, including the light and dark colors
 js/data.js        all the content (edit this one)
 js/main.js        builds the page from data.js and runs the light/dark button
-js/toolkit.js     draws Figure 1, the toolkit as a tissue section
+js/toolkit.js     draws Figure 1, the toolkit as a tissue image viewer
 assets/           photo, logos, fonts, favicon and link-preview image
 ```
 

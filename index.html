@@ -67,6 +67,14 @@
       </div>
 
       <figure class="toolkit" id="toolkit">
+        <div class="toolkit-bar">
+          <span class="toolkit-status" aria-hidden="true"><span class="led"></span><span class="status-text">ROI 01</span></span>
+          <div class="mode-switch" role="group" aria-label="Image view">
+            <button type="button" data-mode="stained" aria-pressed="true">Stained</button>
+            <button type="button" data-mode="fluor" aria-pressed="false">Fluorescence</button>
+            <button type="button" data-mode="mask" aria-pressed="false">Segmentation</button>
+          </div>
+        </div>
         <div class="tissue">
           <svg class="tissue-svg" id="tissue-svg" viewBox="0 0 600 440" role="img" aria-labelledby="tissue-title">
             <title id="tissue-title">My toolkit drawn as a segmented tissue section, with one cell per tool, grouped by domain</title>

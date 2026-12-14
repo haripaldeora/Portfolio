@@ -1,12 +1,20 @@
 /*
-  Figure 1: the toolkit drawn as a segmented tissue section.
+  Figure 1: the toolkit as a small multiplexed-imaging viewer.
 
-  The cells are a Voronoi tessellation of evenly spread points, computed here
-  with no library. Each tool in data.js `toolkit` gets one cell near its
-  group's position; the cells left over are unlabeled tissue. Point at or tap
-  a cell (or a group's label) to highlight the group and list its tools in
-  the caption. The layout uses a fixed random seed, so it is the same on
-  every visit.
+  The tissue is a Voronoi tessellation of evenly spread points, computed here
+  with no library and a fixed random seed (the same picture on every visit).
+  Each tool in data.js `toolkit` becomes one cell near its group's position;
+  the cells left over are unlabeled tissue.
+
+  Three views, like an imaging viewer: Stained (a stained slide),
+  Fluorescence (glowing channels on black) and Segmentation (whole-cell and
+  nuclear outlines, the way Mesmer output is usually shown). The view
+  follows the site's light/dark theme until a visitor picks one.
+
+  On first view the image is "acquired" by a laser line scanning down the
+  tissue, as in imaging mass cytometry. Pointing at or tapping a group lifts
+  it, fades the rest, draws its nearest-neighbour graph (the kind PhenoGraph
+  builds before clustering) and lists its tools in the caption.
 */
 (function () {
   "use strict";
@@ -24,15 +32,19 @@
   var labelLayer = document.getElementById("tissue-labels");
   var legend = document.getElementById("toolkit-legend");
   var caption = document.getElementById("toolkit-caption");
+  var modeButtons = figure.querySelectorAll(".mode-switch button");
   var NS = "http://www.w3.org/2000/svg";
   var W = 600;
   var H = 440;
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function svgEl(tag, attrs) {
     var node = document.createElementNS(NS, tag);
     Object.keys(attrs).forEach(function (k) { node.setAttribute(k, attrs[k]); });
     return node;
   }
+
+  function fmt(p) { return p[0].toFixed(1) + " " + p[1].toFixed(1); }
 
   // Seeded random numbers (mulberry32).
   function seeded(seed) {
@@ -44,6 +56,8 @@
     };
   }
   var rand = seeded(20261214);
+
+  // ---------------------------------------------------------------- geometry
 
   // Keep the part of a polygon where a*x + b*y <= c.
   function clip(poly, a, b, c) {
@@ -69,10 +83,8 @@
     for (var j = 0; j < sites.length && poly.length > 2; j++) {
       if (j === i) continue;
       var sj = sites[j];
-      var a = sj[0] - si[0];
-      var b = sj[1] - si[1];
-      var c = (sj[0] * sj[0] + sj[1] * sj[1] - si[0] * si[0] - si[1] * si[1]) / 2;
-      poly = clip(poly, a, b, c);
+      poly = clip(poly, sj[0] - si[0], sj[1] - si[1],
+        (sj[0] * sj[0] + sj[1] * sj[1] - si[0] * si[0] - si[1] * si[1]) / 2);
     }
     return poly;
   }
@@ -92,44 +104,8 @@
     return [cx / (6 * area), cy / (6 * area)];
   }
 
-  // 1. Spread points evenly: random start, then a few rounds of Lloyd relaxation.
-  var toolCount = groups.reduce(function (n, g) { return n + (g.tools || []).length; }, 0);
-  var siteCount = Math.max(toolCount + 90, Math.round(toolCount * 3));
-  var sites = [];
-  for (var n = 0; n < siteCount; n++) sites.push([rand() * W, rand() * H]);
-  var cells = [];
-  for (var round = 0; round < 4; round++) {
-    cells = sites.map(function (_, i) { return voronoiCell(sites, i); });
-    if (round < 3) sites = cells.map(centroid);
-  }
-
-  // 2. Each group takes the free cells nearest its position (biggest groups
-  //    first); a little jitter keeps the clusters from looking like circles.
-  var owner = sites.map(function () { return null; });
-  groups
-    .map(function (g, gi) { return gi; })
-    .sort(function (a, b) { return (groups[b].tools || []).length - (groups[a].tools || []).length; })
-    .forEach(function (gi) {
-      var g = groups[gi];
-      var at = g.at || [0.5, 0.5];
-      var cx = at[0] * W;
-      var cy = at[1] * H;
-      var free = [];
-      sites.forEach(function (s, i) {
-        if (!owner[i]) free.push([Math.hypot(s[0] - cx, s[1] - cy) + rand() * 22, i]);
-      });
-      free.sort(function (a, b) { return a[0] - b[0]; });
-      (g.tools || []).forEach(function (tool, t) {
-        if (free[t]) owner[free[t][1]] = { g: gi, t: t };
-      });
-    });
-
-  // 3. Draw. Light mode styles it like a stained slide, dark mode like a
-  //    fluorescence image (see css/styles.css); the shapes are the same.
-  function fmt(p) { return p[0].toFixed(1) + " " + p[1].toFixed(1); }
-
   // Shrink a cell toward its centre (the gaps are the membranes), wobble the
-  // corners a little, and round them off so the cells look organic.
+  // corners a little and round them off, so the cells look organic.
   function cellPath(poly, centre, k, radius) {
     var pts = poly.map(function (p) {
       return [
@@ -155,8 +131,37 @@
     return d + "Z";
   }
 
-  // Shared definitions: a shaded fill per group, one for plain tissue, a glow
-  // for fluorescence mode and a soft vignette like microscope illumination.
+  // 1. Spread points evenly: random start, then a few rounds of Lloyd relaxation.
+  var toolCount = groups.reduce(function (n, g) { return n + (g.tools || []).length; }, 0);
+  var siteCount = Math.max(toolCount + 90, Math.round(toolCount * 3));
+  var sites = [];
+  for (var n = 0; n < siteCount; n++) sites.push([rand() * W, rand() * H]);
+  var cells = [];
+  for (var round = 0; round < 4; round++) {
+    cells = sites.map(function (_, i) { return voronoiCell(sites, i); });
+    if (round < 3) sites = cells.map(centroid);
+  }
+
+  // 2. Each group takes the free cells nearest its position (biggest groups
+  //    first); a little jitter keeps the clusters from looking like circles.
+  var owner = sites.map(function () { return null; });
+  groups
+    .map(function (g, gi) { return gi; })
+    .sort(function (a, b) { return (groups[b].tools || []).length - (groups[a].tools || []).length; })
+    .forEach(function (gi) {
+      var at = groups[gi].at || [0.5, 0.5];
+      var free = [];
+      sites.forEach(function (s, i) {
+        if (!owner[i]) free.push([Math.hypot(s[0] - at[0] * W, s[1] - at[1] * H) + rand() * 22, i]);
+      });
+      free.sort(function (a, b) { return a[0] - b[0]; });
+      (groups[gi].tools || []).forEach(function (tool, t) {
+        if (free[t]) owner[free[t][1]] = { g: gi, t: t };
+      });
+    });
+
+  // ------------------------------------------------------------- definitions
+
   var defs = svgEl("defs", {});
   function shade(id, colour) {
     var grad = svgEl("radialGradient", { id: id, cx: "0.4", cy: "0.36", r: "0.78" });
@@ -180,9 +185,26 @@
   vignette.appendChild(svgEl("stop", { offset: "0.55", "class": "vig-in" }));
   vignette.appendChild(svgEl("stop", { offset: "1", "class": "vig-out" }));
   defs.appendChild(vignette);
+
+  // The scan reveal: everything is clipped to a rectangle that grows downward.
+  var scanClip = svgEl("clipPath", { id: "tk-scan" });
+  var scanRect = svgEl("rect", { x: 0, y: 0, width: W, height: reduceMotion ? H : 0 });
+  scanClip.appendChild(scanRect);
+  defs.appendChild(scanClip);
+
+  var beam = svgEl("linearGradient", { id: "tk-beam", x1: "0", y1: "0", x2: "0", y2: "1" });
+  beam.appendChild(svgEl("stop", { offset: "0", "class": "beam-0" }));
+  beam.appendChild(svgEl("stop", { offset: "1", "class": "beam-1" }));
+  defs.appendChild(beam);
   svg.appendChild(defs);
 
-  svg.appendChild(svgEl("rect", { "class": "tissue-ground", x: 0, y: 0, width: W, height: H }));
+  // ------------------------------------------------------------------- tissue
+
+  var content = svgEl("g", { "class": "tissue-content" });
+  if (!reduceMotion) content.setAttribute("clip-path", "url(#tk-scan)");
+  svg.appendChild(content);
+
+  content.appendChild(svgEl("rect", { "class": "tissue-ground", x: 0, y: 0, width: W, height: H }));
 
   // Faint extracellular fibres running between the cells.
   var fibres = svgEl("g", { "class": "fibres" });
@@ -190,14 +212,16 @@
     var x0 = rand() * W, y0 = rand() * H;
     var ang = rand() * Math.PI;
     var len = 160 + rand() * 260;
-    var x3 = x0 + Math.cos(ang) * len, y3 = y0 + Math.sin(ang) * len;
     var bend = (rand() - 0.5) * 120;
+    var cosA = Math.cos(ang), sinA = Math.sin(ang);
     fibres.appendChild(svgEl("path", {
-      d: "M" + fmt([x0, y0]) + "C" + fmt([x0 + Math.cos(ang) * len * 0.33 - Math.sin(ang) * bend, y0 + Math.sin(ang) * len * 0.33 + Math.cos(ang) * bend]) +
-        " " + fmt([x0 + Math.cos(ang) * len * 0.66 + Math.sin(ang) * bend, y0 + Math.sin(ang) * len * 0.66 - Math.cos(ang) * bend]) + " " + fmt([x3, y3]),
+      d: "M" + fmt([x0, y0]) +
+        "C" + fmt([x0 + cosA * len * 0.33 - sinA * bend, y0 + sinA * len * 0.33 + cosA * bend]) +
+        " " + fmt([x0 + cosA * len * 0.66 + sinA * bend, y0 + sinA * len * 0.66 - cosA * bend]) +
+        " " + fmt([x0 + cosA * len, y0 + sinA * len]),
     }));
   }
-  svg.appendChild(fibres);
+  content.appendChild(fibres);
 
   var tissue = svgEl("g", { "class": "tissue-bg" });
   var groupLayers = groups.map(function (g, gi) {
@@ -208,26 +232,25 @@
   var bounds = groups.map(function () { return { x0: W, y0: H, x1: 0, y1: 0, sx: 0, n: 0 }; });
   var toolCells = groups.map(function () { return []; });
   var toolCentres = groups.map(function () { return []; });
+  var toolNuclei = groups.map(function () { return []; });
+  var SCAN_MS = 1900;
 
-  // Reveal order: plain tissue first, then each group grows outward from its middle.
-  var groupOrder = groups.map(function (g, gi) { return gi; });
-  var rankInGroup = {};
-  groupOrder.forEach(function (gi) {
-    var at = groups[gi].at || [0.5, 0.5];
-    var mine = [];
-    owner.forEach(function (own, i) {
-      if (own && own.g === gi) mine.push([Math.hypot(sites[i][0] - at[0] * W, sites[i][1] - at[1] * H), i]);
-    });
-    mine.sort(function (a, b) { return a[0] - b[0]; }).forEach(function (m, rank) { rankInGroup[m[1]] = rank; });
-  });
+  // When (0 to 1) the eased scan line reaches a given height (0 to 1).
+  function scanTimeAt(p) {
+    return p < 0.5 ? Math.sqrt(p / 2) : 1 - Math.sqrt((1 - p) / 2);
+  }
 
   cells.forEach(function (poly, i) {
     if (poly.length < 3) return;
     var centre = centroid(poly);
     var own = owner[i];
     var cellG = svgEl("g", { "class": own ? "cell tool" : "cell" });
-    var delay = own ? 380 + own.g * 110 + rankInGroup[i] * 32 : Math.round(rand() * 420);
-    cellG.setAttribute("style", "--d:" + delay + "ms");
+    // Tool cells pop in as the scan line passes them; plain cells get a hue
+    // for the instance colours in the Segmentation view.
+    var style = own
+      ? "--d:" + Math.max(0, Math.round(scanTimeAt(centre[1] / H) * SCAN_MS) - 40) + "ms"
+      : "--h:" + Math.round(rand() * 360);
+    cellG.setAttribute("style", style);
     cellG.appendChild(svgEl("path", {
       "class": "membrane",
       d: cellPath(poly, centre, own ? 0.84 : 0.88, own ? 9 : 7),
@@ -255,6 +278,7 @@
     groupLayers[own.g].appendChild(cellG);
     toolCells[own.g][own.t] = cellG;
     toolCentres[own.g][own.t] = centre;
+    toolNuclei[own.g][own.t] = [nx, ny];
     var b = bounds[own.g];
     poly.forEach(function (p) {
       b.x0 = Math.min(b.x0, p[0]); b.x1 = Math.max(b.x1, p[0]);
@@ -264,9 +288,46 @@
     b.n += 1;
   });
 
-  svg.appendChild(tissue);
-  groupLayers.forEach(function (layer) { svg.appendChild(layer); });
-  svg.appendChild(svgEl("rect", { "class": "vignette", x: 0, y: 0, width: W, height: H, fill: "url(#tk-vignette)" }));
+  content.appendChild(tissue);
+  groupLayers.forEach(function (layer) { content.appendChild(layer); });
+
+  // Nearest-neighbour graph per group: each cell joins its 3 closest cells
+  // in the same group (duplicates removed). Drawn when the group is active.
+  var knnLayers = toolNuclei.map(function (nuclei, gi) {
+    var layer = svgEl("g", { "class": "knn", "data-g": gi });
+    layer.setAttribute("style", "--c:" + groups[gi].color);
+    var seen = {};
+    nuclei.forEach(function (p, a) {
+      if (!p) return;
+      nuclei
+        .map(function (q, b) { return q && b !== a ? [Math.hypot(q[0] - p[0], q[1] - p[1]), b] : null; })
+        .filter(Boolean)
+        .sort(function (u, v) { return u[0] - v[0]; })
+        .slice(0, 3)
+        .forEach(function (e) {
+          var key = Math.min(a, e[1]) + "-" + Math.max(a, e[1]);
+          if (seen[key]) return;
+          seen[key] = true;
+          var q = nuclei[e[1]];
+          layer.appendChild(svgEl("line", {
+            x1: p[0].toFixed(1), y1: p[1].toFixed(1), x2: q[0].toFixed(1), y2: q[1].toFixed(1), pathLength: "1",
+          }));
+        });
+    });
+    nuclei.forEach(function (p) {
+      if (p) layer.appendChild(svgEl("circle", { "class": "node", cx: p[0].toFixed(1), cy: p[1].toFixed(1), r: "2.6" }));
+    });
+    content.appendChild(layer);
+    return layer;
+  });
+
+  content.appendChild(svgEl("rect", { "class": "vignette", x: 0, y: 0, width: W, height: H, fill: "url(#tk-vignette)" }));
+
+  // The laser line: a bright edge with a soft glow trailing above it.
+  var scanLine = svgEl("g", { "class": "scan-line" });
+  scanLine.appendChild(svgEl("rect", { x: 0, y: -22, width: W, height: 22, fill: "url(#tk-beam)" }));
+  scanLine.appendChild(svgEl("rect", { "class": "scan-edge", x: 0, y: -1.5, width: W, height: 1.5 }));
+  if (!reduceMotion) svg.appendChild(scanLine);
 
   // A tag that names the tool under the pointer (or the tapped cell).
   var tip = document.createElement("span");
@@ -275,12 +336,11 @@
   tip.hidden = true;
   labelLayer.parentNode.appendChild(tip);
 
-  // 4. Group labels over the picture (wide figures) and as chips below it (narrow ones).
-  //    Each label goes above or below its group, whichever covers fewer cells
-  //    of other groups and fewer labels already placed.
+  // ------------------------------------------------------------------ labels
+  // Each label goes above or below its group, whichever covers fewer cells of
+  // other groups and fewer labels already placed (and never the scale bar).
   var centres = [];
   owner.forEach(function (own, i) { if (own) centres.push({ g: own.g, p: centroid(cells[i]) }); });
-  // The scale bar sits in the bottom-left corner; keep labels off it.
   var placed = [{ x0: 0, x1: 100, y0: H - 48, y1: H }];
 
   function labelBox(name, x, y, above) {
@@ -302,6 +362,13 @@
     return c;
   }
 
+  function dotEl() {
+    var dot = document.createElement("span");
+    dot.className = "dot";
+    dot.setAttribute("aria-hidden", "true");
+    return dot;
+  }
+
   var labels = [];
   var chips = [];
   groups.forEach(function (g, gi) {
@@ -310,16 +377,14 @@
     var x = b.sx / b.n;
     var up = labelBox(g.name, x, b.y0 - 4, true);
     var down = labelBox(g.name, x, b.y1 + 2, false);
-    var above = cost(up, gi) <= cost(down, gi) + 4; // prefer above unless below is clearly better
+    var above = cost(up, gi) <= cost(down, gi) + 4;
     var box = above ? up : down;
     placed.push(box);
+
     var label = document.createElement("button");
     label.type = "button";
     label.className = "tissue-label" + (above ? "" : " below");
-    var labelDot = document.createElement("span");
-    labelDot.className = "dot";
-    labelDot.setAttribute("aria-hidden", "true");
-    label.appendChild(labelDot);
+    label.appendChild(dotEl());
     label.appendChild(document.createTextNode(g.name));
     label.style.setProperty("--c", g.color);
     label.style.left = (((box.x0 + box.x1) / 2) / W) * 100 + "%";
@@ -336,24 +401,63 @@
     chip.style.setProperty("--c", g.color);
     chip.setAttribute("aria-pressed", "false");
     chip.dataset.g = gi;
-    var dot = document.createElement("span");
-    dot.className = "dot";
-    dot.setAttribute("aria-hidden", "true");
-    chip.appendChild(dot);
+    chip.appendChild(dotEl());
     chip.appendChild(document.createTextNode(g.name));
     li.appendChild(chip);
     legend.appendChild(li);
     chips[gi] = chip;
   });
 
-  // 5. Caption and highlighting.
+  // ------------------------------------------------------------------- views
+
+  var VIEWS = ["stained", "fluor", "mask"];
+  var chosenView = null; // set once a visitor picks a view
+
+  function themeView() {
+    return document.documentElement.getAttribute("data-theme") === "dark" ? "fluor" : "stained";
+  }
+
+  function setView(view, animate) {
+    if (VIEWS.indexOf(view) < 0) view = "stained";
+    var apply = function () {
+      figure.setAttribute("data-mode", view);
+      modeButtons.forEach(function (btn) {
+        btn.setAttribute("aria-pressed", btn.getAttribute("data-mode") === view ? "true" : "false");
+      });
+    };
+    if (!animate || reduceMotion) {
+      apply();
+      return;
+    }
+    figure.classList.add("switching");
+    setTimeout(function () {
+      apply();
+      figure.classList.remove("switching");
+    }, 160);
+  }
+
+  modeButtons.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      chosenView = btn.getAttribute("data-mode");
+      setView(chosenView, true);
+    });
+  });
+
+  // Follow the site theme until the visitor picks a view.
+  setView(themeView(), false);
+  new MutationObserver(function () {
+    if (!chosenView) setView(themeView(), true);
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+  // --------------------------------------------------- caption and highlight
+
   function defaultCaption() {
     caption.textContent = "";
     var strong = document.createElement("strong");
     strong.textContent = "Figure 1.";
     caption.appendChild(strong);
     caption.appendChild(document.createTextNode(
-      " My toolkit drawn as a segmented tissue section, like the spatial proteomics images I analyze: " +
+      " My toolkit as a multiplexed tissue image, like the spatial proteomics data I analyze: " +
       "each cell is a tool or method I work with, grouped by domain. Hover or tap a cell type to list it."
     ));
   }
@@ -389,6 +493,7 @@
     shown = key;
     figure.classList.toggle("is-active", !!cur);
     groupLayers.forEach(function (layer, gi) { layer.classList.toggle("on", !!cur && cur.g === gi); });
+    knnLayers.forEach(function (layer, gi) { layer.classList.toggle("on", !!cur && cur.g === gi); });
     [labels, chips].forEach(function (list) {
       list.forEach(function (btn, gi) {
         if (!btn) return;
@@ -485,15 +590,50 @@
 
   defaultCaption();
 
-  // Play the reveal once, when the figure first comes into view.
-  function play() { figure.classList.add("play"); }
-  if ("IntersectionObserver" in window) {
+  // --------------------------------------------------------- the scan reveal
+
+  var statusText = figure.querySelector(".status-text");
+  function setStatus(text) { if (statusText) statusText.textContent = text; }
+
+  function finishScan() {
+    setStatus("ROI 01");
+    scanRect.setAttribute("height", H);
+    content.removeAttribute("clip-path");
+    if (scanLine.parentNode) scanLine.parentNode.removeChild(scanLine);
+    figure.classList.add("scanned");
+  }
+
+  function play() {
+    if (figure.classList.contains("play")) return;
+    figure.classList.add("play");
+    if (reduceMotion) {
+      finishScan();
+      return;
+    }
+    setStatus("Scanning ROI 01");
+    var start = null;
+    function step(now) {
+      if (start === null) start = now;
+      var t = Math.min(1, (now - start) / SCAN_MS);
+      var eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      var y = eased * H;
+      scanRect.setAttribute("height", y.toFixed(1));
+      scanLine.setAttribute("transform", "translate(0 " + y.toFixed(1) + ")");
+      if (t < 1) requestAnimationFrame(step);
+      else finishScan();
+    }
+    requestAnimationFrame(step);
+  }
+
+  if (reduceMotion) {
+    finishScan();
+  } else if ("IntersectionObserver" in window) {
     var seen = new IntersectionObserver(function (entries) {
       if (entries.some(function (e) { return e.isIntersecting; })) {
         play();
         seen.disconnect();
       }
-    }, { threshold: 0.25 });
+    }, { threshold: 0.3 });
     seen.observe(figure);
   } else {
     play();

@@ -104,26 +104,54 @@
     if (text) node.textContent = text;
     else node.hidden = true;
   }
-  setText("hero-name", data.name);
-  setText("hero-role", data.role);
-  setText("hero-focus", data.focus);
 
-  var photo = document.getElementById("hero-photo");
-  if (photo && data.photo !== undefined) {
-    if (!data.photo) photo.hidden = true;
-    else {
-      if (photo.getAttribute("src") !== data.photo) photo.setAttribute("src", data.photo);
-      photo.setAttribute("alt", data.name || "");
+  // The name is set on two lines: first name, then the rest.
+  var nameNode = document.getElementById("hero-name");
+  if (nameNode && data.name) {
+    var parts = String(data.name).trim().split(/\s+/);
+    nameNode.textContent = "";
+    nameNode.appendChild(el("span", {}, parts.shift()));
+    if (parts.length) {
+      nameNode.appendChild(document.createTextNode(" "));
+      nameNode.appendChild(el("span", {}, parts.join(" ")));
     }
   }
+  setText("hero-role", data.role);
   fill("intro", rich(data.intro));
 
   var actions = [];
-  if (links.email) actions.push(external("mailto:" + links.email, "Email me", "button"));
-  if (links.linkedin) actions.push(external(links.linkedin, "LinkedIn", "text-link"));
-  if (links.github) actions.push(external(links.github, "GitHub", "text-link"));
-  if (links.resume) actions.push(external(links.resume, "Résumé (PDF)", "text-link"));
+  if ((data.projects || []).length) actions.push(el("a", { href: "#projects", className: "button" }, "See my projects"));
+  if (links.email) actions.push(external("mailto:" + links.email, "Email me", "button button-outline"));
+  if (links.resume) actions.push(external(links.resume, "Download résumé", "button button-outline"));
   fill("actions", actions);
+
+  // "Boston, MA. GitHub, LinkedIn" under the buttons.
+  var heroLinks = [
+    links.github && external(links.github, "GitHub", "inline-link"),
+    links.linkedin && external(links.linkedin, "LinkedIn", "inline-link"),
+  ].filter(Boolean);
+  var linkLine = [];
+  if (data.location) linkLine.push(document.createTextNode(data.location + ". "));
+  heroLinks.forEach(function (a, i) {
+    if (i) linkLine.push(document.createTextNode(", "));
+    linkLine.push(a);
+  });
+  fill("hero-links", linkLine);
+
+  // About: photo beside a few paragraphs.
+  var aboutPhoto = document.getElementById("about-photo");
+  if (aboutPhoto && data.photo !== undefined) {
+    if (!data.photo) aboutPhoto.hidden = true;
+    else {
+      if (aboutPhoto.getAttribute("src") !== data.photo) aboutPhoto.setAttribute("src", data.photo);
+      aboutPhoto.setAttribute("alt", data.name || "");
+    }
+  }
+  fill("about-text", (data.about || []).map(function (p) { return el("p", {}, rich(p)); }));
+  if (!(data.about || []).length) {
+    var aboutSection = document.getElementById("about");
+    if (aboutSection) aboutSection.hidden = true;
+  }
 
   // Research: one card per role. The logo repeats the organization named in
   // the text, so it is hidden from screen readers.

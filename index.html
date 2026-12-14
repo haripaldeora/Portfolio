@@ -37,6 +37,7 @@
   <header class="site-header wrap">
     <nav aria-label="Sections">
       <ul>
+        <li><a href="#about">About</a></li>
         <li><a href="#research">Research</a></li>
         <li><a href="#projects">Projects</a></li>
         <li><a href="#skills">Skills</a></li>
@@ -58,13 +59,32 @@
   <main id="main">
     <section class="hero wrap" id="top" aria-labelledby="hero-name">
       <div class="hero-text">
-        <h1 class="hero-name" id="hero-name">Haripal Deora</h1>
-        <p class="hero-role" id="hero-role">Computational Biologist</p>
-        <p class="hero-focus" id="hero-focus">Bioinformatics, single-cell genomics and computational immunology</p>
+        <h1 class="hero-name" id="hero-name"><span>Haripal</span> <span>Deora</span></h1>
+        <p class="hero-role" id="hero-role">Computational biologist and bioinformatician</p>
         <p class="lead" id="intro"></p>
         <div class="actions" id="actions"></div>
+        <p class="hero-links" id="hero-links"></p>
       </div>
-      <img class="hero-photo" id="hero-photo" src="assets/haripal-deora.jpg" alt="Haripal Deora" width="640" height="800" fetchpriority="high">
+
+      <figure class="toolkit" id="toolkit">
+        <div class="tissue">
+          <svg class="tissue-svg" id="tissue-svg" viewBox="0 0 600 440" role="img" aria-labelledby="tissue-title">
+            <title id="tissue-title">My toolkit drawn as a segmented tissue section, with one cell per tool, grouped by domain</title>
+          </svg>
+          <div class="tissue-labels" id="tissue-labels"></div>
+          <div class="scale-bar" aria-hidden="true"><span></span>50 µm</div>
+        </div>
+        <ul class="toolkit-legend" id="toolkit-legend" aria-label="Tool groups"></ul>
+        <figcaption class="toolkit-caption" id="toolkit-caption" aria-live="polite"></figcaption>
+      </figure>
+    </section>
+
+    <section class="section wrap" id="about" aria-labelledby="about-title">
+      <div class="section-head">
+        <h2 id="about-title">About</h2>
+        <img class="about-photo" id="about-photo" src="assets/haripal-deora.jpg" alt="Haripal Deora" width="640" height="800" loading="lazy">
+      </div>
+      <div class="section-body about-text" id="about-text"></div>
     </section>
 
     <section class="section wrap" id="research" aria-labelledby="research-title">
@@ -104,5 +124,6 @@
 
   <script src="js/data.js"></script>
   <script src="js/main.js"></script>
+  <script src="js/toolkit.js"></script>
 </body>
 </html>

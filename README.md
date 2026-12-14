@@ -8,7 +8,11 @@ My personal site, covering my research, projects and skills in bioinformatics an
 
 Everything on the page comes from [`js/data.js`](js/data.js). Open it, change the text, save and commit. You don't need to touch the HTML.
 
-The top of the page shows `name`, `role` (Computational Biologist), `focus` and `photo` from `data.js`.
+The top of the page shows `name`, `role` (the line in italics) and `intro` from `data.js`, with Figure 1 beside them.
+
+**Figure 1** draws the `toolkit` groups as a segmented tissue section: every tool becomes one cell, colored by its group, and `at` sets where each group sits in the picture (0 to 1 across, 0 to 1 down). Visitors can point at or tap a group to list its tools. The drawing code is in `js/toolkit.js`.
+
+The **About** section shows `photo` and the paragraphs in `about`.
 
 Each Research card takes a `logo` (an image in `assets/logos/`), short `points` and skill `tags`. Leave `logo` as `""` to show the organization's name instead.
 
@@ -61,6 +65,7 @@ index.html        page structure and link-preview tags
 css/styles.css    all styling, including the light and dark colors
 js/data.js        all the content (edit this one)
 js/main.js        builds the page from data.js and runs the light/dark button
+js/toolkit.js     draws Figure 1, the toolkit as a tissue section
 assets/           photo, logos, fonts, favicon and link-preview image
 ```
 

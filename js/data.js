@@ -8,17 +8,65 @@
   Wrap words in **double asterisks** to make them bold.
 */
 window.PORTFOLIO = {
-  // The top of the page: your name, your title, and one line on what you work on.
+  // The top of the page: your name, the line in italics under it, and a short intro.
   name: "Haripal Deora",
-  role: "Computational Biologist",
-  focus: "Bioinformatics, single-cell genomics and computational immunology",
-  photo: "assets/haripal-deora.jpg", // leave "" to hide the photo
+  role: "Computational biologist and bioinformatician",
   location: "Boston, MA",
 
   intro:
-    "I'm a bioinformatics MS student at Northeastern University, graduating in December 2026. " +
-    "At Dana-Farber Cancer Institute and the Broad Institute, I analyze T-cell receptor repertoires, " +
-    "single-cell transcriptomes and spatial proteomics data to find tumor antigens in multiple myeloma.",
+    "I look for tumor antigens and tumor-reactive T cells in multiple myeloma using single-cell, " +
+    "TCR and spatial proteomics data, and I build the reproducible pipelines that run that work. " +
+    "Currently a bioinformatics research co-op at Dana-Farber Cancer Institute, a research affiliate " +
+    "at the Broad Institute, and an MS Bioinformatics student at Northeastern University.",
+
+  // Figure 1 at the top: your toolkit drawn as a segmented tissue section.
+  // Each tool becomes one cell. `at` is where the group sits in the picture
+  // (0 to 1 across, 0 to 1 down). Add or remove tools freely.
+  toolkit: [
+    {
+      name: "Genomics & RNA-seq",
+      color: "#1f9d6a",
+      at: [0.19, 0.75],
+      tools: ["Bulk RNA-seq", "STAR", "Salmon", "Bowtie2", "BWA-MEM", "SAMtools", "GATK", "VarScan2", "FreeBayes", "DESeq2", "GSEA", "clusterProfiler", "FastQC", "MultiQC"],
+    },
+    {
+      name: "Single-cell & TCR",
+      color: "#1f7fc4",
+      at: [0.18, 0.31],
+      tools: ["scRNA-seq", "TCR-seq", "GLIPH2", "tcrdist3", "arcasHLA", "OLGA", "VDJdb", "Scanpy", "Seurat", "HLA genotyping"],
+    },
+    {
+      name: "ML & statistics",
+      color: "#5b5fd6",
+      at: [0.51, 0.76],
+      tools: ["Python", "R", "SQL", "scikit-learn", "PCA", "UMAP", "Random forest", "Logistic regression", "ROC-AUC", "AlphaFold"],
+    },
+    {
+      name: "Pipelines & cloud",
+      color: "#d4582a",
+      at: [0.82, 0.75],
+      tools: ["Nextflow", "Snakemake", "Docker", "Singularity", "Conda", "Google Cloud", "HPC", "Bash", "Git"],
+    },
+    {
+      name: "Spatial proteomics",
+      color: "#c98500",
+      at: [0.82, 0.31],
+      tools: ["Imaging mass cytometry", "Mesmer", "Otsu & Yen thresholding", "Feature extraction", "PhenoGraph", "Nimbus", "Cell-type annotation"],
+    },
+    {
+      name: "Tumor antigens",
+      color: "#c2459e",
+      at: [0.5, 0.29],
+      tools: ["Tumor-vs-normal DE", "Pseudobulk", "Bayesian modeling", "GTEx filtering", "HLA binding", "Peptide prediction"],
+    },
+  ],
+
+  // The About section: your photo and a few paragraphs in your own voice.
+  photo: "assets/haripal-deora.jpg", // leave "" to hide the photo
+  about: [
+    "I work where immunology meets data. I started with a BSc and a postgraduate diploma in bioinformatics at CVM University in Gujarat, India, then came to Boston for an MS in Bioinformatics at Northeastern University. Today I analyze T-cell receptor repertoires, single-cell transcriptomes and spatial proteomics data at Dana-Farber Cancer Institute and the Broad Institute, looking for tumor-associated antigens and tumor-reactive T cells in multiple myeloma and its precursor conditions.",
+    "I care about analyses that other people can trust and rerun, so I put as much work into reproducible pipelines on Google Cloud as into the biology. Beyond my research, I've built RNA-seq and variant-calling pipelines and screened protein structures with AlphaFold. I graduate in December 2026 and I'm always happy to connect about computational biology and bioinformatics roles.",
+  ],
 
   links: {
     email: "deora.h@northeastern.edu",

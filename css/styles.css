@@ -37,6 +37,9 @@
   --card: #ffffff;
   --card-tint: #e9eefb;
   --card-side: #e9eefb;
+  --card-side-2: #f8ecf2;
+  --tag-2: #f2dfea;
+  --card-tint-2: #f7e8f0;
   --tag: #e3e8f8;
   --tissue-fill: #f4f4f9;
   --tissue-edge: #dcdbe8;
@@ -63,6 +66,9 @@
   --card: #1c1937;
   --card-tint: #262253;
   --card-side: #211d43;
+  --card-side-2: #2a1c3e;
+  --tag-2: #3b2652;
+  --card-tint-2: #2e1f48;
   --tag: #2d2957;
   --tissue-fill: #211e3d;
   --tissue-edge: #2f2b52;
@@ -556,6 +562,14 @@ button:focus-visible {
     top: 32px;
     align-self: start;
   }
+  /* Experience: heading above, cards across the full width. */
+  .section.section-stacked {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+  .section.section-stacked > h2 {
+    position: static;
+  }
 }
 
 .section-body {
@@ -616,9 +630,9 @@ button:focus-visible {
   font-weight: 600;
 }
 
-/* Research cards: logo and dates on the side, details and skill tags beside them */
+/* Experience cards: logo and dates on the side, details and skill tags beside them */
 
-#research-list {
+#experience-list {
   container-type: inline-size;
 }
 
@@ -743,6 +757,30 @@ button:focus-visible {
   .xp-main {
     padding: 30px 34px 32px;
   }
+}
+
+/* Full-width cards (like the example): a roomier side panel and a bigger logo. */
+@container (min-width: 980px) {
+  .xp {
+    grid-template-columns: 300px minmax(0, 1fr);
+  }
+  .xp-side {
+    padding: 26px 24px;
+  }
+  .xp-logo {
+    height: 160px;
+    padding: 18px 20px;
+  }
+  .xp-main {
+    padding: 34px 40px 36px;
+  }
+}
+
+/* Every other card gets a soft rose tint instead of indigo. */
+.xp:nth-child(even) {
+  --card-side: var(--card-side-2);
+  --card-tint: var(--card-tint-2);
+  --tag: var(--tag-2);
 }
 
 .xp-points {

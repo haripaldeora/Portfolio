@@ -153,9 +153,9 @@
     if (aboutSection) aboutSection.hidden = true;
   }
 
-  // Research: one card per role. The logo repeats the organization named in
+  // Experience: one card per role. The logo repeats the organization named in
   // the text, so it is hidden from screen readers.
-  fill("research-list", (data.experience || []).map(function (job, i) {
+  fill("experience-list", (data.experience || []).map(function (job, i) {
     var badge = job.logo
       ? el("img", { src: job.logo, alt: "", loading: "lazy", decoding: "async" })
       : el("span", { className: "xp-org-name" }, job.org);

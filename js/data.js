@@ -75,7 +75,7 @@ window.PORTFOLIO = {
     resume: "", // e.g. "assets/Haripal_Deora_Resume.pdf" (put the PDF in assets/)
   },
 
-  // Research cards. `logo` is an image in assets/logos/ (leave "" to show the
+  // Experience cards. `logo` is an image in assets/logos/ (leave "" to show the
   // name instead). `tags` are the skill pills at the bottom of each card.
   experience: [
     {

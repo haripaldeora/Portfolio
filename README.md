@@ -14,7 +14,7 @@ The top of the page shows `name`, `role` (the line in italics) and `intro` from 
 
 The **About** section shows `photo` and the paragraphs in `about`.
 
-Each Research card takes a `logo` (an image in `assets/logos/`), short `points` and skill `tags`. Leave `logo` as `""` to show the organization's name instead.
+Each Experience card takes a `logo` (an image in `assets/logos/`), short `points` and skill `tags`. Leave `logo` as `""` to show the organization's name instead.
 
 ### Add a project
 

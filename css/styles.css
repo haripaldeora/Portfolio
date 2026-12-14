@@ -34,6 +34,9 @@
   --accent-hover: #2f3fbf;
   --on-accent: #ffffff;
   --badge: #1d7f5c;
+  --card: #ffffff;
+  --card-side: #eef0fa;
+  --tag: #e7e9f9;
 
   --sans: "Archivo", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --serif: "Newsreader", Georgia, "Times New Roman", serif;
@@ -53,6 +56,9 @@
   --accent-hover: #b3c2ff;
   --on-accent: #16132b;
   --badge: #72d7b2;
+  --card: #1c1937;
+  --card-side: #201c3f;
+  --tag: #2b2752;
 }
 
 *,
@@ -357,6 +363,147 @@ button:focus-visible {
 
 .points strong {
   font-weight: 600;
+}
+
+/* Research cards: logo and dates on the side, details and skill tags beside them */
+
+#research-list {
+  container-type: inline-size;
+}
+
+.xp {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  background: var(--card);
+}
+
+.xp + .xp {
+  margin-top: 28px;
+}
+
+.xp-side {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  background: var(--card-side);
+  border-bottom: 1px solid var(--rule);
+}
+
+/* Logos are made for white, so the box stays white in dark mode too. */
+.xp-logo {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 148px;
+  height: 72px;
+  padding: 10px 14px;
+  background: #ffffff;
+  border-radius: 10px;
+}
+
+.xp-logo img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.xp-org-name {
+  color: #16132b;
+  font-size: 0.875rem;
+  font-weight: 650;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.xp-dates {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.xp-main {
+  padding: 22px 20px 24px;
+}
+
+@container (min-width: 620px) {
+  .xp {
+    grid-template-columns: 190px minmax(0, 1fr);
+  }
+  .xp-side {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: space-between;
+    padding: 24px 20px;
+    border-bottom: 0;
+    border-right: 1px solid var(--rule);
+  }
+  .xp-logo {
+    width: 100%;
+    height: 100px;
+  }
+  .xp-main {
+    padding: 28px 32px 30px;
+  }
+}
+
+.xp-points {
+  max-width: 40em;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--serif);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+
+.xp-points li {
+  position: relative;
+  padding-left: 1.3em;
+}
+
+.xp-points li + li {
+  margin-top: 9px;
+}
+
+.xp-points li::before {
+  content: "–";
+  position: absolute;
+  left: 0;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.nobr {
+  white-space: nowrap;
+}
+
+.xp-points strong {
+  font-weight: 600;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tags li {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--tag);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.3;
 }
 
 /* Projects */

@@ -30,6 +30,17 @@
     return frag;
   }
 
+  // Keeps hyphenated words such as "Co-op" on one line in titles.
+  function title(text) {
+    var frag = document.createDocumentFragment();
+    String(text).split(/(\S+-\S+)/g).forEach(function (part) {
+      if (!part) return;
+      if (/^\S+-\S+$/.test(part)) frag.appendChild(el("span", { className: "nobr" }, part));
+      else frag.appendChild(document.createTextNode(part));
+    });
+    return frag;
+  }
+
   function span(start, end) {
     return [start, end].filter(Boolean).join(" – ");
   }
@@ -105,13 +116,30 @@
   if (links.resume) actions.push(external(links.resume, "Résumé (PDF)", "text-link"));
   fill("actions", actions);
 
-  // Research
+  // Research: one card per role. The logo repeats the organization named in
+  // the text, so it is hidden from screen readers.
   fill("research-list", (data.experience || []).map(function (job) {
-    return el("article", { className: "entry" }, [
-      el("p", { className: "meta" }, span(job.start, job.end)),
-      el("h3", {}, job.role),
-      el("p", { className: "org" }, [job.org, job.team, job.place].filter(Boolean).join(", ")),
-      points(job.points),
+    var badge = job.logo
+      ? el("img", { src: job.logo, alt: "", loading: "lazy", decoding: "async" })
+      : el("span", { className: "xp-org-name" }, job.org);
+    var tags = job.tags && job.tags.length
+      ? el("ul", { className: "tags", "aria-label": "Skills" }, job.tags.map(function (t) { return el("li", {}, t); }))
+      : null;
+    var list = job.points && job.points.length
+      ? el("ul", { className: "xp-points" }, job.points.map(function (p) { return el("li", {}, rich(p)); }))
+      : null;
+
+    return el("article", { className: "xp" }, [
+      el("div", { className: "xp-side" }, [
+        el("div", { className: "xp-logo" + (job.logo ? "" : " is-text"), "aria-hidden": "true" }, badge),
+        el("p", { className: "xp-dates" }, span(job.start, job.end)),
+      ]),
+      el("div", { className: "xp-main" }, [
+        el("h3", {}, title(job.role)),
+        el("p", { className: "org" }, [job.org, job.team, job.place].filter(Boolean).join(", ")),
+        list,
+        tags,
+      ]),
     ]);
   }));
 

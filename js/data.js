@@ -26,6 +26,8 @@ window.PORTFOLIO = {
     resume: "", // e.g. "assets/Haripal_Deora_Resume.pdf" (put the PDF in assets/)
   },
 
+  // Research cards. `logo` is an image in assets/logos/ (leave "" to show the
+  // name instead). `tags` are the skill pills at the bottom of each card.
   experience: [
     {
       role: "Bioinformatics Research Co-op, Computational Immunology",
@@ -34,14 +36,14 @@ window.PORTFOLIO = {
       place: "Boston, MA",
       start: "Jul 2026",
       end: "Present",
+      logo: "", // e.g. "assets/logos/dana-farber.png"
       points: [
-        "Built a **tumor-associated antigen (TAA) and biomarker discovery workflow** for multiple myeloma and its precursor conditions (MGUS, SMM), integrating scRNA-seq, TCR and HLA data to prioritize candidate immunotherapy targets.",
-        "Identified candidate TAAs from **1.2M+ single cells and 37,000+ genes** using tumor-versus-normal differential expression of malignant and normal plasma cells, patient-level pseudobulk analysis, Bayesian gene-expression modeling and GTEx normal-tissue filtering.",
-        "Analyzed **200,000+ TCR sequences from 203 patients** with GLIPH2, identifying **404+ TCR similarity clusters across 179 patients** based on shared CDR3β motifs.",
-        "Filtered TCRs with known viral specificities (CMV, EBV, influenza, SARS-CoV-2) using VDJdb and vdjmatch, integrated HLA genotypes from arcasHLA, and ranked candidate tumor-reactive TCRs by generation probability (OLGA).",
-        "Run **spatial proteomics analysis** of tissue samples: Mesmer cell segmentation, image QC, single-cell feature extraction, PhenoGraph clustering, Nimbus-based protein expression prediction and cell-type annotation to characterize cell states and heterogeneity.",
-        "Built reproducible, scalable workflows on **Google Cloud Platform** with JSON/YAML configs for HIPAA-protected patient data, supporting downstream peptide prediction and HLA-binding analysis.",
+        "Built a tumor-associated antigen discovery workflow for multiple myeloma, screening **1.2M+ single cells** against normal tissue to find candidate immunotherapy targets.",
+        "Clustered **200,000+ TCRs from 203 patients** with GLIPH2 into 404+ shared-motif groups, then filtered out virus-specific TCRs to rank tumor-reactive candidates.",
+        "Analyzing spatial proteomics data from tissue samples, from cell segmentation (Mesmer) to PhenoGraph clustering and cell-type annotation.",
+        "Running and maintaining reproducible pipelines on Google Cloud Platform for HIPAA-protected patient data.",
       ],
+      tags: ["Tumor-associated antigens", "GLIPH2", "TCR-seq", "scRNA-seq", "Spatial proteomics", "GCP pipelines"],
     },
     {
       role: "Graduate Student (Research Affiliate)",
@@ -50,9 +52,11 @@ window.PORTFOLIO = {
       place: "Cambridge, MA",
       start: "Jul 2026",
       end: "Present",
+      logo: "", // e.g. "assets/logos/broad.png"
       points: [
-        "Collaborative computational immunology research with Dana-Farber Cancer Institute, focused on TCR repertoire analysis, single-cell transcriptomics and tumor-antigen discovery in multiple myeloma.",
+        "Computational immunology research with Dana-Farber on TCR repertoires, single-cell transcriptomics and tumor-antigen discovery in multiple myeloma.",
       ],
+      tags: ["TCR repertoire analysis", "Single-cell transcriptomics", "Multiple myeloma"],
     },
   ],
 

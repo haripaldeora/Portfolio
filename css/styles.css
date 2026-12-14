@@ -35,8 +35,9 @@
   --on-accent: #ffffff;
   --badge: #1d7f5c;
   --card: #ffffff;
-  --card-side: #eef0fa;
-  --tag: #e7e9f9;
+  --card-tint: #e9eefb;
+  --card-side: #e9eefb;
+  --tag: #e3e8f8;
 
   --sans: "Archivo", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --serif: "Newsreader", Georgia, "Times New Roman", serif;
@@ -57,8 +58,9 @@
   --on-accent: #16132b;
   --badge: #72d7b2;
   --card: #1c1937;
-  --card-side: #201c3f;
-  --tag: #2b2752;
+  --card-tint: #262253;
+  --card-side: #211d43;
+  --tag: #2d2957;
 }
 
 *,
@@ -200,13 +202,50 @@ button:focus-visible {
 /* Hero ---------------------------------------------------------------- */
 
 .hero {
-  padding-top: clamp(48px, 10vw, 136px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 32px;
+  padding-top: clamp(40px, 8vw, 112px);
   padding-bottom: clamp(72px, 9vw, 120px);
+}
+
+/* The name scales with the width of its column so it stays on one line. */
+.hero-text {
+  min-width: 0;
+  container-type: inline-size;
+}
+
+/* Phones: a small portrait above the name. Wider screens: a large one beside it. */
+.hero-photo {
+  order: -1;
+  display: block;
+  width: 120px;
+  height: 150px;
+  object-fit: cover;
+  object-position: 50% 30%;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+@media (min-width: 900px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr) clamp(240px, 25vw, 330px);
+    gap: clamp(40px, 6vw, 88px);
+  }
+  .hero-photo {
+    order: 0;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    border-radius: 20px;
+  }
 }
 
 .hero-name {
   margin: 0;
-  font-size: clamp(2.5rem, 1.2rem + 5.8vw, 5.75rem);
+  font-size: clamp(2.5rem, 13.5cqi, 5.75rem);
   font-weight: 700;
   font-stretch: 112%;
   line-height: 1;
@@ -376,22 +415,37 @@ button:focus-visible {
   grid-template-columns: minmax(0, 1fr);
   overflow: hidden;
   border: 1px solid var(--rule);
-  border-radius: 14px;
-  background: var(--card);
+  border-radius: 16px;
+  background: linear-gradient(100deg, var(--card) 48%, var(--card-tint) 100%);
 }
 
 .xp + .xp {
   margin-top: 28px;
 }
 
+/* Phones: number, logo and dates in a row across the top of the card. */
 .xp-side {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 16px 20px;
+  gap: 14px;
+  padding: 16px 18px;
   background: var(--card-side);
   border-bottom: 1px solid var(--rule);
+}
+
+/* The number is decoration, so it only shows when the card is wide enough. */
+.xp-num {
+  display: none;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--underline);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Logos are made for white, so the box stays white in dark mode too. */
@@ -399,9 +453,9 @@ button:focus-visible {
   display: grid;
   place-items: center;
   flex: none;
-  width: 148px;
-  height: 72px;
-  padding: 10px 14px;
+  width: 144px;
+  height: 64px;
+  padding: 8px 8px;
   background: #ffffff;
   border-radius: 10px;
 }
@@ -422,54 +476,79 @@ button:focus-visible {
 }
 
 .xp-dates {
-  margin: 0;
+  margin: 0 0 0 auto;
   color: var(--muted);
   font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
 }
 
 .xp-main {
   padding: 22px 20px 24px;
 }
 
+.xp-main h3 {
+  font-family: var(--serif);
+  font-size: clamp(1.375rem, 1.2rem + 0.5vw, 1.6875rem);
+  font-weight: 600;
+  line-height: 1.22;
+  letter-spacing: -0.005em;
+}
+
+.xp-main .org {
+  margin-top: 6px;
+  font-size: 1.0625rem;
+}
+
+/* Wider cards: number at the top, logo in the middle, dates at the bottom. */
 @container (min-width: 620px) {
   .xp {
-    grid-template-columns: 190px minmax(0, 1fr);
+    grid-template-columns: 244px minmax(0, 1fr);
   }
   .xp-side {
     flex-direction: column;
     align-items: stretch;
     justify-content: space-between;
-    padding: 24px 20px;
+    gap: 24px;
+    padding: 22px 20px;
     border-bottom: 0;
     border-right: 1px solid var(--rule);
   }
+  .xp-num {
+    display: inline-grid;
+    align-self: flex-start;
+  }
   .xp-logo {
     width: 100%;
-    height: 100px;
+    height: 120px;
+    padding: 12px 10px;
+  }
+  .xp-dates {
+    margin: 0;
+    text-align: left;
   }
   .xp-main {
-    padding: 28px 32px 30px;
+    padding: 30px 34px 32px;
   }
 }
 
 .xp-points {
-  max-width: 40em;
-  margin: 16px 0 0;
+  max-width: 44em;
+  margin: 18px 0 0;
   padding: 0;
   list-style: none;
-  font-family: var(--serif);
   font-size: 1.0625rem;
-  line-height: 1.55;
+  line-height: 1.6;
 }
 
 .xp-points li {
   position: relative;
-  padding-left: 1.3em;
+  padding-left: 1.4em;
 }
 
 .xp-points li + li {
-  margin-top: 9px;
+  margin-top: 10px;
 }
 
 .xp-points li::before {
@@ -477,7 +556,7 @@ button:focus-visible {
   position: absolute;
   left: 0;
   color: var(--accent);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .nobr {

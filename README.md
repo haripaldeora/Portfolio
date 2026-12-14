@@ -8,7 +8,9 @@ My personal site, covering my research, projects and skills in bioinformatics an
 
 Everything on the page comes from [`js/data.js`](js/data.js). Open it, change the text, save and commit. You don't need to touch the HTML.
 
-The top of the page shows `name`, `role` (Computational Biologist) and `focus` from `data.js`.
+The top of the page shows `name`, `role` (Computational Biologist), `focus` and `photo` from `data.js`.
+
+Each Research card takes a `logo` (an image in `assets/logos/`), short `points` and skill `tags`. Leave `logo` as `""` to show the organization's name instead.
 
 ### Add a project
 
@@ -59,7 +61,7 @@ index.html        page structure and link-preview tags
 css/styles.css    all styling, including the light and dark colors
 js/data.js        all the content (edit this one)
 js/main.js        builds the page from data.js and runs the light/dark button
-assets/           fonts, favicon and link-preview image
+assets/           photo, logos, fonts, favicon and link-preview image
 ```
 
 ## Credits

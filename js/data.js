@@ -12,6 +12,7 @@ window.PORTFOLIO = {
   name: "Haripal Deora",
   role: "Computational Biologist",
   focus: "Bioinformatics, single-cell genomics and computational immunology",
+  photo: "assets/haripal-deora.jpg", // leave "" to hide the photo
   location: "Boston, MA",
 
   intro:
@@ -36,7 +37,7 @@ window.PORTFOLIO = {
       place: "Boston, MA",
       start: "Jul 2026",
       end: "Present",
-      logo: "", // e.g. "assets/logos/dana-farber.png"
+      logo: "assets/logos/dana-farber.png",
       points: [
         "Built a tumor-associated antigen discovery workflow for multiple myeloma, screening **1.2M+ single cells** against normal tissue to find candidate immunotherapy targets.",
         "Clustered **200,000+ TCRs from 203 patients** with GLIPH2 into 404+ shared-motif groups, then filtered out virus-specific TCRs to rank tumor-reactive candidates.",
@@ -52,7 +53,7 @@ window.PORTFOLIO = {
       place: "Cambridge, MA",
       start: "Jul 2026",
       end: "Present",
-      logo: "", // e.g. "assets/logos/broad.png"
+      logo: "assets/logos/broad.png",
       points: [
         "Computational immunology research with Dana-Farber on TCR repertoires, single-cell transcriptomics and tumor-antigen discovery in multiple myeloma.",
       ],

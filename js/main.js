@@ -107,6 +107,15 @@
   setText("hero-name", data.name);
   setText("hero-role", data.role);
   setText("hero-focus", data.focus);
+
+  var photo = document.getElementById("hero-photo");
+  if (photo && data.photo !== undefined) {
+    if (!data.photo) photo.hidden = true;
+    else {
+      if (photo.getAttribute("src") !== data.photo) photo.setAttribute("src", data.photo);
+      photo.setAttribute("alt", data.name || "");
+    }
+  }
   fill("intro", rich(data.intro));
 
   var actions = [];
@@ -118,7 +127,7 @@
 
   // Research: one card per role. The logo repeats the organization named in
   // the text, so it is hidden from screen readers.
-  fill("research-list", (data.experience || []).map(function (job) {
+  fill("research-list", (data.experience || []).map(function (job, i) {
     var badge = job.logo
       ? el("img", { src: job.logo, alt: "", loading: "lazy", decoding: "async" })
       : el("span", { className: "xp-org-name" }, job.org);
@@ -131,6 +140,7 @@
 
     return el("article", { className: "xp" }, [
       el("div", { className: "xp-side" }, [
+        el("span", { className: "xp-num", "aria-hidden": "true" }, String(i + 1).padStart(2, "0")),
         el("div", { className: "xp-logo" + (job.logo ? "" : " is-text"), "aria-hidden": "true" }, badge),
         el("p", { className: "xp-dates" }, span(job.start, job.end)),
       ]),

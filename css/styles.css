@@ -1097,20 +1097,138 @@ button:focus-visible {
   padding-bottom: clamp(44px, 6vw, 72px);
 }
 
+.dogma-stage {
+  position: relative;
+}
+
 .dogma-canvas {
   display: block;
   width: 100%;
-  height: 150px;
-  cursor: ew-resize;
+  height: 168px;
+  cursor: pointer;
   touch-action: pan-y;
 }
 
+/* Which codon is under the pointer. */
+.dogma-tip {
+  position: absolute;
+  top: -6px;
+  z-index: 3;
+  padding: 6px 10px 7px;
+  border-radius: 8px;
+  background: var(--text);
+  color: var(--bg);
+  font: 500 0.8125rem/1.35 var(--sans);
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(-50%, -100%);
+  box-shadow: 0 6px 16px rgba(22, 19, 43, 0.22);
+}
+
+.dogma-tip strong {
+  display: block;
+  font-weight: 700;
+}
+
+.dogma-tip span {
+  display: block;
+  opacity: 0.8;
+}
+
+.dogma-tip::after {
+  content: "";
+  position: absolute;
+  left: calc(50% + var(--ax, 0px));
+  top: 100%;
+  border: 6px solid transparent;
+  border-top-color: var(--text);
+  transform: translateX(-50%);
+}
+
+.dogma-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px 24px;
+  margin-top: 8px;
+}
+
 .dogma-caption {
-  max-width: 50em;
+  flex: 1 1 420px;
+  max-width: 54em;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.dogma-controls {
+  display: flex;
+  flex: none;
+  gap: 8px;
+}
+
+.dogma-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--text);
+  font: 600 0.8125rem/1 var(--sans);
+  cursor: pointer;
+}
+
+.dogma-btn:hover {
+  border-color: var(--muted);
+}
+
+.dogma-btn:focus-visible {
+  border-radius: 999px;
+}
+
+.dogma-btn svg {
+  width: 12px;
+  height: 12px;
+  fill: currentColor;
+}
+
+.dogma-btn .i-play,
+.dogma-btn.is-paused .i-pause {
+  display: none;
+}
+
+.dogma-btn.is-paused .i-play {
+  display: block;
+}
+
+#dogma-reset {
+  border-color: color-mix(in oklab, #e5484d 45%, var(--rule));
+  color: color-mix(in oklab, #e5484d 75%, var(--text));
+}
+
+/* What the last mutation did, written like a variant annotation. */
+.dogma-variant {
+  max-width: 60em;
+  min-height: 1.5em;
   margin: 8px 0 0;
   color: var(--muted);
   font-size: 0.875rem;
   line-height: 1.5;
+}
+
+.dogma-variant strong {
+  color: color-mix(in oklab, #e5484d 80%, var(--text));
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.dogma-variant:empty {
+  display: none;
 }
 
 .visually-hidden {
@@ -1752,8 +1870,7 @@ main section[id] {
 .fig-key.down, .pt.down { fill: var(--fig-down); }
 .pt.ns { fill: var(--muted); opacity: 0.26; }
 .pt.up, .pt.down { opacity: 0.9; }
-.band { opacity: 0.2; }
-:root[data-theme="dark"] .band { opacity: 0.2; }
+.pj-svg .band { opacity: 0.2; }
 .band-vh { fill: #0053d6; }
 .band-c { fill: #65cbf3; }
 .band-l { fill: #ffdb13; }
@@ -2236,138 +2353,227 @@ main section[id] {
   display: none;
 }
 
-.skill-grid {
+/* Figure 2b: every skill as a karyotype (js/main.js). Each area is a
+   chromosome, each skill a band with its name beside it; chromosomes are
+   lined up at their centromeres, and search lights bands up like FISH. */
+
+.karyotype {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 18px;
-  margin-top: 30px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 40px 22px;
+  margin-top: 36px;
 }
 
-@media (min-width: 720px) {
-  .skill-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-/* Wide screens: long groups take two columns, so the tiles zigzag. */
-@media (min-width: 1080px) {
-  .skill-grid {
+@media (min-width: 700px) {
+  .karyotype {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .skill-tile.is-wide {
-    grid-column: span 2;
-  }
-  .skill-tile.is-full {
-    grid-column: 1 / -1;
+    gap: 44px 28px;
   }
 }
 
-.skill-tile {
+@media (min-width: 1080px) {
+  .karyotype {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0 22px;
+  }
+}
+
+.chromosome {
   --g: var(--accent);
   position: relative;
-  padding: 20px 22px 22px;
-  overflow: hidden;
-  border: 1px solid var(--rule);
-  border-radius: 16px;
-  background: linear-gradient(160deg, color-mix(in oklab, var(--g) 7%, var(--card)) 0%, var(--card) 55%);
-  transition: opacity 0.2s ease, border-color 0.2s ease;
+  min-width: 0;
+  transition: opacity 0.2s ease;
 }
 
-/* A thin bar in the group's colour along the top, like a line on the map. */
-.skill-tile::before {
-  content: "";
-  position: absolute;
-  left: 22px;
-  right: 22px;
-  top: 0;
-  height: 3px;
-  border-radius: 0 0 3px 3px;
-  background: var(--g);
+.chr-head {
+  margin-bottom: 14px;
 }
 
-.skill-tile-head {
+.chr-num {
   display: flex;
   align-items: center;
-  gap: 12px;
-}
-
-.skill-icon {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 40px;
-  height: 40px;
-  border-radius: 11px;
-  background: color-mix(in oklab, var(--g) 13%, var(--card));
-  color: color-mix(in oklab, var(--g) 82%, var(--text));
-}
-
-.skill-icon svg {
-  width: 22px;
-  height: 22px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.section-body .skill-tile h4 {
-  flex: 1;
+  gap: 8px;
   margin: 0;
+  color: color-mix(in oklab, var(--g) 78%, var(--text));
+  font-size: 0.8125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.chr-count {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--g) 13%, var(--card));
+  font-size: 0.75rem;
+}
+
+.section-body .chromosome h4 {
+  margin: 4px 0 0;
   font-family: var(--serif);
-  font-size: 1.1875rem;
+  font-size: 1.0625rem;
   font-weight: 600;
   line-height: 1.25;
 }
 
-.skill-n {
-  flex: none;
-  min-width: 30px;
-  padding: 3px 9px;
-  border-radius: 999px;
-  background: color-mix(in oklab, var(--g) 12%, var(--card));
-  color: color-mix(in oklab, var(--g) 75%, var(--text));
-  font-size: 0.8125rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  text-align: center;
+.loci {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.skill-tile .tags {
-  gap: 7px;
-  margin-top: 16px;
+.loci li {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  column-gap: 12px;
+  transition: opacity 0.2s ease;
 }
 
-.skill-tile .tags li {
-  padding: 5px 11px;
-  border: 1px solid color-mix(in oklab, var(--g) 18%, transparent);
-  background: color-mix(in oklab, var(--g) 8%, var(--card));
-  font-size: 0.8125rem;
-  transition: background-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, border-color 0.2s ease;
+/* A band: lit from the middle, so the chromosome looks round. */
+.band {
+  position: relative;
+  display: block;
+  min-height: 24px;
+  background: linear-gradient(90deg,
+    color-mix(in oklab, var(--g) 34%, var(--card)),
+    color-mix(in oklab, var(--g) 16%, var(--card)) 45%,
+    color-mix(in oklab, var(--g) 34%, var(--card)));
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-/* Picked on the map (js/metro.js) */
-.skill-tile .tags li.on {
-  border-color: var(--c);
+.locus.dark .band {
+  background: linear-gradient(90deg,
+    color-mix(in oklab, var(--g) 82%, #0d0a1f),
+    var(--g) 45%,
+    color-mix(in oklab, var(--g) 82%, #0d0a1f));
+}
+
+/* Rounded ends (telomeres), and arms rounded where they meet the centromere. */
+.loci li:first-child .band {
+  border-radius: 11px 11px 3px 3px;
+}
+
+.loci li:last-child .band {
+  border-radius: 3px 3px 11px 11px;
+}
+
+.loci li:has(+ .cen) .band {
+  border-bottom-left-radius: 9px;
+  border-bottom-right-radius: 9px;
+}
+
+.loci .cen + li .band {
+  border-top-left-radius: 9px;
+  border-top-right-radius: 9px;
+}
+
+.cen .band {
+  width: 12px;
+  min-height: 12px;
+  margin: 0 auto;
+  border-radius: 6px;
+  background: color-mix(in oklab, var(--g) 55%, var(--text));
+}
+
+.locus-name {
+  position: relative;
+  align-self: center;
+  padding: 3px 0;
+  font-size: 0.875rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  transition: color 0.2s ease;
+}
+
+/* A short tick from the band to its name. */
+.locus-name::before {
+  content: "";
+  position: absolute;
+  left: -10px;
+  top: 50%;
+  width: 7px;
+  height: 1px;
+  background: color-mix(in oklab, var(--g) 45%, var(--rule));
+}
+
+.locus:hover .locus-name {
+  color: color-mix(in oklab, var(--g) 70%, var(--text));
+}
+
+/* A line picked on the map (js/metro.js) lights its tools' bands. */
+.locus.on .band {
   background: var(--c);
-  color: #ffffff;
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--c) 35%, transparent);
 }
 
-/* Search */
-.skill-grid.is-searching .skill-tile.no-match {
-  opacity: 0.45;
+.locus.on .locus-name {
+  color: color-mix(in oklab, var(--c) 78%, var(--text));
+  font-weight: 650;
 }
 
-.skill-tile .tags li.dim {
+/* Search, like a FISH probe: two glowing dots on each matching band
+   (one per sister chromatid), and everything else fades. */
+.karyotype.searching .locus:not(.probe),
+.karyotype.searching .cen {
   opacity: 0.3;
 }
 
-.skill-tile .tags li.match {
-  border-color: var(--g);
-  background: var(--g);
-  color: #ffffff;
-  font-weight: 600;
+.karyotype.searching .chromosome.no-probe {
+  opacity: 0.5;
+}
+
+.locus.probe .locus-name {
+  font-weight: 650;
+}
+
+.locus.probe .band::before,
+.locus.probe .band::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #22e39d;
+  box-shadow:
+    0 0 0 1.5px rgba(6, 60, 38, 0.35),
+    0 0 6px 2px rgba(34, 227, 157, 0.9),
+    0 0 14px 5px rgba(34, 227, 157, 0.45);
+  transform: translateY(-50%);
+}
+
+.locus.probe .band::before {
+  left: 2px;
+}
+
+.locus.probe .band::after {
+  right: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .locus.probe .band::before,
+  .locus.probe .band::after {
+    animation: fish-glow 1.6s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes fish-glow {
+  to {
+    opacity: 0.7;
+  }
+}
+
+.karyotype-caption {
+  max-width: 62em;
+  margin: 30px 0 0;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+.karyotype-caption strong {
+  color: var(--text);
+  font-weight: 650;
 }
 
 /* Figure 4, Education: tracks on a time axis (js/timeline.js) */
@@ -2870,7 +3076,7 @@ figcaption {
   }
   .xp,
   .pj,
-  .skill-tile,
+  .chromosome,
   .contact-card,
   .degrees li {
     break-inside: avoid;
@@ -2891,9 +3097,9 @@ figcaption {
   .skills-head {
     margin-top: 0;
   }
-  .skill-tile {
-    break-inside: avoid;
-    background: #ffffff !important;
+  .karyotype {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24pt 18pt;
   }
   a {
     text-decoration: none;

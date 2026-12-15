@@ -312,23 +312,19 @@
     return article;
   }));
 
-  // Skills: every skill under the map, as colour-coded tiles (the colours
-  // match the map's lines), with a search box. js/metro.js lights up the
-  // skills that are stops on the line someone picks.
+  // Skills: every skill under the map, drawn as a karyotype (Figure 2b).
+  // Each area is a chromosome and each skill one band on it, with its name
+  // beside it. Chromosomes are numbered largest first, as in a real
+  // karyogram, and lined up at their centromeres. The search box lights
+  // matching bands up like a FISH probe; js/metro.js lights up the skills
+  // that are stops on the line someone picks on the map.
   var NS = "http://www.w3.org/2000/svg";
-  var ICONS = {
-    code: '<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4.5l-3 15"/>',
-    cell: '<circle cx="11" cy="13" r="7"/><circle cx="9.8" cy="12.6" r="2.6"/><path d="M16 8l2.2-2.2M18.2 5.8V3.6M18.2 5.8h2.2"/>',
-    target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.6"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/>',
-    helix: '<path d="M7 3c0 5 10 4 10 9s-10 4-10 9M17 3c0 5-10 4-10 9s10 4 10 9"/><path d="M8.7 5.6h6.6M8 12h8M8.7 18.4h6.6"/>',
-    tissue: '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 11.5l5-1.5 4 3 4-2.5 5 1M8 10L7 3M12 13l1 8M16 10.5L18 3"/>',
-    pipeline: '<circle cx="5.5" cy="6" r="2.5"/><circle cx="5.5" cy="18" r="2.5"/><circle cx="18.5" cy="12" r="2.5"/><path d="M8 7.2l8 3.6M8 16.8l8-3.6"/>',
-  };
-
   var skillGroups = (data.skills || []).filter(function (g) { return g.items && g.items.length; });
   var skillList = document.getElementById("skill-list");
   if (skillList && skillGroups.length) {
     var total = skillGroups.reduce(function (n, g) { return n + g.items.length; }, 0);
+    // Where each chromosome's centromere sits, as a share of its length.
+    var CENTROMERE = [0.42, 0.38, 0.45, 0.35, 0.3, 0.4, 0.36, 0.44];
 
     var searchInput = el("input", {
       type: "search",
@@ -346,75 +342,88 @@
     searchIcon.innerHTML = '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/>';
     var searchStatus = el("p", { className: "skill-search-status", role: "status" });
 
-    var tiles = skillGroups.map(function (group, i) {
-      var titleId = "skill-group-" + (i + 1);
-      var icon = document.createElementNS(NS, "svg");
-      icon.setAttribute("viewBox", "0 0 24 24");
-      icon.setAttribute("aria-hidden", "true");
-      icon.innerHTML = ICONS[group.icon] || ICONS.code;
-      var pills = group.items.map(function (item) { return el("li", {}, item); });
-      var node = el("section", { className: "skill-tile", "aria-labelledby": titleId }, [
-        el("div", { className: "skill-tile-head" }, [
-          el("span", { className: "skill-icon" }, icon),
+    var bySize = skillGroups
+      .map(function (g, i) { return { g: g, i: i }; })
+      .sort(function (a, b) { return b.g.items.length - a.g.items.length || a.i - b.i; });
+
+    var chromosomes = bySize.map(function (entry, n) {
+      var group = entry.g;
+      var titleId = "chr-" + (n + 1) + "-title";
+      var count = group.items.length;
+      var cenAfter = Math.max(1, Math.min(count - 1, Math.round(count * CENTROMERE[n % CENTROMERE.length])));
+      var loci = [];
+      var rows = [];
+      group.items.forEach(function (item, k) {
+        if (k === cenAfter) {
+          rows.push(el("li", { className: "cen", "aria-hidden": "true" }, el("span", { className: "band" })));
+        }
+        // G-bands: mostly alternating, with an occasional double so it
+        // doesn't look like a barber's pole.
+        var dark = (k + (k > cenAfter ? 1 : 0) + (k % 5 === 3 ? 1 : 0)) % 2 === 1;
+        var li = el("li", { className: "locus" + (dark ? " dark" : "") }, [
+          el("span", { className: "band", "aria-hidden": "true" }),
+          el("span", { className: "locus-name" }, item),
+        ]);
+        loci.push(li);
+        rows.push(li);
+      });
+      var node = el("section", { className: "chromosome", "aria-labelledby": titleId }, [
+        el("header", { className: "chr-head" }, [
+          el("p", { className: "chr-num" }, [
+            "chr" + (n + 1),
+            el("span", { className: "chr-count", title: count + " skills" }, String(count)),
+          ]),
           el("h4", { id: titleId }, group.group),
-          el("span", { className: "skill-n", title: group.items.length + " skills" }, String(group.items.length)),
         ]),
-        el("ul", { className: "tags" }, pills),
+        el("ul", { className: "loci" }, rows),
       ]);
       if (group.color) node.style.setProperty("--g", group.color);
-      return { node: node, pills: pills };
+      return { node: node, loci: loci };
     });
-    // On wide screens two tiles share a row of three columns: one takes two.
-    // In each pair the group whose skills would need more lines in a narrow
-    // tile gets the wide one, and the wide tile swaps sides row by row.
-    var linesAt = function (items, room) {
-      var lines = 1, used = 0;
-      items.forEach(function (item) {
-        var w = item.length * 7 + 31;
-        if (used && used + w > room) {
-          lines++;
-          used = 0;
-        }
-        used += w;
+
+    var karyotype = el("div", { className: "karyotype" }, chromosomes.map(function (c) { return c.node; }));
+
+    // Line the chromosomes in each row up at their centromeres.
+    var alignCentromeres = function () {
+      var rowsByTop = {};
+      chromosomes.forEach(function (c) {
+        c.node.style.paddingTop = "";
       });
-      return lines;
+      chromosomes.forEach(function (c) {
+        var key = Math.round(c.node.offsetTop);
+        (rowsByTop[key] = rowsByTop[key] || []).push(c.node);
+      });
+      Object.keys(rowsByTop).forEach(function (key) {
+        var row = rowsByTop[key];
+        var depth = row.map(function (node) {
+          var cen = node.querySelector(".cen");
+          return cen ? cen.getBoundingClientRect().top - node.getBoundingClientRect().top : 0;
+        });
+        var deepest = Math.max.apply(null, depth);
+        row.forEach(function (node, i) {
+          node.style.paddingTop = Math.round(deepest - depth[i]) + "px";
+        });
+      });
     };
-    var ordered = [];
-    for (var p = 0; p < tiles.length; p += 2) {
-      var one = tiles[p], two = tiles[p + 1];
-      if (!two) {
-        one.node.classList.add("is-full");
-        ordered.push(one);
-        break;
-      }
-      var g1 = skillGroups[p].items, g2 = skillGroups[p + 1].items;
-      var oneWide = Math.abs(linesAt(g1, 720) - linesAt(g2, 330)) <= Math.abs(linesAt(g2, 720) - linesAt(g1, 330));
-      var wideTile = oneWide ? one : two, narrowTile = oneWide ? two : one;
-      wideTile.node.classList.add("is-wide");
-      narrowTile.node.classList.remove("is-wide");
-      ordered.push.apply(ordered, (p / 2) % 2 === 0 ? [wideTile, narrowTile] : [narrowTile, wideTile]);
-    }
-    var grid = el("div", { className: "skill-grid" }, ordered.map(function (t) { return t.node; }));
 
     var runSearch = function () {
       var raw = searchInput.value.trim();
       var q = raw.toLowerCase();
       var hits = 0;
       clearButton.hidden = !q;
-      tiles.forEach(function (t) {
+      chromosomes.forEach(function (c) {
         var any = false;
-        t.pills.forEach(function (li) {
+        c.loci.forEach(function (li) {
           var match = !!q && li.textContent.toLowerCase().indexOf(q) >= 0;
-          li.classList.toggle("match", match);
-          li.classList.toggle("dim", !!q && !match);
+          li.classList.toggle("probe", match);
           if (match) {
             any = true;
             hits++;
           }
         });
-        t.node.classList.toggle("no-match", !!q && !any);
+        c.node.classList.toggle("no-probe", !!q && !any);
       });
-      grid.classList.toggle("is-searching", !!q);
+      karyotype.classList.toggle("searching", !!q);
       if (!q) searchStatus.textContent = "";
       else if (hits) searchStatus.textContent = hits === 1 ? "1 skill matches." : hits + " skills match.";
       else searchStatus.textContent = "No skills match \u201c" + raw + "\u201d. Try a tool name, like Scanpy or Nextflow.";
@@ -432,6 +441,11 @@
       searchInput.focus();
     });
 
+    var caption = el("p", { className: "karyotype-caption" }, [
+      el("strong", {}, "Figure 2b."),
+      " Every skill as a karyotype: each chromosome is one area and each band one skill, numbered largest first and lined up at the centromere. Searching lights skills up like a FISH probe.",
+    ]);
+
     fill("skill-list", [
       el("div", { className: "skills-head" }, [
         el("div", { className: "skills-title" }, [
@@ -446,8 +460,23 @@
           searchStatus,
         ]),
       ]),
-      grid,
+      karyotype,
+      caption,
     ]);
+
+    alignCentromeres();
+    if (window.ResizeObserver) {
+      var lastWidth = 0;
+      new ResizeObserver(function () {
+        var w = karyotype.clientWidth;
+        if (w === lastWidth) return;
+        lastWidth = w;
+        alignCentromeres();
+      }).observe(karyotype);
+    } else {
+      window.addEventListener("resize", alignCentromeres);
+    }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(alignCentromeres);
   }
 
   // Education: one card per university (like LinkedIn), with each degree on

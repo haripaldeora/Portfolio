@@ -279,46 +279,39 @@ window.PORTFOLIO = {
     },
   ],
 
-  // The full list under Figure 2, as tiles. Each group has a colour (the same
-  // as its line on the map) and an icon: "code", "cell", "target", "helix",
-  // "tissue" or "pipeline". On wide screens the groups go in pairs, and in
-  // each pair the one with more to show gets a tile twice as wide.
-  // Skills that are also stops on the map light up when their line is picked.
+  // Figure 2b, every skill as a karyotype: each group becomes a chromosome
+  // (numbered by size, largest first) and each skill a band on it, coloured
+  // with the group's `color` (the same as its line on the map). Skills that
+  // are also stops on the map light up when their line is picked.
   skills: [
     {
       group: "Programming, data science and ML",
       color: "#5b5fd6",
-      icon: "code",
       items: ["Python (pandas, NumPy, scikit-learn)", "R", "Bash", "SQL", "Linux", "Git/GitHub", "Matplotlib", "Seaborn", "Plotly", "ggplot2", "PCA", "UMAP", "Feature engineering", "Logistic regression", "Random forest", "Decision trees", "Ensemble learning", "ROC-AUC"],
     },
     {
       group: "Single-cell and immunology",
       color: "#1f7fc4",
-      icon: "cell",
       items: ["scRNA-seq", "TCR-seq", "TCR repertoire analysis", "GLIPH2", "tcrdist3", "arcasHLA", "OLGA", "HLA genotyping", "Scanpy", "Seurat"],
     },
     {
       group: "Tumor antigen discovery",
       color: "#c2459e",
-      icon: "target",
       items: ["Tumor-vs-normal DE", "Pseudobulk analysis", "Bayesian modeling", "GTEx filtering", "Peptide prediction", "HLA binding prediction"],
     },
     {
       group: "NGS and genomic data analysis",
       color: "#1f9d6a",
-      icon: "helix",
       items: ["Bulk RNA-seq", "Differential gene expression", "Gene annotation", "WGS variant calling", "FastQC", "MultiQC", "STAR", "Salmon", "Bowtie2", "BWA-MEM", "SAMtools", "GATK", "VarScan2", "FreeBayes", "DESeq2", "GSEA", "clusterProfiler"],
     },
     {
       group: "Spatial proteomics and image analysis",
       color: "#c98500",
-      icon: "tissue",
       items: ["Imaging mass cytometry (IMC)", "Mesmer cell segmentation", "Image thresholding (Otsu, Yen, Triangle)", "Single-cell feature extraction", "PhenoGraph clustering", "Nimbus", "Cell-type annotation"],
     },
     {
       group: "Pipelines, cloud and databases",
       color: "#d4582a",
-      icon: "pipeline",
       items: ["Nextflow", "Snakemake", "Docker", "Singularity", "Conda", "GCP", "HPC", "Workflow automation", "Data integration", "VDJdb", "Ensembl", "NCBI", "UniProt", "Gene Ontology", "KEGG", "Reactome", "BioMart", "BLAST"],
     },
   ],

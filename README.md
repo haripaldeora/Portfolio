@@ -14,7 +14,7 @@ The top of the page shows `name`, `role` (the line in italics) and `intro` from 
 
 Two ideas come from Harvard's tissue-imaging tools. A **lens**, like the ones in Scope2Screen, follows the mouse (or opens on a tapped cell) and shows the cells under it at 2× with each tool's name written on its cell. **Take the tour** works like a Minerva story: it zooms the image to each group in turn (the scale bar follows the zoom), names every tool in it, and shows that group's `story`. The tour visits groups in `stop` order; Previous, Next, the arrow keys and Escape all work. The drawing code is in `js/toolkit.js`.
 
-Under the top of the page, a **DNA band** spells my name in the genetic code: an RNA polymerase opens the double helix, transcribes it into RNA, and each codon is translated, so the protein reads HARIPAL DEORA (the O is pyrrolysine, which some archaea encode with UAG). It plays once when it scrolls into view; after that, pointing at the strand or dragging along it moves the polymerase. The sequence and drawing code are in `js/helix.js`.
+Under the top of the page, a **DNA band** spells my name in the genetic code and expresses it live: RNA polymerase opens the helix and transcribes it, a ribosome reads the RNA one codon at a time, and the protein reads HARIPAL DEORA (the O is pyrrolysine, which some archaea encode with UAG). Then the RNA and protein decay and it starts again. It runs only while it's on screen, has a Pause button, and stays still for visitors who ask for reduced motion. Pointing at a codon shows what it codes for; clicking a base mutates it, the protein changes, and the change is written the way variant annotators write it (for example "c.4C>G, p.His2Asp: missense variant"). "Undo mutations" puts the sequence back. The code is in `js/helix.js`.
 
 The **About** section shows `photo` and the paragraphs in `about`.
 
@@ -46,9 +46,9 @@ Projects are cards, two per row on wide screens. Copy this block into the `proje
 
 Empty links are hidden automatically. The figures (Figure 3a, 3b and so on, numbered in order, after the skills map) are small schematics drawn in `js/figures.js`; their captions say they're schematics, not results. To show a real result instead, add a new kind of figure to that file.
 
-### Skills: Figure 2 and the full list
+### Skills: Figures 2a and 2b
 
-**Figure 2** draws my tools as a transit map, from `skillMap` in `data.js`. Each line is one kind of data and its `stops` are the tools that data passes through, in order, each with a few words on what it does:
+**Figure 2a** draws my tools as a transit map, from `skillMap` in `data.js`. Each line is one kind of data and its `stops` are the tools that data passes through, in order, each with a few words on what it does:
 
 ```js
 {
@@ -66,7 +66,7 @@ Empty links are hidden automatically. The figures (Figure 3a, 3b and so on, numb
 
 Two lines next to each other that start with the same stops share them (Bulk RNA-seq and Variant calling share FastQC and MultiQC), and two neighbors with the same `to` meet at the end (TCR repertoires and Tumor antigens). Picking a line, by pointing at it, tapping it or using the buttons above the map, sends a small train down it; pointing at a stop says what that tool does. On phones the picked line is listed stop by stop under the map. Up to six stops per line fit comfortably. The code is in `js/metro.js`.
 
-Under the map, `skills` lists everything by group as color-coded tiles. Each group has a `color` (the same as its line on the map) and an `icon` (`"code"`, `"cell"`, `"target"`, `"helix"`, `"tissue"` or `"pipeline"`). On wide screens the tiles go in pairs and the group with more to show gets a tile twice as wide. A search box above the tiles highlights matching skills as you type. A skill whose name contains a stop's name (for example "Mesmer cell segmentation" and the stop "Mesmer") lights up in the line's color when that line is picked on the map.
+Under the map, **Figure 2b** shows every skill in `skills` as a karyotype: each group is a chromosome in its `color` (the same as its line on the map), each skill a band with its name beside it. Chromosomes are numbered by size, largest first, and lined up at their centromeres, like a real karyogram. Searching lights matching bands up like a FISH probe, with two glowing dots. A skill whose name contains a stop's name (for example "Mesmer cell segmentation" and the stop "Mesmer") lights up in the line's color when that line is picked on the map.
 
 ## Preview on your computer
 
@@ -107,9 +107,9 @@ css/styles.css    all styling, including the light and dark colors
 js/data.js        all the content (edit this one)
 js/main.js        builds the page from data.js; header, light/dark button, copy email
 js/toolkit.js     draws Figure 1, the toolkit as a tissue image viewer
-js/helix.js       the DNA band: my name, transcribed and translated
+js/helix.js       the DNA band: my name, expressed live; codons and mutations
 js/figures.js     the project schematics (Figure 3)
-js/metro.js       Figure 2, the skills transit map
+js/metro.js       Figure 2a, the skills transit map (Figure 2b, the karyotype, is in main.js)
 js/timeline.js    Figure 4, education and research roles on a time axis
 robots.txt        tells search engines they may index the site
 sitemap.xml       the page's address, for search engines

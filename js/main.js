@@ -207,6 +207,25 @@
   });
   refill("hero-links", linkLine);
 
+  // On paper the links can't be clicked, so print spells the addresses out.
+  var heroLinksNode = document.getElementById("hero-links");
+  if (heroLinksNode) {
+    var bare = function (u) { return String(u).replace(/^(https?:\/\/)?(www\.)?/, "").replace(/\/$/, ""); };
+    var canonicalLink = document.querySelector('link[rel="canonical"]');
+    var printLine = [
+      links.email,
+      canonicalLink && bare(canonicalLink.href),
+      links.github && bare(links.github),
+      links.linkedin && bare(links.linkedin),
+    ].filter(Boolean);
+    if (printLine.length) {
+      heroLinksNode.parentNode.insertBefore(
+        el("p", { className: "print-contact", "aria-hidden": "true" }, printLine.map(function (t) { return el("span", {}, t); })),
+        heroLinksNode.nextSibling
+      );
+    }
+  }
+
   // About: photo beside a few paragraphs.
   var aboutPhoto = document.getElementById("about-photo");
   if (aboutPhoto && data.photo !== undefined) {

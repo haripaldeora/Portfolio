@@ -4365,6 +4365,93 @@ button.button {
   text-underline-offset: 3px;
 }
 
+/* "Cite this page" (js/cite.js): a footer button and a dialog with an APA
+   reference and a BibTeX entry. */
+.cite-open {
+  margin: 0 18px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.cite-open:hover {
+  color: var(--text);
+}
+
+.keys.cite {
+  width: min(640px, calc(100vw - 24px));
+}
+
+.cite-body {
+  padding: 16px 20px 20px;
+}
+
+.cite-block + .cite-block {
+  margin-top: 18px;
+}
+
+.cite-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cite-label {
+  margin: 0;
+  color: var(--muted);
+  font: 650 0.8125rem/1.2 var(--sans);
+}
+
+.cite-copy {
+  padding: 4px 12px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--text);
+  font: 600 0.8125rem/1.3 var(--sans);
+  cursor: pointer;
+}
+
+.cite-copy:hover {
+  border-color: var(--underline);
+}
+
+.cite-copy:active {
+  transform: translateY(1px);
+}
+
+.cite-text {
+  margin: 8px 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.cite-bib {
+  margin: 8px 0 0;
+  padding: 12px 14px;
+  overflow-x: auto;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--bg);
+  font: 500 0.8125rem/1.55 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.cite-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* The colophon: which tool each part of the page is drawn after. */
 .colophon {
   flex: 1 0 100%;
@@ -4601,6 +4688,11 @@ figcaption {
   margin: 16mm 14mm;
 }
 
+/* The hero's contact line on paper, where links can't be clicked. */
+.print-contact {
+  display: none;
+}
+
 @media print {
   :root,
   :root[data-theme="dark"] {
@@ -4633,6 +4725,7 @@ figcaption {
   .journey,
   .skill-search,
   .pj-fig,
+  .xp-box,
   .actions,
   .contact-actions,
   .copy-status,
@@ -4652,6 +4745,41 @@ figcaption {
   }
   .section > h2 {
     position: static;
+    break-after: avoid;
+  }
+  .section > h2 + *,
+  .skills-head + * {
+    break-before: avoid;
+  }
+  .skills-head {
+    break-after: avoid;
+  }
+  /* Cards print in their compact layout (logo and dates above the text),
+     and a section heading is never left alone at the foot of a page. */
+  #experience-list,
+  #education-list {
+    container-type: normal;
+  }
+  #experience,
+  #skills,
+  #projects,
+  #education {
+    break-before: page;
+  }
+  #contact {
+    break-inside: avoid;
+  }
+  .print-contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2pt 14pt;
+    margin: 4pt 0 0;
+    color: #000000;
+    font-size: 9.5pt;
+  }
+  .mqc-bar {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
   .xp,
   .pj,
@@ -4700,4 +4828,8 @@ figcaption {
   a {
     text-decoration: none;
   }
+}
+
+@page {
+  margin: 14mm 15mm;
 }

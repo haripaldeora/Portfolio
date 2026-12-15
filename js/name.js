@@ -48,6 +48,31 @@
     });
   });
 
+  // A note for anyone who opens the browser console: the name as DNA, one
+  // colored codon per letter, then where to find the source and the author.
+  try {
+    var data = window.PORTFOLIO || {};
+    var links = data.links || {};
+    var BASE = { A: "#1f9d6a", T: "#d4582a", G: "#c98500", C: "#1f7fc4", N: "#8a86a6" };
+    var fmt = "", styles = [];
+    label.toUpperCase().split(" ").forEach(function (word, w) {
+      if (w) fmt += "   ";
+      word.split("").forEach(function (ch, i) {
+        if (i) fmt += " ";
+        (CODON[ch] || "NNN").split("").forEach(function (b) {
+          fmt += "%c" + b;
+          styles.push("font: 700 13px ui-monospace, Menlo, Consolas, monospace; color: " + BASE[b]);
+        });
+      });
+    });
+    var lines = ["", label + ", translated from those codons. Thanks for looking under the hood."];
+    if (links.source) lines.push("The source is plain HTML, CSS and JavaScript: " + links.source);
+    if (links.email) lines.push("Say hello: " + links.email);
+    fmt += "%c" + lines.join("\n");
+    styles.push("font: 13px/1.7 system-ui, sans-serif; color: inherit");
+    console.log.apply(console, [fmt].concat(styles));
+  } catch (err) {}
+
   if (reduceMotion) return;
   h1.classList.add("translating");
   // Start after the first paint, so the codons are seen before they turn.

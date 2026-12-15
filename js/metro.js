@@ -586,7 +586,7 @@
       strong.textContent = "Figure 2a.";
       caption.appendChild(strong);
       caption.appendChild(document.createTextNode(
-        " How my tools fit together, drawn as a transit map that's running: each line is one kind of data, and samples flow through its tools in order, pausing at each while it runs. Pick a line to follow it."
+        " How my tools fit together, drawn as a transit map that's running: each line is one kind of data, and simulated samples flow through its tools in order, pausing at each while it runs. Pick a line to follow it."
       ));
       return;
     }

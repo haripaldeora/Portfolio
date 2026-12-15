@@ -21,16 +21,21 @@ window.PORTFOLIO = {
     from: "Jan 2027",
     replace: [
       ["Graduating in December 2026 and open to", "MS in Bioinformatics, December 2026, and open to"],
-      ["and an MS Bioinformatics student at Northeastern University", "with an MS in Bioinformatics from Northeastern University"],
       ["I graduate in December 2026", "I finished my MS in December 2026"],
     ],
   },
 
   intro:
     "I look for tumor antigens and tumor-reactive T cells in multiple myeloma using single-cell, " +
-    "TCR and spatial proteomics data, and I build the reproducible pipelines that run that work. " +
-    "Currently a bioinformatics research co-op at Dana-Farber Cancer Institute, a research affiliate " +
-    "at the Broad Institute, and an MS Bioinformatics student at Northeastern University.",
+    "TCR and spatial proteomics data, and I build the reproducible pipelines that run that work.",
+
+  // Numbered like the author line of a paper: superscripts after your name
+  // and this list under the italic line. `goto` is the card each one opens.
+  affiliations: [
+    { name: "Dana-Farber Cancer Institute", place: "Boston, MA", goto: "xp-dana-farber-cancer-institute" },
+    { name: "Broad Institute of MIT and Harvard", place: "Cambridge, MA", goto: "xp-broad-institute-of-mit-and-harvard" },
+    { name: "Northeastern University", place: "Boston, MA", goto: "edu-northeastern-university" },
+  ],
 
   // Figure 1 at the top: your toolkit drawn as a segmented tissue section.
   // Each tool becomes one cell. `at` is where the group sits in the picture

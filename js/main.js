@@ -150,16 +150,71 @@
 
   // The name is set on two lines: first name, then the rest.
   var nameNode = document.getElementById("hero-name");
+  var affils = (data.affiliations || []).filter(function (a) { return a && a.name; });
   if (nameNode && data.name) {
     var parts = String(data.name).trim().split(/\s+/);
     nameNode.textContent = "";
-    nameNode.appendChild(el("span", {}, parts.shift()));
+    var last = el("span", {}, parts.shift());
+    nameNode.appendChild(last);
     if (parts.length) {
       nameNode.appendChild(document.createTextNode(" "));
-      nameNode.appendChild(el("span", {}, parts.join(" ")));
+      last = el("span", {}, parts.join(" "));
+      nameNode.appendChild(last);
+    }
+    // Superscripts after the name, one per affiliation, as on a paper.
+    if (affils.length) {
+      var marks = el("sup", { className: "affil-marks", id: "affil-marks" });
+      affils.forEach(function (a, i) {
+        if (i) marks.appendChild(el("span", { "aria-hidden": "true" }, ","));
+        marks.appendChild(el("a", {
+          href: a.goto ? "#" + a.goto : "#affils",
+          "data-affil": String(i + 1),
+          "aria-label": "Affiliation " + (i + 1) + ": " + a.name,
+        }, String(i + 1)));
+      });
+      last.appendChild(marks);
     }
   }
   setText("hero-role", data.role);
+
+  // The affiliations, numbered, under the italic line. Pointing at one
+  // lights its superscript and the other way round; clicking goes to its card.
+  var affilList = document.getElementById("affils");
+  if (affilList) {
+    if (!affils.length) affilList.hidden = true;
+    else {
+      refill("affils", affils.map(function (a, i) {
+        return el("li", {}, el("a", { href: a.goto ? "#" + a.goto : "#affils", "data-affil": String(i + 1) }, [
+          el("sup", {}, String(i + 1)),
+          [a.name, a.place].filter(Boolean).join(", "),
+        ]));
+      }));
+      var heroText = affilList.parentNode;
+      var lightAffil = function (n) {
+        Array.prototype.forEach.call(heroText.querySelectorAll("[data-affil]"), function (node) {
+          node.classList.toggle("is-lit", node.getAttribute("data-affil") === n);
+        });
+      };
+      heroText.addEventListener("pointerover", function (e) {
+        var hit = e.target.closest && e.target.closest("[data-affil]");
+        lightAffil(hit ? hit.getAttribute("data-affil") : null);
+      });
+      heroText.addEventListener("focusin", function (e) {
+        var hit = e.target.closest && e.target.closest("[data-affil]");
+        lightAffil(hit ? hit.getAttribute("data-affil") : null);
+      });
+      heroText.addEventListener("focusout", function () { lightAffil(null); });
+      heroText.addEventListener("click", function (e) {
+        var hit = e.target.closest && e.target.closest("a[data-affil]");
+        if (!hit) return;
+        var target = document.getElementById(hit.getAttribute("href").slice(1));
+        if (!target || !window.blastFlash) return;
+        e.preventDefault();
+        window.blastFlash(target);
+        if (history.replaceState) history.replaceState(null, "", hit.getAttribute("href"));
+      });
+    }
+  }
 
   // Once the degree is done, swap the "graduating" wording (see data.js).
   var after = data.afterGraduation;

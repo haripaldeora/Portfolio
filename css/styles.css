@@ -774,6 +774,71 @@ html.blast-open {
   display: block;
 }
 
+/* The last name stays inline so the affiliation superscripts sit after it. */
+.hero-name > span:last-of-type:not(:first-child) {
+  display: inline-block;
+}
+
+/* Affiliations, numbered as on a paper: superscripts after the name, and
+   the list under the italic line. Pointing at either lights both. */
+.affil-marks {
+  margin-left: 0.06em;
+  font-family: var(--sans);
+  font-size: max(0.24em, 14px);
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 0;
+  vertical-align: 2.35em;
+  color: var(--muted);
+}
+
+.affil-marks a {
+  display: inline-block;
+  padding: 0.08em 0.1em;
+  border-radius: 0.3em;
+  color: var(--accent);
+  text-align: center;
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.affil-marks a:hover,
+.affil-marks a.is-lit {
+  background: color-mix(in oklab, var(--accent) 14%, transparent);
+}
+
+.affils {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.affils a {
+  color: inherit;
+  text-decoration: none;
+  border-radius: 4px;
+  transition: color 0.15s ease;
+}
+
+.affils a:hover,
+.affils a.is-lit {
+  color: var(--text);
+}
+
+.affils sup {
+  margin-right: 2px;
+  color: var(--accent);
+  font-size: 0.72em;
+  font-weight: 650;
+  line-height: 0;
+}
+
 /* The name, translated from codons as the page opens (js/name.js). */
 .aa {
   position: relative;

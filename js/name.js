@@ -19,6 +19,9 @@
     W: "TGG", Y: "TAT",
   };
 
+  // Affiliation superscripts (main.js) ride along after the last letter.
+  var marks = h1.querySelector(".affil-marks");
+  if (marks) marks.parentNode.removeChild(marks);
   var label = h1.textContent.replace(/\s+/g, " ").trim();
   h1.setAttribute("aria-label", label);
   var letters = [];
@@ -47,6 +50,10 @@
       letters.push(aa);
     });
   });
+
+  // Back in after the name, outside the letters (which screen readers skip,
+  // since the heading carries its plain text as a label).
+  if (marks) h1.appendChild(marks);
 
   // A note for anyone who opens the browser console: the name as DNA, one
   // colored codon per letter, then where to find the source and the author.

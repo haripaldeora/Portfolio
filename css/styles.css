@@ -257,6 +257,12 @@ button:focus-visible {
   display: none;
 }
 
+@media (max-width: 760px) {
+  .ideogram {
+    display: none;
+  }
+}
+
 .ideogram-svg {
   display: block;
   overflow: visible;

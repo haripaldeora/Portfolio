@@ -82,6 +82,15 @@
     [].concat(nodes).forEach(function (n) { if (n) target.appendChild(n); });
   }
 
+  // index.html already carries the hero buttons and links so the first paint
+  // matches the finished page; this swaps in whatever data.js says now.
+  function refill(id, nodes) {
+    var target = document.getElementById(id);
+    if (!target) return;
+    target.textContent = "";
+    fill(id, nodes);
+  }
+
   var links = data.links || {};
 
   // Light / dark mode. The saved choice is applied in index.html before the
@@ -171,7 +180,7 @@
   if ((data.projects || []).length) actions.push(el("a", { href: "#projects", className: "button" }, "See my projects"));
   if (links.email) actions.push(external("mailto:" + links.email, "Email me", "button button-outline"));
   if (links.resume) actions.push(external(links.resume, "Download résumé", "button button-outline"));
-  fill("actions", actions);
+  refill("actions", actions);
 
   // "Boston, MA. GitHub, LinkedIn" under the buttons.
   var heroLinks = [
@@ -184,7 +193,7 @@
     if (i) linkLine.push(document.createTextNode(", "));
     linkLine.push(a);
   });
-  fill("hero-links", linkLine);
+  refill("hero-links", linkLine);
 
   // About: photo beside a few paragraphs.
   var aboutPhoto = document.getElementById("about-photo");

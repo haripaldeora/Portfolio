@@ -45,15 +45,20 @@
     return Math.round(v * 10) / 10;
   }
 
-  var box = document.createElement("div");
-  box.className = "ideogram";
-  box.setAttribute("aria-hidden", "true");
+  // The page reserves the chromosome's room in the header (so nothing moves
+  // when it's drawn); make one if it doesn't.
+  var box = nav.querySelector(".ideogram");
+  if (!box) {
+    box = document.createElement("div");
+    box.className = "ideogram";
+    box.setAttribute("aria-hidden", "true");
+    nav.appendChild(box);
+  }
   var svg = s("svg", { class: "ideogram-svg", focusable: "false" }, box);
   var tip = document.createElement("span");
   tip.className = "ideogram-tip";
   tip.hidden = true;
   box.appendChild(tip);
-  nav.appendChild(box);
 
   var strip = document.createElement("div");
   strip.className = "ideogram-strip";

@@ -261,8 +261,8 @@
     },
     variants: {
       draw: variants,
-      label: "Schematic read coverage over a gene's exons, and variant allele frequencies with a 5% line",
-      caption: "Schematic read coverage over a gene's exons, and variants above and below the 5% allele-frequency line.",
+      label: "Schematic read coverage over a gene’s exons, and variant allele frequencies with a 5% line",
+      caption: "Schematic read coverage over a gene’s exons, and variants above and below the 5% allele-frequency line.",
     },
   };
 

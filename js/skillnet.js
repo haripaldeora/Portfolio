@@ -543,7 +543,7 @@
     });
     captionText.textContent = " Every skill as a network, drawn like a protein interaction map. Each colored cluster is one area, and the colored paths are the pipelines from Figure 2a" +
       (withHubs ? "; the badges in the middle are the roles and projects above, linked to the skills they use. " : ". ") +
-      (canDrag ? "Drag a skill to pull on it, or point at one to see where it's used." : "Tap a skill to see where it's used.");
+      (canDrag ? "Drag a skill to pull on it, or point at one to see where it’s used." : "Tap a skill to see where it’s used.");
     placeHubs();
     skills.forEach(function (sk) {
       sk.x = sk.rx;
@@ -947,6 +947,16 @@
       pinned = { skill: sk };
       paint();
       setTimeout(placeTip, 450);
+    },
+    focusArea: function (name) {
+      var area = null;
+      areas.forEach(function (a) { if (a.name === name) area = a; });
+      if (!area) return;
+      init();
+      stage.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+      hover = null;
+      pinned = { area: area };
+      paint();
     },
   };
 

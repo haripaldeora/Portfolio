@@ -874,11 +874,12 @@ html.blast-open {
 
 .hero-status a {
   display: inline-flex;
-  align-items: center;
+  align-items: baseline;
   gap: 10px;
   padding: 7px 14px 7px 12px;
   border: 1px solid var(--rule);
-  border-radius: 999px;
+  border-radius: 18px;
+  line-height: 1.4;
   background: var(--card);
   color: var(--muted);
   text-decoration: none;
@@ -892,10 +893,19 @@ html.blast-open {
 
 .status-dot {
   position: relative;
+  flex: none;
   width: 8px;
   height: 8px;
   border-radius: 50%;
   background: #22a06b;
+  transform: translateY(-1px);
+}
+
+@media (max-width: 520px) {
+  .hero-status {
+    margin-bottom: 22px;
+    font-size: 0.8125rem;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -962,6 +972,29 @@ html.blast-open {
 
 .button:hover {
   background: color-mix(in oklab, var(--text) 84%, var(--bg));
+}
+
+/* Buttons press in a little when clicked. */
+.button,
+.dogma-btn,
+.tour-btn,
+.line-chip,
+.search-open,
+.theme-toggle,
+.blast-chip,
+.net-hub {
+  transition-property: background-color, border-color, color, box-shadow, transform, opacity;
+  transition-duration: 0.15s;
+}
+
+.button:active,
+.dogma-btn:active,
+.tour-btn:active,
+.line-chip:active,
+.search-open:active,
+.theme-toggle:active,
+.blast-chip:active {
+  transform: translateY(1px) scale(0.98);
 }
 
 .button-outline {
@@ -4436,6 +4469,11 @@ figcaption {
   }
   .skip,
   .site-header,
+  .hero-status,
+  .aa-codon,
+  .colophon,
+  .blast,
+  .keys,
   .toolkit,
   .dogma,
   .metro,
@@ -4487,6 +4525,13 @@ figcaption {
   }
   .net-stage {
     display: none !important;
+  }
+  .mqc-scroll {
+    border-color: #cccccc;
+  }
+  .mqc-table tr,
+  .mqc {
+    break-inside: avoid;
   }
   .skillnet .tree-list {
     position: static;

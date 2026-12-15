@@ -29,7 +29,7 @@
   // Letters are compared without case, and a hyphen counts as a space, so
   // "single cell" finds "single-cell".
   function norm(text) {
-    return String(text).toLowerCase().replace(/[-_]/g, " ");
+    return String(text).toLowerCase().replace(/[-_]/g, " ").replace(/[\u2018\u2019]/g, "'");
   }
   function slug(text) {
     return String(text).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -47,7 +47,12 @@
   }
 
   (data.skills || []).forEach(function (area) {
-    (area.branches || [{ name: area.group, items: area.items || [] }]).forEach(function (b) {
+    var branches = area.branches || [{ name: area.group, items: area.items || [] }];
+    add("Skill", area.group, area.group + ": " + branches.map(function (b) { return b.name; }).join(", "), "Figure 2b, a cluster of the skill network", function () {
+      if (window.skillNet && window.skillNet.focusArea) window.skillNet.focusArea(area.group);
+      else flash(document.getElementById("skill-list"));
+    });
+    branches.forEach(function (b) {
       (b.items || []).forEach(function (item) {
         var name = typeof item === "string" ? item : item.name;
         add("Skill", name, name, area.group + " › " + b.name, function () {
@@ -58,6 +63,10 @@
     });
   });
   (data.skillMap || []).forEach(function (line, li) {
+    add("Pipeline", line.name + " line", line.name + ": " + (line.note || ""), "Figure 2a, the skills map", function () {
+      if (window.metroMap && window.metroMap.pick) window.metroMap.pick(li);
+      else flash(document.getElementById("metro"));
+    });
     (line.stops || []).forEach(function (st) {
       var name = Array.isArray(st) ? st[0] : st.name, note = Array.isArray(st) ? st[1] : st.note;
       add("Pipeline", name + " (" + line.name + ")", name + ": " + note, "Figure 2a, the " + line.name + " line", function () {
@@ -255,7 +264,7 @@
     if (!results.length) {
       var none = el("li", "blast-none");
       none.appendChild(el("strong", "", "No significant similarity found."));
-      none.appendChild(el("span", "", " That's what BLAST says when nothing matches. Try a tool name, like Scanpy or Nextflow."));
+      none.appendChild(el("span", "", " That’s what BLAST says when nothing matches. Try a tool name, like Scanpy or Nextflow."));
       hitsBox.appendChild(none);
       input.setAttribute("aria-expanded", "false");
       status.textContent = "No results.";

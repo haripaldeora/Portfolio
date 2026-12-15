@@ -457,8 +457,40 @@
       emailLabel.appendChild(document.createTextNode(links.email.slice(at)));
     }
     contact.push(el("p", { className: "contact-email-line" }, external("mailto:" + links.email, emailLabel, "contact-email")));
+    // "Save contact" downloads a vCard (name, email, links; never a phone
+    // number) that phones and mail apps add to their contacts in one tap.
+    var saveButton = el("button", { type: "button", className: "button button-outline save-contact" }, "Save contact");
+    saveButton.addEventListener("click", function () {
+      var parts = String(data.name || "").trim().split(/\s+/);
+      var first = parts.shift() || "", last = parts.join(" ");
+      var esc = function (v) { return String(v).replace(/([,;\\])/g, "\\$1"); };
+      var lines = [
+        "BEGIN:VCARD",
+        "VERSION:3.0",
+        "N:" + esc(last) + ";" + esc(first) + ";;;",
+        "FN:" + esc(data.name || ""),
+        data.role ? "TITLE:" + esc(data.role) : "",
+        "EMAIL;TYPE=INTERNET:" + links.email,
+        "URL:" + (document.querySelector('link[rel="canonical"]') || location).href,
+        links.linkedin ? "URL:" + links.linkedin : "",
+        links.github ? "URL:" + links.github : "",
+        data.location ? "ADR;TYPE=WORK:;;;" + esc(data.location.split(",")[0].trim()) + ";" + esc((data.location.split(",")[1] || "").trim()) + ";;" : "",
+        "END:VCARD",
+      ].filter(Boolean);
+      var blob = new Blob([lines.join("\r\n") + "\r\n"], { type: "text/vcard" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = String(data.name || "contact").replace(/\s+/g, "-") + ".vcf";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () {
+        URL.revokeObjectURL(a.href);
+        a.remove();
+      }, 1000);
+    });
     contact.push(el("div", { className: "contact-actions" }, [
       copyButton,
+      saveButton,
       links.linkedin && external(links.linkedin, "LinkedIn", "button button-outline"),
       links.github && external(links.github, "GitHub", "button button-outline"),
       links.resume && external(links.resume, "Résumé (PDF)", "button button-outline"),

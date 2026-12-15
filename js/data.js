@@ -81,7 +81,7 @@ window.PORTFOLIO = {
   photo: "assets/haripal-deora.jpg", // leave "" to hide the photo
   about: [
     "I work where immunology meets data. I started with a BSc and a postgraduate diploma in bioinformatics at CVM University in Gujarat, India, then came to Boston for an MS in Bioinformatics at Northeastern University. Today I analyze T-cell receptor repertoires, single-cell transcriptomes and spatial proteomics data at Dana-Farber Cancer Institute and the Broad Institute, looking for tumor-associated antigens and tumor-reactive T cells in multiple myeloma and its precursor conditions.",
-    "I care about analyses that other people can trust and rerun, so I put as much work into reproducible pipelines on Google Cloud as into the biology. Beyond my research, I've built RNA-seq and variant-calling pipelines and screened protein structures with AlphaFold. I graduate in December 2026 and I'm always happy to connect about computational biology and bioinformatics roles.",
+    "I care about analyses that other people can trust and rerun, so I put as much work into reproducible pipelines on Google Cloud as into the biology. Beyond my research, I’ve built RNA-seq and variant-calling pipelines and screened protein structures with AlphaFold. I graduate in December 2026 and I’m always happy to connect about computational biology and bioinformatics roles.",
   ],
 
   links: {
@@ -231,7 +231,7 @@ window.PORTFOLIO = {
       stops: [
         ["GLIPH2", "Groups TCRs that share CDR3β motifs"],
         ["VDJdb", "Filters out TCRs with known viral targets"],
-        ["arcasHLA", "Calls each patient's HLA genotype"],
+        ["arcasHLA", "Calls each patient’s HLA genotype"],
         ["OLGA", "Ranks candidates by generation probability"],
       ],
     },
@@ -240,7 +240,7 @@ window.PORTFOLIO = {
       color: "#c2459e",
       from: "Single cells",
       to: "Immunotherapy targets",
-      note: "Genes that myeloma cells express and healthy tissues don't, from 1.2M+ single cells. Dana-Farber.",
+      note: "Genes that myeloma cells express and healthy tissues don’t, from 1.2M+ single cells. Dana-Farber.",
       samples: { name: "patient", count: 203 },
       stops: [
         ["Tumor-vs-normal DE", "Compares malignant and normal plasma cells"],
@@ -248,7 +248,7 @@ window.PORTFOLIO = {
         ["Bayesian modeling", "Models gene expression with its uncertainty"],
         ["GTEx filtering", "Drops genes that healthy tissues express"],
         ["Peptide prediction", "Finds peptides a tumor cell could present"],
-        ["HLA binding", "Checks which peptides fit the patient's HLA"],
+        ["HLA binding", "Checks which peptides fit the patient’s HLA"],
       ],
     },
     {
@@ -261,7 +261,7 @@ window.PORTFOLIO = {
       stops: [
         ["Mesmer", "Segments every cell in the image"],
         ["Thresholding", "Image QC with Otsu, Yen and Triangle"],
-        ["Feature extraction", "Measures each cell's markers and shape"],
+        ["Feature extraction", "Measures each cell’s markers and shape"],
         ["PhenoGraph", "Clusters cells with similar profiles"],
         ["Nimbus", "Predicts which proteins each cell expresses"],
         ["Cell-type annotation", "Names the cell types"],

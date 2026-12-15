@@ -18,7 +18,9 @@ The **About** section shows `photo` and the paragraphs in `about`.
 
 Each Experience card takes a `logo` (an image in `assets/logos/`), short `points` and skill `tags`. Leave `logo` as `""` to show the organization's name instead.
 
-Education uses the same cards, one per university: degrees at the same school are grouped on a small timeline. A `logo` can also be a list of images, which take turns flipping in the box (Northeastern shows its N, seal and Husky), and `accent` is a brand color that tints the card.
+Education uses the same cards, one per university: degrees at the same school are grouped on a small timeline. A `logo` can also be a list of images, which take turns flipping in the box (Northeastern shows its N, seal and Husky), and `accent` is a brand color that tints the card. A degree that ends this month gets a "Graduating this month" badge (and "Expected …" before that); the badge goes away by itself afterwards.
+
+**Figure 4**, above the Education cards, draws every school and lab as a track on a time axis, like genes in a genome browser: each degree or role is a bar, ongoing roles fade out past the dashed "Now" line, and an arc like a splice junction marks a move between cities (Anand → Boston). It's built from `education` and `experience` in `data.js`, so it updates when they do. Pointing at a bar shows its details; clicking it scrolls to its card. The code is in `js/timeline.js`.
 
 ### Add a project
 
@@ -62,7 +64,7 @@ Empty links are hidden automatically. The figures (Figure 3a, 3b and so on, numb
 
 Two lines next to each other that start with the same stops share them (Bulk RNA-seq and Variant calling share FastQC and MultiQC), and two neighbors with the same `to` meet at the end (TCR repertoires and Tumor antigens). Picking a line, by pointing at it, tapping it or using the buttons above the map, sends a small train down it; pointing at a stop says what that tool does. On phones the picked line is listed stop by stop under the map. Up to six stops per line fit comfortably. The code is in `js/metro.js`.
 
-Under the map, `skills` lists everything by group. A skill whose name contains a stop's name (for example "Mesmer cell segmentation" and the stop "Mesmer") lights up in the line's color when that line is picked.
+Under the map, `skills` lists everything by group as color-coded tiles. Each group has a `color` (the same as its line on the map) and an `icon` (`"code"`, `"cell"`, `"target"`, `"helix"`, `"tissue"` or `"pipeline"`). On wide screens the tiles go in pairs and the group with more to show gets a tile twice as wide. A search box above the tiles highlights matching skills as you type. A skill whose name contains a stop's name (for example "Mesmer cell segmentation" and the stop "Mesmer") lights up in the line's color when that line is picked on the map.
 
 ## Preview on your computer
 
@@ -106,6 +108,7 @@ js/toolkit.js     draws Figure 1, the toolkit as a tissue image viewer
 js/helix.js       the DNA band: my name, transcribed and translated
 js/figures.js     the project schematics (Figure 3)
 js/metro.js       Figure 2, the skills transit map
+js/timeline.js    Figure 4, education and research roles on a time axis
 robots.txt        tells search engines they may index the site
 sitemap.xml       the page's address, for search engines
 assets/           photo, logos, fonts, icons and link-preview image

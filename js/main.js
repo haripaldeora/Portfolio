@@ -45,6 +45,21 @@
     return [start, end].filter(Boolean).join(" – ");
   }
 
+  // "Dana-Farber Cancer Institute" -> "dana-farber-cancer-institute", for ids.
+  function slug(text) {
+    return String(text).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  }
+
+  // "Dec 2026" -> a month number we can compare; null if it isn't a date.
+  var MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+  function monthNumber(text) {
+    var m = /^([a-z]{3})[a-z]*\.?\s+(\d{4})$/i.exec(String(text || "").trim());
+    if (!m || MONTHS.indexOf(m[1].toLowerCase()) < 0) return null;
+    return Number(m[2]) * 12 + MONTHS.indexOf(m[1].toLowerCase());
+  }
+  var today = new Date();
+  var thisMonth = today.getFullYear() * 12 + today.getMonth();
+
   function points(list) {
     if (!list || !list.length) return null;
     return el("ul", { className: "points" }, list.map(function (p) { return el("li", {}, rich(p)); }));
@@ -172,7 +187,7 @@
       badge = el("span", { className: "xp-org-name" }, c.org);
     }
     var hasTags = c.tags && c.tags.length;
-    var article = el("article", { className: "xp" + (c.accent ? " has-accent" : "") }, [
+    var article = el("article", { id: c.id, className: "xp" + (c.accent ? " has-accent" : "") }, [
       el("div", { className: "xp-side" }, [
         el("span", { className: "xp-num", "aria-hidden": "true" }, String(i + 1).padStart(2, "0")),
         el("div", {
@@ -245,6 +260,7 @@
   // Experience
   fill("experience-list", (data.experience || []).map(function (job, i) {
     return card({
+      id: "xp-" + slug(job.org),
       logo: job.logo,
       accent: job.accent,
       org: job.org,
@@ -296,14 +312,143 @@
     return article;
   }));
 
-  // Skills: every skill, by group, under the map (js/metro.js lights up the
-  // ones that are stops on the line someone picks).
-  fill("skill-list", (data.skills || []).map(function (group) {
-    return el("div", { className: "skill-group" }, [
-      el("h3", {}, group.group),
-      el("ul", { className: "tags" }, group.items.map(function (item) { return el("li", {}, item); })),
+  // Skills: every skill under the map, as colour-coded tiles (the colours
+  // match the map's lines), with a search box. js/metro.js lights up the
+  // skills that are stops on the line someone picks.
+  var NS = "http://www.w3.org/2000/svg";
+  var ICONS = {
+    code: '<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4.5l-3 15"/>',
+    cell: '<circle cx="11" cy="13" r="7"/><circle cx="9.8" cy="12.6" r="2.6"/><path d="M16 8l2.2-2.2M18.2 5.8V3.6M18.2 5.8h2.2"/>',
+    target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.6"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/>',
+    helix: '<path d="M7 3c0 5 10 4 10 9s-10 4-10 9M17 3c0 5-10 4-10 9s10 4 10 9"/><path d="M8.7 5.6h6.6M8 12h8M8.7 18.4h6.6"/>',
+    tissue: '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 11.5l5-1.5 4 3 4-2.5 5 1M8 10L7 3M12 13l1 8M16 10.5L18 3"/>',
+    pipeline: '<circle cx="5.5" cy="6" r="2.5"/><circle cx="5.5" cy="18" r="2.5"/><circle cx="18.5" cy="12" r="2.5"/><path d="M8 7.2l8 3.6M8 16.8l8-3.6"/>',
+  };
+
+  var skillGroups = (data.skills || []).filter(function (g) { return g.items && g.items.length; });
+  var skillList = document.getElementById("skill-list");
+  if (skillList && skillGroups.length) {
+    var total = skillGroups.reduce(function (n, g) { return n + g.items.length; }, 0);
+
+    var searchInput = el("input", {
+      type: "search",
+      id: "skill-search",
+      className: "skill-search-input",
+      placeholder: "Search skills, e.g. Nextflow",
+      autocomplete: "off",
+      spellcheck: "false",
+    });
+    var clearButton = el("button", { type: "button", className: "skill-search-clear", "aria-label": "Clear search", hidden: "hidden" }, "×");
+    var searchIcon = document.createElementNS(NS, "svg");
+    searchIcon.setAttribute("viewBox", "0 0 24 24");
+    searchIcon.setAttribute("aria-hidden", "true");
+    searchIcon.setAttribute("class", "skill-search-icon");
+    searchIcon.innerHTML = '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/>';
+    var searchStatus = el("p", { className: "skill-search-status", role: "status" });
+
+    var tiles = skillGroups.map(function (group, i) {
+      var titleId = "skill-group-" + (i + 1);
+      var icon = document.createElementNS(NS, "svg");
+      icon.setAttribute("viewBox", "0 0 24 24");
+      icon.setAttribute("aria-hidden", "true");
+      icon.innerHTML = ICONS[group.icon] || ICONS.code;
+      var pills = group.items.map(function (item) { return el("li", {}, item); });
+      var node = el("section", { className: "skill-tile", "aria-labelledby": titleId }, [
+        el("div", { className: "skill-tile-head" }, [
+          el("span", { className: "skill-icon" }, icon),
+          el("h4", { id: titleId }, group.group),
+          el("span", { className: "skill-n", title: group.items.length + " skills" }, String(group.items.length)),
+        ]),
+        el("ul", { className: "tags" }, pills),
+      ]);
+      if (group.color) node.style.setProperty("--g", group.color);
+      return { node: node, pills: pills };
+    });
+    // On wide screens two tiles share a row of three columns: one takes two.
+    // In each pair the group whose skills would need more lines in a narrow
+    // tile gets the wide one, and the wide tile swaps sides row by row.
+    var linesAt = function (items, room) {
+      var lines = 1, used = 0;
+      items.forEach(function (item) {
+        var w = item.length * 7 + 31;
+        if (used && used + w > room) {
+          lines++;
+          used = 0;
+        }
+        used += w;
+      });
+      return lines;
+    };
+    var ordered = [];
+    for (var p = 0; p < tiles.length; p += 2) {
+      var one = tiles[p], two = tiles[p + 1];
+      if (!two) {
+        one.node.classList.add("is-full");
+        ordered.push(one);
+        break;
+      }
+      var g1 = skillGroups[p].items, g2 = skillGroups[p + 1].items;
+      var oneWide = Math.abs(linesAt(g1, 720) - linesAt(g2, 330)) <= Math.abs(linesAt(g2, 720) - linesAt(g1, 330));
+      var wideTile = oneWide ? one : two, narrowTile = oneWide ? two : one;
+      wideTile.node.classList.add("is-wide");
+      narrowTile.node.classList.remove("is-wide");
+      ordered.push.apply(ordered, (p / 2) % 2 === 0 ? [wideTile, narrowTile] : [narrowTile, wideTile]);
+    }
+    var grid = el("div", { className: "skill-grid" }, ordered.map(function (t) { return t.node; }));
+
+    var runSearch = function () {
+      var raw = searchInput.value.trim();
+      var q = raw.toLowerCase();
+      var hits = 0;
+      clearButton.hidden = !q;
+      tiles.forEach(function (t) {
+        var any = false;
+        t.pills.forEach(function (li) {
+          var match = !!q && li.textContent.toLowerCase().indexOf(q) >= 0;
+          li.classList.toggle("match", match);
+          li.classList.toggle("dim", !!q && !match);
+          if (match) {
+            any = true;
+            hits++;
+          }
+        });
+        t.node.classList.toggle("no-match", !!q && !any);
+      });
+      grid.classList.toggle("is-searching", !!q);
+      if (!q) searchStatus.textContent = "";
+      else if (hits) searchStatus.textContent = hits === 1 ? "1 skill matches." : hits + " skills match.";
+      else searchStatus.textContent = "No skills match \u201c" + raw + "\u201d. Try a tool name, like Scanpy or Nextflow.";
+    };
+    searchInput.addEventListener("input", runSearch);
+    searchInput.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && searchInput.value) {
+        searchInput.value = "";
+        runSearch();
+      }
+    });
+    clearButton.addEventListener("click", function () {
+      searchInput.value = "";
+      runSearch();
+      searchInput.focus();
+    });
+
+    fill("skill-list", [
+      el("div", { className: "skills-head" }, [
+        el("div", { className: "skills-title" }, [
+          el("h3", {}, "All skills"),
+          el("p", { className: "skills-count" }, total + " tools and methods across " + skillGroups.length + " areas"),
+        ]),
+        el("div", { className: "skill-search" }, [
+          el("label", { className: "visually-hidden", for: "skill-search" }, "Search skills"),
+          searchIcon,
+          searchInput,
+          clearButton,
+          searchStatus,
+        ]),
+      ]),
+      grid,
     ]);
-  }));
+  }
 
   // Education: one card per university (like LinkedIn), with each degree on
   // a small timeline. Consecutive entries with the same school are grouped.
@@ -327,12 +472,19 @@
     });
     var degreeList = el("ul", { className: "degrees" }, sc.degrees.map(function (d) {
       var meta = [span(d.start, d.end), d.gpa ? "GPA " + d.gpa : ""].filter(Boolean).join(", ");
-      return el("li", {}, [
-        el("p", { className: "degree" }, d.degree),
+      // A degree that ends this month or later gets a small badge.
+      var ends = monthNumber(d.end);
+      var badge = null;
+      if (ends !== null && ends >= thisMonth) {
+        badge = el("span", { className: "degree-badge" }, ends === thisMonth ? "Graduating this month" : "Expected " + d.end);
+      }
+      return el("li", { className: badge ? "is-current" : null }, [
+        el("p", { className: "degree" }, [d.degree, badge]),
         meta ? el("p", { className: "degree-meta" }, meta) : null,
       ]);
     }));
     return card({
+      id: "edu-" + slug(sc.school),
       logo: logo,
       accent: accent,
       org: sc.school,

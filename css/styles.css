@@ -1918,44 +1918,483 @@ main section[id] {
   }
 }
 
-.skill-groups {
+/* All skills: colour-coded tiles under the map, with a search box. */
+
+.skills-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 32px;
+  margin-top: 56px;
+}
+
+.section-body .skills-title h3 {
+  font-size: clamp(1.375rem, 1.2rem + 0.5vw, 1.625rem);
+}
+
+.skills-count {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.skill-search {
+  position: relative;
+  flex: 0 1 340px;
+  min-width: min(100%, 280px);
+}
+
+.skill-search-icon {
+  position: absolute;
+  left: 14px;
+  top: 12px;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.skill-search-input {
+  width: 100%;
+  height: 42px;
+  padding: 0 40px 0 42px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--text);
+  font: 500 0.9375rem/1 var(--sans);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.skill-search-input::placeholder {
+  color: var(--muted);
+  opacity: 0.85;
+}
+
+.skill-search-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.skill-search-input:hover {
+  border-color: var(--underline);
+}
+
+.skill-search-input:focus-visible {
+  border-color: var(--accent);
+  outline: 2px solid color-mix(in oklab, var(--accent) 35%, transparent);
+  outline-offset: 1px;
+}
+
+.skill-search-clear {
+  position: absolute;
+  right: 6px;
+  top: 5px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: 400 1.375rem/1 var(--sans);
+  cursor: pointer;
+}
+
+.skill-search-clear:hover {
+  background: var(--tag);
+  color: var(--text);
+}
+
+.skill-search-status {
+  position: absolute;
+  top: 100%;
+  right: 4px;
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.skill-search-status:empty {
+  display: none;
+}
+
+.skill-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 32px 40px;
-  margin-top: 44px;
+  gap: 18px;
+  margin-top: 30px;
 }
 
 @media (min-width: 720px) {
-  .skill-groups {
+  .skill-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
+/* Wide screens: long groups take two columns, so the tiles zigzag. */
 @media (min-width: 1080px) {
-  .skill-groups {
+  .skill-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .skill-tile.is-wide {
+    grid-column: span 2;
+  }
+  .skill-tile.is-full {
+    grid-column: 1 / -1;
   }
 }
 
-.section-body .skill-group h3 {
+.skill-tile {
+  --g: var(--accent);
+  position: relative;
+  padding: 20px 22px 22px;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  background: linear-gradient(160deg, color-mix(in oklab, var(--g) 7%, var(--card)) 0%, var(--card) 55%);
+  transition: opacity 0.2s ease, border-color 0.2s ease;
+}
+
+/* A thin bar in the group's colour along the top, like a line on the map. */
+.skill-tile::before {
+  content: "";
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  top: 0;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: var(--g);
+}
+
+.skill-tile-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.skill-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: color-mix(in oklab, var(--g) 13%, var(--card));
+  color: color-mix(in oklab, var(--g) 82%, var(--text));
+}
+
+.skill-icon svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.section-body .skill-tile h4 {
+  flex: 1;
+  margin: 0;
+  font-family: var(--serif);
   font-size: 1.1875rem;
-  line-height: 1.3;
+  font-weight: 600;
+  line-height: 1.25;
 }
 
-.skill-group .tags {
-  gap: 6px;
-  margin-top: 12px;
-}
-
-.skill-group .tags li {
-  padding: 4px 11px;
+.skill-n {
+  flex: none;
+  min-width: 30px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--g) 12%, var(--card));
+  color: color-mix(in oklab, var(--g) 75%, var(--text));
   font-size: 0.8125rem;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
 }
 
-.skill-group .tags li.on {
+.skill-tile .tags {
+  gap: 7px;
+  margin-top: 16px;
+}
+
+.skill-tile .tags li {
+  padding: 5px 11px;
+  border: 1px solid color-mix(in oklab, var(--g) 18%, transparent);
+  background: color-mix(in oklab, var(--g) 8%, var(--card));
+  font-size: 0.8125rem;
+  transition: background-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, border-color 0.2s ease;
+}
+
+/* Picked on the map (js/metro.js) */
+.skill-tile .tags li.on {
+  border-color: var(--c);
   background: var(--c);
   color: #ffffff;
+}
+
+/* Search */
+.skill-grid.is-searching .skill-tile.no-match {
+  opacity: 0.45;
+}
+
+.skill-tile .tags li.dim {
+  opacity: 0.3;
+}
+
+.skill-tile .tags li.match {
+  border-color: var(--g);
+  background: var(--g);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* Figure 4, Education: tracks on a time axis (js/timeline.js) */
+
+.journey {
+  margin: 0 0 32px;
+  padding: 18px 20px 18px;
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: 0 1px 2px rgba(22, 19, 43, 0.04), 0 12px 32px -18px rgba(22, 19, 43, 0.22);
+  --jr-work: #3d4fd6;
+}
+
+.journey-map {
+  position: relative;
+}
+
+.journey-svg {
+  display: block;
+  max-width: 100%;
+  overflow: visible;
+}
+
+.journey-svg text {
+  font-family: var(--sans);
+}
+
+.jr-axis {
+  stroke: var(--underline);
+  stroke-width: 1;
+}
+
+.jr-year {
+  fill: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.jr-name {
+  fill: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.jr-place {
+  fill: var(--muted);
+  font-size: 11.5px;
+}
+
+.jr-intron {
+  stroke: var(--t, var(--jr-work));
+  stroke-width: 2;
+  opacity: 0.55;
+}
+
+.jr-bar {
+  fill: var(--t, var(--jr-work));
+}
+
+.jr-bar.jr-future {
+  opacity: 0.35;
+}
+
+.jr-fade-a {
+  stop-color: var(--t, var(--jr-work));
+  stop-opacity: 0.9;
+}
+
+.jr-fade-b {
+  stop-color: var(--t, var(--jr-work));
+  stop-opacity: 0;
+}
+
+.jr-label-in {
+  fill: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.jr-label-out {
+  fill: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.jr-hit {
+  fill: transparent;
+  cursor: pointer;
+}
+
+.jr-feature {
+  transition: opacity 0.2s ease;
+}
+
+.journey.is-active .jr-feature:not(.on) {
+  opacity: 0.35;
+}
+
+.jr-feature.on .jr-bar {
+  filter: drop-shadow(0 3px 6px rgba(22, 19, 43, 0.25));
+}
+
+.jr-arc {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.6;
+  stroke-dasharray: 4 3;
+}
+
+.jr-arc-end {
+  fill: var(--muted);
+}
+
+.jr-move-label {
+  fill: var(--muted);
+  font-size: 12px;
+  font-style: italic;
+  font-weight: 500;
+}
+
+.jr-now-line {
+  stroke: var(--text);
+  stroke-width: 1.2;
+  stroke-dasharray: 3 3;
+  opacity: 0.7;
+}
+
+.jr-now-label {
+  fill: var(--text);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.journey-tip {
+  position: absolute;
+  z-index: 3;
+  max-width: 280px;
+  padding: 8px 11px 9px;
+  border-radius: 8px;
+  background: var(--text);
+  color: var(--bg);
+  font: 500 0.8125rem/1.4 var(--sans);
+  pointer-events: none;
+  transform: translate(-50%, -100%);
+  box-shadow: 0 6px 16px rgba(22, 19, 43, 0.22);
+}
+
+.journey-tip strong {
+  display: block;
+  font-weight: 700;
+}
+
+.journey-tip span {
+  display: block;
+  opacity: 0.85;
+}
+
+.journey-tip::after {
+  content: "";
+  position: absolute;
+  left: calc(50% + var(--ax, 0px));
+  top: 100%;
+  border: 6px solid transparent;
+  border-top-color: var(--text);
+  transform: translateX(-50%);
+}
+
+.journey-tip.below {
+  transform: translate(-50%, 0);
+}
+
+.journey-tip.below::after {
+  top: auto;
+  bottom: 100%;
+  border-top-color: transparent;
+  border-bottom-color: var(--text);
+}
+
+.journey-caption {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+.journey-caption strong {
+  color: var(--text);
+  font-weight: 650;
+}
+
+/* A degree finishing now gets a badge. */
+.degree-badge {
+  display: inline-block;
+  margin-left: 10px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--brand, var(--accent));
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 650;
+  line-height: 1.5;
+  vertical-align: 2px;
+  white-space: nowrap;
+}
+
+.degrees li.is-current::before {
+  background: var(--brand, var(--accent));
+}
+
+/* A card someone jumped to from Figure 4 glows for a moment. */
+@media (prefers-reduced-motion: no-preference) {
+  .xp.flash {
+    animation: card-flash 2s ease-out;
+  }
+}
+
+.xp.flash {
+  outline: 3px solid color-mix(in oklab, var(--brand, var(--accent)) 55%, transparent);
+  outline-offset: 4px;
+}
+
+@keyframes card-flash {
+  0% {
+    outline-color: color-mix(in oklab, var(--brand, var(--accent)) 75%, transparent);
+    outline-offset: 10px;
+  }
+  60% {
+    outline-color: color-mix(in oklab, var(--brand, var(--accent)) 45%, transparent);
+    outline-offset: 4px;
+  }
+  100% {
+    outline-color: transparent;
+    outline-offset: 4px;
+  }
 }
 
 /* Contact */
@@ -2195,6 +2634,8 @@ figcaption {
   .toolkit,
   .dogma,
   .metro,
+  .journey,
+  .skill-search,
   .pj-fig,
   .actions,
   .contact-actions,
@@ -2218,7 +2659,7 @@ figcaption {
   }
   .xp,
   .pj,
-  .skill-group,
+  .skill-tile,
   .contact-card,
   .degrees li {
     break-inside: avoid;
@@ -2236,8 +2677,12 @@ figcaption {
     opacity: 1;
     transform: none;
   }
-  .skill-groups {
+  .skills-head {
     margin-top: 0;
+  }
+  .skill-tile {
+    break-inside: avoid;
+    background: #ffffff !important;
   }
   a {
     text-decoration: none;

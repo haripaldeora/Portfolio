@@ -3022,6 +3022,23 @@ main section[id] {
   font-weight: 650;
 }
 
+/* The picked line's name in the caption, after a short bar in its color. */
+.cap-line {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.cap-line::before {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  height: 5px;
+  margin: 0 6px 0 2px;
+  border-radius: 3px;
+  background: var(--c);
+  vertical-align: 0.2em;
+}
+
 /* Tablets: the map is smaller, so its labels are set a little larger. */
 @container (max-width: 860px) {
   .metro-svg text {
@@ -3109,6 +3126,38 @@ main section[id] {
     color: var(--muted);
     font-size: 0.875rem;
     line-height: 1.4;
+  }
+  /* A stop where a sample is running spins, as on the map. */
+  .metro-route li.busy::after {
+    border-style: dashed;
+    background: color-mix(in oklab, var(--c) 18%, var(--card));
+  }
+  .metro-route li.route-end:last-child.arrived::after {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--c) 60%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .metro-route li.busy::after {
+    animation: route-spin 1.4s linear infinite;
+  }
+  .metro-route li.route-end:last-child.arrived::after {
+    animation: route-arrive 0.9s ease-out;
+  }
+}
+
+@keyframes route-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes route-arrive {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--c) 60%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 10px color-mix(in oklab, var(--c) 0%, transparent);
   }
 }
 

@@ -1,9 +1,13 @@
-/* Figure 2a: my skills as a transit map (skillMap in js/data.js).
-   Each line is one kind of data and each stop a tool it passes through, in
-   order. Pointing at a line, tapping it or using the buttons above the map
-   picks it: the other lines fade, a small train runs from the data to the
-   result and lights each stop it passes, and the caption says what the line
-   is. Pointing at a stop says what that tool does. */
+/* Figure 2a: my skills as a transit map (skillMap in js/data.js), running
+   live like a pipeline. Each line is one kind of data and each stop a tool
+   it passes through, in order. Samples flow along every line; at each stop
+   a sample waits while the tool "runs" (a spinning ring), and finished
+   samples pulse at the end of the line. A log underneath reads like
+   Nextflow's. It runs only while on screen, can be paused, and stays still
+   for visitors who ask for reduced motion.
+   Pointing at a line, tapping it or using the buttons above the map picks
+   it: the other lines fade, its stops light up, and the caption says what
+   the line is. Pointing at a stop says what that tool does. */
 (function () {
   "use strict";
 
@@ -155,10 +159,12 @@
     return t;
   }
 
-  // Draw. Order matters: lines under stops, stops under labels, train on top.
+  // Draw. Order matters: lines under stops, then running rings, samples and labels.
   var gEnds = s("g", { class: "metro-ends" }, svg);
   var gLines = s("g", { class: "metro-lines" }, svg);
   var gStops = s("g", { class: "metro-stops" }, svg);
+  var gSpin = s("g", { class: "metro-spin", "aria-hidden": "true" }, svg);
+  var gPackets = s("g", { class: "metro-packets", "aria-hidden": "true" }, svg);
   var gLabels = s("g", { class: "metro-labels", "aria-hidden": "true" }, svg);
   // Invisible, wider targets on top of everything, stops above lines.
   var gHits = s("g", { class: "metro-hits" }, svg);
@@ -181,7 +187,10 @@
     }
     if (o.merge <= 0) {
       var e0 = o.merge ? o.mid2 - TRACK : o.y, e1 = o.merge ? o.mid2 + TRACK : o.y;
-      endRecords.push(end(X_TO, e0, e1, o.line.to, "start", o.merge ? [o.i, o.i + 1] : [o.i]));
+      var finish = end(X_TO, e0, e1, o.line.to, "start", o.merge ? [o.i, o.i + 1] : [o.i]);
+      endRecords.push(finish);
+      o.finish = finish;
+      if (o.merge) L[o.i + 1].finish = finish;
     }
 
     o.stops.forEach(function (st, j) {
@@ -201,7 +210,9 @@
       var cy = st.shared ? o.mid : st.y;
       var hit = s("circle", { cx: f(st.x), cy: f(cy), r: 16, class: "stop-hit", "data-stop": stopRecords.length }, gStopHits);
       var text = label(gLabels, st.name, st.x, top - 9, "middle", "mlabel");
-      var rec = { name: st.name, note: st.note, x: st.x, y: cy, top: top, lines: st.lines, node: node, label: text, hit: hit };
+      var spinR = st.shared ? 19 : 11.5;
+      var spin = s("circle", { cx: f(st.x), cy: f(cy), r: spinR, class: "stop-spin", style: "--c:" + o.color }, gSpin);
+      var rec = { name: st.name, note: st.note, x: st.x, y: cy, top: top, lines: st.lines, node: node, label: text, hit: hit, spin: spin, spinR: spinR, busy: 0 };
       stopRecords.push(rec);
       st.rec = rec;
     });
@@ -219,11 +230,8 @@
     return { g: g, label: t, lines: lineIdx, start: anchor === "end" };
   }
 
-  var train = s("g", { class: "train", "aria-hidden": "true" });
-  svg.insertBefore(train, gHits);
-  s("rect", { x: -11, y: -6, width: 22, height: 12, rx: 6 }, train);
 
-  // How far along its track each stop sits, so the train can light it.
+  // How far along its track each stop sits, so samples know where to stop.
   L.forEach(function (o) {
     o.total = o.path.getTotalLength();
     var samples = [], n = Math.ceil(o.total / 2);
@@ -275,12 +283,16 @@
     return btn;
   });
 
-  // Skill pills below the map that name a stop light up with its line.
+  // Skills in the tree below the map (Figure 2b) that name a stop light up
+  // with its line. They're looked up each time, since the tree redraws
+  // itself when the screen changes size.
   function words(str) {
     return String(str).toLowerCase().split(/[\s,()\/]+/).filter(Boolean);
   }
-  var pills = Array.prototype.slice.call(document.querySelectorAll("#skill-list .locus")).map(function (li) {
-    var w = words(li.textContent);
+  var linesOf = {};
+  function skillLines(name) {
+    if (linesOf[name]) return linesOf[name];
+    var w = words(name);
     var on = [];
     L.forEach(function (o) {
       var hit = o.stops.some(function (st) {
@@ -288,14 +300,28 @@
       });
       if (hit) on.push(o.i);
     });
-    return { li: li, lines: on };
-  });
+    return (linesOf[name] = on);
+  }
+  function lightSkills(o) {
+    var found = document.querySelectorAll("#skill-list .locus");
+    Array.prototype.forEach.call(found, function (node) {
+      var on = !!o && skillLines(node.getAttribute("data-skill") || node.textContent).indexOf(o.i) >= 0;
+      node.classList.toggle("on", on);
+      if (on) node.style.setProperty("--c", o.color);
+    });
+  }
+  var skillHost = document.getElementById("skill-list");
+  if (skillHost) {
+    skillHost.addEventListener("skills:drawn", function () {
+      lightSkills(active === null ? null : L[active]);
+    });
+  }
 
   // State: the line under the pointer (or focused), and the one picked.
   var hover = null, pinned = null, active = null, raf = 0;
 
   // Leaving a line waits a moment, so passing over a gap (or moving from a
-  // button to the map) doesn't restart the train.
+  // button to the map) doesn't flicker the highlight.
   var clearTimer = 0;
   function setHover(i) {
     clearTimeout(clearTimer);
@@ -303,21 +329,18 @@
       if (hover === null) return;
       clearTimer = setTimeout(function () {
         hover = null;
-        update(true);
+        update();
       }, 160);
       return;
     }
     hover = i;
-    update(false);
+    update();
   }
 
-  // `back` is true when the pointer has just left a line: the picked line
-  // comes back already lit, without another train.
-  function update(back) {
+  function update() {
     var next = hover !== null ? hover : pinned;
     chips.forEach(function (c, i) { c.setAttribute("aria-pressed", String(pinned === i)); });
     if (next === active) return;
-    var returning = !!back && next !== null;
     active = next;
     var o = active === null ? null : L[active];
 
@@ -328,6 +351,7 @@
       var on = !!o && r.lines.indexOf(active) >= 0;
       r.node.classList.toggle("on", on);
       r.label.classList.toggle("on", on);
+      r.spin.classList.toggle("off", !!o && !on);
       r.node.classList.remove("lit");
       r.label.classList.remove("lit");
       if (on && r.node.classList.contains("xchg")) r.node.style.setProperty("--c", o.color);
@@ -338,14 +362,11 @@
       r.label.classList.toggle("on", on);
       r.g.classList.remove("arrived");
     });
-    pills.forEach(function (p) {
-      var on = !!o && p.lines.indexOf(active) >= 0;
-      p.li.classList.toggle("on", on);
-      if (on) p.li.style.setProperty("--c", o.color);
-    });
+    lightSkills(o);
+    L.forEach(function (x) { x.pg.classList.toggle("on", x === o); });
+    if (o) o.stops.forEach(function (st) { light(st.rec); });
     setCaption(o);
     setRoute(o);
-    run(o, returning);
   }
 
   function light(r) {
@@ -353,46 +374,209 @@
     r.label.classList.add("lit");
   }
 
+  // ------------------------------------------------------------ live flow
+  var SPEED = 0.085; // image units per ms
+  var logBox = document.getElementById("metro-log");
+  var liveBox = document.getElementById("metro-live");
+  var liveText = document.getElementById("metro-live-text");
+  var pauseBtn = document.getElementById("metro-pause");
+
+  L.forEach(function (o, i) {
+    o.pg = s("g", { class: "pline", style: "--c:" + o.color }, gPackets);
+    o.packets = [];
+    o.spawnIn = 400 + i * 380;
+    var spec = o.line.samples || {};
+    o.sampleName = spec.name || "sample";
+    o.sampleCount = spec.count || 48;
+  });
+
+  function processName(name) {
+    return String(name).toUpperCase().replace(/[^A-Z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+  }
+  function taskHash() {
+    var h = ("0000000" + Math.floor(Math.random() * 0xffffffff).toString(16)).slice(-8);
+    return h.slice(0, 2) + "/" + h.slice(2);
+  }
+
+  function place(o, p) {
+    var at = o.path.getPointAtLength(p.s);
+    var ahead = o.path.getPointAtLength(Math.min(o.total, p.s + 1));
+    var back = o.path.getPointAtLength(Math.max(0, p.s - 1));
+    var angle = (Math.atan2(ahead.y - back.y, ahead.x - back.x) * 180) / Math.PI;
+    p.el.setAttribute("transform", "translate(" + f(at.x) + " " + f(at.y) + ") rotate(" + f(angle) + ")" + (ps > 1 ? " scale(" + ps.toFixed(2) + ")" : ""));
+    p.el.style.opacity = Math.min(1, p.s / 18).toFixed(2);
+  }
+
+  function spawn(o, at) {
+    var n = 1 + Math.floor(Math.random() * o.sampleCount);
+    var digits = Math.max(2, String(o.sampleCount).length);
+    var p = {
+      el: s("rect", { x: -8, y: -4.75, width: 16, height: 9.5, rx: 4.75, class: "packet" }, o.pg),
+      s: at || 0,
+      k: 0,
+      wait: 0,
+      id: o.sampleName + "_" + ("000" + n).slice(-digits),
+    };
+    while (p.k < o.stops.length && o.stops[p.k].len <= p.s) p.k++;
+    o.packets.push(p);
+    place(o, p);
+  }
+
+  function busy(rec, o, change) {
+    rec.busy = Math.max(0, rec.busy + change);
+    if (change > 0) rec.spin.style.setProperty("--c", o.color);
+    rec.spin.classList.toggle("on", rec.busy > 0);
+    rec.node.classList.toggle("busy", rec.busy > 0);
+  }
+
+  // The log shows the latest finished task about once a second.
+  var pendingLog = null, logTimer = 0;
+  function log(o, stopName, sample) {
+    if (active !== null && L[active] !== o) return; // a picked line logs only its own tasks
+    pendingLog = { o: o, name: stopName, id: sample };
+    if (logTimer || !logBox) return;
+    logTimer = setTimeout(function () {
+      logTimer = 0;
+      if (!pendingLog) return;
+      var e = pendingLog;
+      pendingLog = null;
+      var row = h("p", "log-row");
+      row.appendChild(h("span", "log-hash", "[" + taskHash() + "]"));
+      var proc = h("span", "log-proc", processName(e.name));
+      proc.style.setProperty("--c", e.o.color);
+      row.appendChild(proc);
+      row.appendChild(h("span", "log-sample", "(" + e.id + ")"));
+      row.appendChild(h("span", "log-ok", "\u2714"));
+      logBox.appendChild(row);
+      while (logBox.children.length > 3) logBox.removeChild(logBox.firstChild);
+    }, 900);
+  }
+
   function arrive(o) {
-    endRecords.forEach(function (r) {
-      if (!r.start && r.lines.indexOf(o.i) >= 0) r.g.classList.add("arrived");
+    var g = o.finish && o.finish.g;
+    if (!g) return;
+    g.style.setProperty("--c", o.color);
+    g.classList.remove("arrived");
+    g.getBoundingClientRect();
+    g.classList.add("arrived");
+  }
+
+  function step(dt) {
+    L.forEach(function (o) {
+      o.spawnIn -= dt;
+      if (o.spawnIn <= 0) {
+        spawn(o, 0);
+        o.spawnIn = 2300 + Math.random() * 1500;
+      }
+      for (var i = o.packets.length - 1; i >= 0; i--) {
+        var p = o.packets[i];
+        if (p.wait > 0) {
+          p.wait -= dt;
+          if (p.wait <= 0) {
+            var done = o.stops[p.k];
+            busy(done.rec, o, -1);
+            log(o, done.name, p.id);
+            p.k++;
+          }
+          continue;
+        }
+        p.s += SPEED * dt;
+        var next = o.stops[p.k];
+        if (next && p.s >= next.len) {
+          p.s = next.len;
+          p.wait = 420 + Math.random() * 480;
+          busy(next.rec, o, 1);
+        } else if (!next && p.s >= o.total) {
+          o.pg.removeChild(p.el);
+          o.packets.splice(i, 1);
+          arrive(o);
+          continue;
+        }
+        place(o, p);
+      }
     });
   }
 
-  // The train: from the data on the left to the result on the right.
-  function run(o, instant) {
-    cancelAnimationFrame(raf);
-    train.classList.remove("running");
-    if (!o) return;
-    if (instant || reduceMotion) {
-      o.stops.forEach(function (st) { light(st.rec); });
-      return;
-    }
-    var total = o.total;
-    var dur = Math.max(1500, Math.min(2400, total / 0.4));
-    var t0 = null;
-    train.style.setProperty("--c", o.color);
-    function frame(now) {
-      if (t0 === null) t0 = now;
-      var p = Math.min(1, (now - t0) / dur);
-      var e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
-      var len = e * total;
-      var at = o.path.getPointAtLength(len);
-      var ahead = o.path.getPointAtLength(Math.min(total, len + 1));
-      var back = o.path.getPointAtLength(Math.max(0, len - 1));
-      var angle = (Math.atan2(ahead.y - back.y, ahead.x - back.x) * 180) / Math.PI;
-      train.setAttribute("transform", "translate(" + f(at.x) + " " + f(at.y) + ") rotate(" + f(angle) + ")");
-      train.classList.add("running");
-      o.stops.forEach(function (st) {
-        if (len >= st.len - 3) light(st.rec);
+  // On phones the map is drawn small, so samples and running rings are
+  // drawn larger to stay visible.
+  var ps = 1;
+  function fitScale() {
+    var w = svg.getBoundingClientRect().width;
+    if (!w) return;
+    var next = Math.max(1, Math.min(2.2, (10 * W) / w / 16));
+    if (Math.abs(next - ps) < 0.01) return;
+    ps = next;
+    var rs = 1 + (ps - 1) * 0.6;
+    stopRecords.forEach(function (r) {
+      r.spin.setAttribute("r", f(r.spinR * rs));
+      r.spin.style.strokeWidth = (2.2 * rs).toFixed(2);
+      r.spin.style.strokeDasharray = f(8 * rs) + " " + f(5 * rs);
+    });
+    L.forEach(function (o) {
+      o.packets.forEach(function (p) { place(o, p); });
+    });
+  }
+  fitScale();
+  if ("ResizeObserver" in window) new ResizeObserver(fitScale).observe(svg);
+
+  // Start with samples already part-way along, so it looks mid-run.
+  var seeded = false;
+  function seed() {
+    if (seeded) return;
+    seeded = true;
+    L.forEach(function (o) {
+      [0.12, 0.42, 0.72].forEach(function (share) {
+        spawn(o, o.total * (share + Math.random() * 0.08));
       });
-      if (p < 1) raf = requestAnimationFrame(frame);
-      else {
-        train.classList.remove("running");
-        arrive(o);
-      }
+    });
+  }
+
+  var live = false, liveFrame = 0, liveLast = 0, onScreen = false, paused = false;
+  function liveTick(now) {
+    var dt = liveLast ? Math.min(50, now - liveLast) : 16;
+    liveLast = now;
+    step(dt);
+    liveFrame = requestAnimationFrame(liveTick);
+  }
+  function liveUpdate() {
+    var should = onScreen && !paused && !document.hidden && !reduceMotion;
+    if (should === live) return;
+    live = should;
+    fig.classList.toggle("is-live", live);
+    if (live) {
+      seed();
+      liveLast = 0;
+      liveFrame = requestAnimationFrame(liveTick);
+    } else {
+      cancelAnimationFrame(liveFrame);
     }
-    raf = requestAnimationFrame(frame);
+  }
+  function setPaused(p) {
+    paused = p;
+    if (pauseBtn) {
+      pauseBtn.classList.toggle("is-paused", p);
+      pauseBtn.querySelector(".label").textContent = p ? "Play" : "Pause";
+      pauseBtn.setAttribute("aria-label", p ? "Play the pipeline" : "Pause the pipeline");
+    }
+    if (liveText) liveText.textContent = p ? "Paused" : "Running";
+    if (liveBox) liveBox.classList.toggle("is-paused", p);
+    liveUpdate();
+  }
+  if (reduceMotion) {
+    if (liveBox) liveBox.hidden = true;
+    if (logBox) logBox.hidden = true;
+  } else {
+    if (pauseBtn) pauseBtn.addEventListener("click", function () { setPaused(!paused); });
+    document.addEventListener("visibilitychange", liveUpdate);
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (entries) {
+        onScreen = entries[0].isIntersecting;
+        liveUpdate();
+      }, { threshold: 0.15 }).observe(fig);
+    } else {
+      onScreen = true;
+      liveUpdate();
+    }
   }
 
   function setCaption(o) {
@@ -402,7 +586,7 @@
       strong.textContent = "Figure 2a.";
       caption.appendChild(strong);
       caption.appendChild(document.createTextNode(
-        " How my tools fit together, drawn as a transit map. Each line is one kind of data, and its stops are the tools it passes through, in order. Pick a line to send a sample down it."
+        " How my tools fit together, drawn as a transit map that's running: each line is one kind of data, and samples flow through its tools in order, pausing at each while it runs. Pick a line to follow it."
       ));
       return;
     }

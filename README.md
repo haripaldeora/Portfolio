@@ -57,6 +57,7 @@ Empty links are hidden automatically. The figures (Figure 3a, 3b and so on, numb
   from: "Sequencing reads",   // the data, at the left end
   to: "Pathways",             // the result, at the right end
   note: "Shown under the map when this line is picked.",
+  samples: { name: "HCT116", count: 12 }, // names the made-up samples that run on this line
   stops: [
     ["FastQC", "Checks read quality"],
     ["STAR", "Aligns reads to the genome"],
@@ -64,9 +65,22 @@ Empty links are hidden automatically. The figures (Figure 3a, 3b and so on, numb
 },
 ```
 
-Two lines next to each other that start with the same stops share them (Bulk RNA-seq and Variant calling share FastQC and MultiQC), and two neighbors with the same `to` meet at the end (TCR repertoires and Tumor antigens). Picking a line, by pointing at it, tapping it or using the buttons above the map, sends a small train down it; pointing at a stop says what that tool does. On phones the picked line is listed stop by stop under the map. Up to six stops per line fit comfortably. The code is in `js/metro.js`.
+Two lines next to each other that start with the same stops share them (Bulk RNA-seq and Variant calling share FastQC and MultiQC), and two neighbors with the same `to` meet at the end (TCR repertoires and Tumor antigens). The map runs live, like a pipeline: samples flow along every line and wait at each stop while a ring spins (the tool "running"), finished samples pulse at the end of the line, and a log under the map lists the latest finished tasks the way Nextflow does, for example `[3f/9a21c0] GLIPH2 (patient_042) ✔`. The sample names come from `samples` and are made up for the animation. It runs only while the map is on screen, has a Pause button, and stays still for visitors who ask their device for reduced motion. Picking a line, by pointing at it, tapping it or using the buttons above the map, lights up its stops and fades the other lines; pointing at a stop says what that tool does. On phones the picked line is listed stop by stop under the map. Up to six stops per line fit comfortably. The code is in `js/metro.js`.
 
-Under the map, **Figure 2b** shows every skill in `skills` as a karyotype: each group is a chromosome in its `color` (the same as its line on the map), each skill a band with its name beside it. Chromosomes are numbered by size, largest first, and lined up at their centromeres, like a real karyogram. Searching lights matching bands up like a FISH probe, with two glowing dots. A skill whose name contains a stop's name (for example "Mesmer cell segmentation" and the stop "Mesmer") lights up in the line's color when that line is picked on the map.
+Under the map, **Figure 2b** shows every skill in `skills` as a circular tree, drawn like a phylogeny made in iTOL. Each area is a clade in its `color` (the same as its line on the map), its `branches` group related tools, and each skill is a leaf with its name around the outside:
+
+```js
+{
+  group: "NGS and genomic data analysis",
+  color: "#1f9d6a",
+  branches: [
+    { name: "Quality control", items: ["FastQC", "MultiQC"] },
+    { name: "Expression", items: ["Bulk RNA-seq", { name: "Differential gene expression", short: "Differential expression" }] },
+  ],
+},
+```
+
+A long name can have a `short` label for the tree; the full name shows when someone points at it. Pointing at a leaf, a branch or a clade (or tapping it on a phone) traces it back to the root, and the middle of the ring says what it is and, for a tool that is also a stop on the map, which line it's on. The arrow keys step through the leaves. Searching lights up the matching leaves and their branches. A skill whose name contains a stop's name (for example "Mesmer cell segmentation" and the stop "Mesmer") lights up in the line's color when that line is picked on the map. On phones the tree is drawn without names and the skills are listed under it; screen readers read that list everywhere. The tree grows out from the root the first time it's on screen. The code is in `js/skilltree.js`.
 
 ## Preview on your computer
 
@@ -109,7 +123,8 @@ js/main.js        builds the page from data.js; header, light/dark button, copy 
 js/toolkit.js     draws Figure 1, the toolkit as a tissue image viewer
 js/helix.js       the DNA band: my name, expressed live; codons and mutations
 js/figures.js     the project schematics (Figure 3)
-js/metro.js       Figure 2a, the skills transit map (Figure 2b, the karyotype, is in main.js)
+js/metro.js       Figure 2a, the skills transit map, running live
+js/skilltree.js   Figure 2b, every skill as a circular tree
 js/timeline.js    Figure 4, education and research roles on a time axis
 robots.txt        tells search engines they may index the site
 sitemap.xml       the page's address, for search engines

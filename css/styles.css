@@ -2020,7 +2020,7 @@ main section[id] {
 
 .metro-svg .mend .pulse {
   fill: none;
-  stroke: var(--text);
+  stroke: var(--c, var(--text));
   stroke-width: 2;
   opacity: 0;
   transform-box: fill-box;
@@ -2072,21 +2072,136 @@ main section[id] {
 .metro.is-active .mlabel:not(.on) { opacity: 0.28; }
 .metro.is-active .mend:not(.on) { opacity: 0.25; }
 
-.train {
-  opacity: 0;
-  pointer-events: none;
+/* Live: samples flow along the lines (js/metro.js). */
+.metro-svg .packet {
+  fill: color-mix(in oklab, var(--c) 70%, var(--text));
+  stroke: var(--card);
+  stroke-width: 1.8;
+  filter: drop-shadow(0 1px 1.5px rgba(22, 19, 43, 0.3));
+}
+
+.metro-svg .pline {
   transition: opacity 0.2s ease;
 }
 
-.train.running {
-  opacity: 1;
+.metro.is-active .pline:not(.on) {
+  opacity: 0.12;
 }
 
-.train rect {
-  fill: var(--c);
-  stroke: var(--card);
-  stroke-width: 2.5;
-  filter: drop-shadow(0 1px 2px rgba(22, 19, 43, 0.35));
+/* A stop with a sample in it: a ring that spins while the tool runs. */
+.metro-svg .stop-spin {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 2.2;
+  stroke-dasharray: 8 5;
+  stroke-linecap: round;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 0.15s ease;
+}
+
+.metro-svg .stop-spin.on {
+  opacity: 0.95;
+}
+
+.metro-svg .stop-spin.off {
+  opacity: 0;
+}
+
+.metro.is-live .stop-spin.on {
+  animation: stop-spin 0.9s linear infinite;
+}
+
+@keyframes stop-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.metro-svg .stop.busy:not(.lit) {
+  fill: color-mix(in oklab, var(--c) 28%, var(--card));
+}
+
+
+.metro-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.metro-live {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22a06b;
+  box-shadow: 0 0 0 3px color-mix(in oklab, #22a06b 22%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .metro.is-live .live-dot {
+    animation: live-pulse 1.2s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes live-pulse {
+  to {
+    opacity: 0.4;
+  }
+}
+
+.metro-live.is-paused .live-dot {
+  background: var(--muted);
+  box-shadow: none;
+}
+
+/* The log, like Nextflow's: the latest finished tasks. */
+.metro-log {
+  min-height: calc(3 * 1.55em + 16px);
+  margin-top: 6px;
+  padding: 8px 12px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--bg);
+  font: 500 0.75rem/1.55 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+.log-row {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+.log-row:last-child {
+  color: var(--text);
+}
+
+.log-hash {
+  opacity: 0.7;
+}
+
+.log-proc {
+  color: color-mix(in oklab, var(--c) 80%, var(--text));
+  font-weight: 700;
+}
+
+.log-ok {
+  color: #22a06b;
 }
 
 /* What a stop does. */
@@ -2172,6 +2287,9 @@ main section[id] {
   }
   .line-chip {
     padding: 4px 11px 4px 9px;
+  }
+  .log-hash {
+    display: none;
   }
   .metro-route:not([hidden]) {
     position: static;
@@ -2353,225 +2471,506 @@ main section[id] {
   display: none;
 }
 
-/* Figure 2b: every skill as a karyotype (js/main.js). Each area is a
-   chromosome, each skill a band with its name beside it; chromosomes are
-   lined up at their centromeres, and search lights bands up like FISH. */
+/* Figure 2b: every skill as a circular tree, drawn like a phylogeny
+   (js/skilltree.js). Wide screens put the legend beside the tree; narrow
+   ones draw the tree without names and list the skills under it. */
 
-.karyotype {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
-  gap: 40px 22px;
-  margin-top: 36px;
-}
-
-@media (min-width: 700px) {
-  .karyotype {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 44px 28px;
-  }
-}
-
-@media (min-width: 1080px) {
-  .karyotype {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 0 22px;
-  }
-}
-
-.chromosome {
-  --g: var(--accent);
+.skilltree {
   position: relative;
-  min-width: 0;
-  transition: opacity 0.2s ease;
+  margin: 56px 0 0;
 }
 
-.chr-head {
-  margin-bottom: 14px;
+.skilltree .skills-head {
+  margin-top: 0;
 }
 
-.chr-num {
+.skilltree.is-wide {
+  display: grid;
+  grid-template-columns: minmax(250px, 290px) minmax(0, 1fr);
+  grid-template-areas:
+    "head stage"
+    "legend stage"
+    "caption caption";
+  grid-template-rows: auto 1fr auto;
+  column-gap: 48px;
+  align-items: start;
+}
+
+.skilltree.is-wide .skills-head {
+  grid-area: head;
+}
+
+.skilltree.is-wide .tree-legend {
+  grid-area: legend;
+}
+
+.skilltree.is-wide .tree-stage {
+  grid-area: stage;
+}
+
+.skilltree.is-wide .tree-caption {
+  grid-area: caption;
+}
+
+/* The legend: one button per clade. */
+.tree-legend {
   display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 26px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tree-key {
+  display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin: 0;
-  color: color-mix(in oklab, var(--g) 78%, var(--text));
-  font-size: 0.8125rem;
-  font-weight: 700;
+  min-height: 34px;
+  padding: 4px 13px 4px 10px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: 600 0.8125rem/1.25 var(--sans);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.key-swatch {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--g);
+}
+
+.key-text {
+  display: block;
+}
+
+.key-branches {
+  display: none;
+}
+
+.key-count {
+  color: var(--muted);
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 
-.chr-count {
-  padding: 1px 8px;
-  border-radius: 999px;
-  background: color-mix(in oklab, var(--g) 13%, var(--card));
+.tree-key:hover,
+.tree-key.on {
+  border-color: color-mix(in oklab, var(--g) 60%, var(--rule));
+  background: color-mix(in oklab, var(--g) 9%, var(--card));
+}
+
+.tree-key[aria-pressed="true"] {
+  border-color: var(--g);
+  box-shadow: inset 0 0 0 1px var(--g);
+}
+
+.tree-key:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.skilltree.is-wide .tree-legend {
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 40px;
+}
+
+.skilltree.is-wide .tree-key {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: 12px;
+  width: 100%;
+  padding: 9px 12px;
+  border-color: transparent;
+  border-radius: 12px;
+}
+
+.skilltree.is-wide .key-swatch {
+  margin-top: 5px;
+}
+
+.skilltree.is-wide .key-name {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.skilltree.is-wide .key-branches {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.skilltree.is-wide .key-count {
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+/* The tree. */
+.tree-stage {
+  position: relative;
+  width: 100%;
+  max-width: 860px;
+  margin: 12px auto 0;
+  border-radius: 50%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.skilltree.is-wide .tree-stage {
+  max-width: none;
+  margin: 0;
+}
+
+.tree-stage:focus {
+  outline: none;
+}
+
+.tree-stage:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.tree-stage.pointing {
+  cursor: pointer;
+}
+
+.tree-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  overflow: visible;
+}
+
+.tree-svg .wedge {
+  fill: var(--g);
+  opacity: 0.075;
+  transition: opacity 0.2s ease;
+}
+
+.tree-svg.dim .wedge {
+  opacity: 0.04;
+}
+
+.tree-svg.dim .wedge.hl {
+  opacity: 0.15;
+}
+
+:root[data-theme="dark"] .tree-svg .wedge {
+  opacity: 0.12;
+}
+
+:root[data-theme="dark"] .tree-svg.dim .wedge {
+  opacity: 0.06;
+}
+
+:root[data-theme="dark"] .tree-svg.dim .wedge.hl {
+  opacity: 0.2;
+}
+
+.tree-svg .edge {
+  fill: none;
+  stroke: var(--g);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: opacity 0.2s ease, stroke-width 0.2s ease;
+}
+
+.tree-svg .edge-area {
+  stroke: var(--muted);
+  stroke-width: 2;
+}
+
+.tree-svg .edge-leaf {
+  stroke-width: 1.3;
+}
+
+.tree-svg.dim .edge:not(.hl) {
+  opacity: 0.2;
+}
+
+.tree-svg .edge.hl {
+  stroke: var(--g);
+  stroke-width: 3;
+}
+
+.tree-svg .edge-leaf.hl {
+  stroke-width: 2.2;
+}
+
+.tree-svg .strip {
+  fill: var(--g);
+  transition: opacity 0.2s ease;
+}
+
+.tree-svg .strip.alt {
+  fill: color-mix(in oklab, var(--g) 52%, var(--card));
+}
+
+.tree-svg.dim .strip:not(.hl) {
+  opacity: 0.3;
+}
+
+.tree-svg .tip {
+  fill: var(--g);
+  stroke: var(--card);
+  stroke-width: 1.2;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.2s ease;
+}
+
+.tree-svg .leaf {
+  transition: opacity 0.2s ease;
+}
+
+.tree-svg .leaf text {
+  fill: var(--text);
+  font-family: var(--sans);
+  font-weight: 500;
+}
+
+.tree-svg.dim .leaf:not(.hl) {
+  opacity: 0.28;
+}
+
+.tree-svg .leaf.hl text,
+.tree-svg .leaf.on text {
+  font-weight: 650;
+}
+
+.tree-svg .leaf.picked .tip,
+.tree-svg .leaf.match .tip {
+  transform: scale(1.75);
+}
+
+/* Lit from the map (js/metro.js), in the picked line's colour. */
+.tree-svg .leaf.on .tip {
+  fill: var(--c);
+  transform: scale(1.9);
+}
+
+.tree-svg .leaf.on text {
+  fill: color-mix(in oklab, var(--c) 72%, var(--text));
+}
+
+.tree-root line {
+  stroke: var(--muted);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.tree-root circle {
+  fill: var(--text);
+}
+
+/* What's picked, in the ring's hole. */
+.tree-readout {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  pointer-events: none;
+}
+
+.readout-swatch {
+  width: 22px;
+  height: 5px;
+  margin-bottom: 5px;
+  border-radius: 3px;
+  background: var(--g);
+}
+
+.readout-name {
+  margin: 0;
+  color: var(--text);
+  font: 650 1.0625rem/1.25 var(--sans);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.readout-path {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.readout-map {
+  margin: 3px 0 0;
+  color: color-mix(in oklab, var(--g) 70%, var(--text));
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.readout-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+/* The list: for screen readers on wide screens, shown on narrow ones. */
+.skilltree:not(.is-compact) .tree-list {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skilltree.is-compact .tree-legend {
+  display: none;
+}
+
+.skilltree.is-compact .tree-stage {
+  margin-top: 22px;
+}
+
+.skilltree.is-compact .readout-name {
+  font-size: 0.9375rem;
+}
+
+.skilltree.is-compact .readout-path,
+.skilltree.is-compact .readout-hint {
   font-size: 0.75rem;
 }
 
-.section-body .chromosome h4 {
-  margin: 4px 0 0;
-  font-family: var(--serif);
-  font-size: 1.0625rem;
-  font-weight: 600;
-  line-height: 1.25;
+.skilltree.is-compact .readout-map {
+  display: none;
 }
 
-.loci {
+.tree-list {
+  display: grid;
+  gap: 24px;
+  margin-top: 26px;
+}
+
+/* Each clade: a coloured stem, with a short branch out to each group. */
+.tl-clade {
+  padding-left: 16px;
+  border-left: 3px solid var(--g);
+  transition: opacity 0.2s ease;
+}
+
+.section-body .tl-name {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+.tl-count {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.tl-branches {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.loci li {
-  display: grid;
-  grid-template-columns: 22px minmax(0, 1fr);
-  column-gap: 12px;
-  transition: opacity 0.2s ease;
-}
-
-/* A band: lit from the middle, so the chromosome looks round. */
-.band {
+.tl-branch {
   position: relative;
-  display: block;
-  min-height: 24px;
-  background: linear-gradient(90deg,
-    color-mix(in oklab, var(--g) 34%, var(--card)),
-    color-mix(in oklab, var(--g) 16%, var(--card)) 45%,
-    color-mix(in oklab, var(--g) 34%, var(--card)));
-  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+  display: flow-root;
+  margin-top: 10px;
 }
 
-.locus.dark .band {
-  background: linear-gradient(90deg,
-    color-mix(in oklab, var(--g) 82%, #0d0a1f),
-    var(--g) 45%,
-    color-mix(in oklab, var(--g) 82%, #0d0a1f));
-}
-
-/* Rounded ends (telomeres), and arms rounded where they meet the centromere. */
-.loci li:first-child .band {
-  border-radius: 11px 11px 3px 3px;
-}
-
-.loci li:last-child .band {
-  border-radius: 3px 3px 11px 11px;
-}
-
-.loci li:has(+ .cen) .band {
-  border-bottom-left-radius: 9px;
-  border-bottom-right-radius: 9px;
-}
-
-.loci .cen + li .band {
-  border-top-left-radius: 9px;
-  border-top-right-radius: 9px;
-}
-
-.cen .band {
-  width: 12px;
-  min-height: 12px;
-  margin: 0 auto;
-  border-radius: 6px;
-  background: color-mix(in oklab, var(--g) 55%, var(--text));
-}
-
-.locus-name {
-  position: relative;
-  align-self: center;
-  padding: 3px 0;
-  font-size: 0.875rem;
-  line-height: 1.3;
-  overflow-wrap: anywhere;
-  transition: color 0.2s ease;
-}
-
-/* A short tick from the band to its name. */
-.locus-name::before {
+.tl-branch::before {
   content: "";
   position: absolute;
-  left: -10px;
-  top: 50%;
-  width: 7px;
-  height: 1px;
-  background: color-mix(in oklab, var(--g) 45%, var(--rule));
+  left: -19px;
+  top: 12px;
+  width: 13px;
+  height: 2px;
+  background: var(--g);
 }
 
-.locus:hover .locus-name {
-  color: color-mix(in oklab, var(--g) 70%, var(--text));
+/* The group's name sits at the start of its first row of skills. */
+.tl-branch-name {
+  float: left;
+  margin: 0 8px 0 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 650;
+  line-height: 26px;
 }
 
-/* A line picked on the map (js/metro.js) lights its tools' bands. */
-.locus.on .band {
+.tl-leaves {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tl-leaves li {
+  display: inline-block;
+  margin: 0 4px 5px 0;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--g) 11%, var(--card));
+  font-size: 0.8125rem;
+  line-height: 26px;
+  vertical-align: top;
+  transition: opacity 0.2s ease, background-color 0.2s ease;
+}
+
+.tl-leaves li.picked {
+  box-shadow: inset 0 0 0 2px var(--g);
+}
+
+.tl-leaves li.match {
+  background: color-mix(in oklab, var(--g) 26%, var(--card));
+  font-weight: 650;
+}
+
+.tl-leaves li.dimmed,
+.tl-clade.dimmed {
+  opacity: 0.4;
+}
+
+.tl-leaves li.on {
   background: var(--c);
-  box-shadow: 0 0 0 2px color-mix(in oklab, var(--c) 35%, transparent);
-}
-
-.locus.on .locus-name {
-  color: color-mix(in oklab, var(--c) 78%, var(--text));
+  color: #ffffff;
   font-weight: 650;
 }
 
-/* Search, like a FISH probe: two glowing dots on each matching band
-   (one per sister chromatid), and everything else fades. */
-.karyotype.searching .locus:not(.probe),
-.karyotype.searching .cen {
-  opacity: 0.3;
-}
-
-.karyotype.searching .chromosome.no-probe {
-  opacity: 0.5;
-}
-
-.locus.probe .locus-name {
-  font-weight: 650;
-}
-
-.locus.probe .band::before,
-.locus.probe .band::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #22e39d;
-  box-shadow:
-    0 0 0 1.5px rgba(6, 60, 38, 0.35),
-    0 0 6px 2px rgba(34, 227, 157, 0.9),
-    0 0 14px 5px rgba(34, 227, 157, 0.45);
-  transform: translateY(-50%);
-}
-
-.locus.probe .band::before {
-  left: 2px;
-}
-
-.locus.probe .band::after {
-  right: 2px;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .locus.probe .band::before,
-  .locus.probe .band::after {
-    animation: fish-glow 1.6s ease-in-out infinite alternate;
-  }
-}
-
-@keyframes fish-glow {
-  to {
-    opacity: 0.7;
-  }
-}
-
-.karyotype-caption {
+.tree-caption {
   max-width: 62em;
-  margin: 30px 0 0;
+  margin: 28px 0 0;
   color: var(--muted);
   font-size: 0.9375rem;
   line-height: 1.55;
 }
 
-.karyotype-caption strong {
+.tree-caption strong {
   color: var(--text);
   font-weight: 650;
 }
@@ -3076,7 +3475,7 @@ figcaption {
   }
   .xp,
   .pj,
-  .chromosome,
+  .tl-clade,
   .contact-card,
   .degrees li {
     break-inside: avoid;
@@ -3097,9 +3496,24 @@ figcaption {
   .skills-head {
     margin-top: 0;
   }
-  .karyotype {
+  .skilltree {
+    display: block !important;
+  }
+  .tree-stage,
+  .tree-legend {
+    display: none !important;
+  }
+  .skilltree:not(.is-compact) .tree-list,
+  .skilltree.is-compact .tree-list {
+    position: static;
+    display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 24pt 18pt;
+    gap: 16pt 18pt;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
   }
   a {
     text-decoration: none;

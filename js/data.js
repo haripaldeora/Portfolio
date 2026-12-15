@@ -188,6 +188,8 @@ window.PORTFOLIO = {
   // through, in order, each with a few words on what it does there.
   // Two lines next to each other that start with the same stops share them,
   // and two lines next to each other with the same `to` meet at the end.
+  // `samples` names the made-up samples that flow through the live map
+  // (e.g. patient_042); it changes nothing else.
   skillMap: [
     {
       name: "TCR repertoires",
@@ -195,6 +197,7 @@ window.PORTFOLIO = {
       from: "TCR sequences",
       to: "Immunotherapy targets",
       note: "200,000+ TCRs from 203 patients, narrowed down to candidate tumor-reactive TCRs. Dana-Farber and Broad.",
+      samples: { name: "patient", count: 203 },
       stops: [
         ["GLIPH2", "Groups TCRs that share CDR3β motifs"],
         ["VDJdb", "Filters out TCRs with known viral targets"],
@@ -208,6 +211,7 @@ window.PORTFOLIO = {
       from: "Single cells",
       to: "Immunotherapy targets",
       note: "Genes that myeloma cells express and healthy tissues don't, from 1.2M+ single cells. Dana-Farber.",
+      samples: { name: "patient", count: 203 },
       stops: [
         ["Tumor-vs-normal DE", "Compares malignant and normal plasma cells"],
         ["Pseudobulk", "Tests at the patient level, not the cell level"],
@@ -223,6 +227,7 @@ window.PORTFOLIO = {
       from: "IMC images",
       to: "Cell states",
       note: "Imaging mass cytometry of tissue samples, from raw pixels to annotated cell types. Dana-Farber.",
+      samples: { name: "roi", count: 48 },
       stops: [
         ["Mesmer", "Segments every cell in the image"],
         ["Thresholding", "Image QC with Otsu, Yen and Triangle"],
@@ -238,6 +243,7 @@ window.PORTFOLIO = {
       from: "Sequencing reads",
       to: "Pathways",
       note: "HCT116 colorectal cancer cells under Nutlin-3: 1,000+ significant genes and 20+ enriched pathways. RNA-seq project.",
+      samples: { name: "HCT116", count: 12 },
       stops: [
         ["FastQC", "Checks read quality"],
         ["MultiQC", "Gathers QC into one report"],
@@ -253,6 +259,7 @@ window.PORTFOLIO = {
       from: "Sequencing reads",
       to: "SNVs and indels",
       note: "A Nextflow and Docker pipeline with 99% on-target reads and 100% sensitivity down to 5% allele frequency. Variant calling project.",
+      samples: { name: "sample", count: 24 },
       stops: [
         ["FastQC", "Checks read quality"],
         ["MultiQC", "Gathers QC into one report"],
@@ -268,6 +275,7 @@ window.PORTFOLIO = {
       from: "Clinical records",
       to: "Risk predictions",
       note: "50,000 synthetic clinical records and four models compared, in R. Heart disease project.",
+      samples: { name: "fold", count: 5 },
       stops: [
         ["Feature engineering", "Cleans, builds and scales the inputs"],
         ["PCA", "Reduces dimensions and shows structure"],
@@ -279,40 +287,77 @@ window.PORTFOLIO = {
     },
   ],
 
-  // Figure 2b, every skill as a karyotype: each group becomes a chromosome
-  // (numbered by size, largest first) and each skill a band on it, coloured
-  // with the group's `color` (the same as its line on the map). Skills that
-  // are also stops on the map light up when their line is picked.
+  // Figure 2b, every skill as a circular tree drawn like a phylogeny
+  // (js/skilltree.js). Each area is a clade, coloured with its `color` (the
+  // same as its line on the map); its `branches` group related tools, and
+  // each item is one leaf. An item can be a name, or { name, short } where
+  // `short` is the label drawn on the tree when the full name is too long to
+  // fit (the full name shows when someone points at it). Skills that are
+  // also stops on the map light up when their line is picked.
   skills: [
-    {
-      group: "Programming, data science and ML",
-      color: "#5b5fd6",
-      items: ["Python (pandas, NumPy, scikit-learn)", "R", "Bash", "SQL", "Linux", "Git/GitHub", "Matplotlib", "Seaborn", "Plotly", "ggplot2", "PCA", "UMAP", "Feature engineering", "Logistic regression", "Random forest", "Decision trees", "Ensemble learning", "ROC-AUC"],
-    },
     {
       group: "Single-cell and immunology",
       color: "#1f7fc4",
-      items: ["scRNA-seq", "TCR-seq", "TCR repertoire analysis", "GLIPH2", "tcrdist3", "arcasHLA", "OLGA", "HLA genotyping", "Scanpy", "Seurat"],
+      branches: [
+        { name: "Single-cell", items: ["scRNA-seq", "Scanpy", "Seurat"] },
+        { name: "TCR", items: ["TCR-seq", "TCR repertoire analysis", "GLIPH2", "tcrdist3", "OLGA"] },
+        { name: "HLA", items: ["arcasHLA", "HLA genotyping"] },
+      ],
     },
     {
       group: "Tumor antigen discovery",
       color: "#c2459e",
-      items: ["Tumor-vs-normal DE", "Pseudobulk analysis", "Bayesian modeling", "GTEx filtering", "Peptide prediction", "HLA binding prediction"],
-    },
-    {
-      group: "NGS and genomic data analysis",
-      color: "#1f9d6a",
-      items: ["Bulk RNA-seq", "Differential gene expression", "Gene annotation", "WGS variant calling", "FastQC", "MultiQC", "STAR", "Salmon", "Bowtie2", "BWA-MEM", "SAMtools", "GATK", "VarScan2", "FreeBayes", "DESeq2", "GSEA", "clusterProfiler"],
+      branches: [
+        { name: "Expression filtering", items: ["Tumor-vs-normal DE", "Pseudobulk analysis", "Bayesian modeling", "GTEx filtering"] },
+        { name: "Peptides", items: ["Peptide prediction", "HLA binding prediction"] },
+      ],
     },
     {
       group: "Spatial proteomics and image analysis",
       color: "#c98500",
-      items: ["Imaging mass cytometry (IMC)", "Mesmer cell segmentation", "Image thresholding (Otsu, Yen, Triangle)", "Single-cell feature extraction", "PhenoGraph clustering", "Nimbus", "Cell-type annotation"],
+      branches: [
+        {
+          name: "Image processing",
+          items: [
+            { name: "Imaging mass cytometry (IMC)", short: "Imaging mass cytometry" },
+            { name: "Mesmer cell segmentation", short: "Mesmer segmentation" },
+            { name: "Image thresholding (Otsu, Yen, Triangle)", short: "Image thresholding" },
+          ],
+        },
+        {
+          name: "Cell phenotyping",
+          items: [{ name: "Single-cell feature extraction", short: "Feature extraction" }, "PhenoGraph clustering", "Nimbus", "Cell-type annotation"],
+        },
+      ],
+    },
+    {
+      group: "NGS and genomic data analysis",
+      color: "#1f9d6a",
+      branches: [
+        { name: "Quality control", items: ["FastQC", "MultiQC"] },
+        { name: "Alignment", items: ["STAR", "Salmon", "Bowtie2", "BWA-MEM", "SAMtools"] },
+        { name: "Variants", items: ["WGS variant calling", "GATK", "VarScan2", "FreeBayes"] },
+        { name: "Expression", items: ["Bulk RNA-seq", { name: "Differential gene expression", short: "Differential expression" }, "DESeq2"] },
+        { name: "Gene function", items: ["Gene annotation", "GSEA", "clusterProfiler"] },
+      ],
+    },
+    {
+      group: "Programming, data science and ML",
+      color: "#5b5fd6",
+      branches: [
+        { name: "Code and tools", items: [{ name: "Python (pandas, NumPy, scikit-learn)", short: "Python" }, "R", "Bash", "SQL", "Linux", "Git/GitHub"] },
+        { name: "Plotting", items: ["Matplotlib", "Seaborn", "Plotly", "ggplot2"] },
+        { name: "Machine learning", items: ["PCA", "UMAP", "Feature engineering", "Logistic regression", "Random forest", "Decision trees", "Ensemble learning", "ROC-AUC"] },
+      ],
     },
     {
       group: "Pipelines, cloud and databases",
       color: "#d4582a",
-      items: ["Nextflow", "Snakemake", "Docker", "Singularity", "Conda", "GCP", "HPC", "Workflow automation", "Data integration", "VDJdb", "Ensembl", "NCBI", "UniProt", "Gene Ontology", "KEGG", "Reactome", "BioMart", "BLAST"],
+      branches: [
+        { name: "Workflows", items: ["Nextflow", "Snakemake", "Workflow automation", "Data integration"] },
+        { name: "Compute", items: ["Docker", "Singularity", "Conda", "GCP", "HPC"] },
+        { name: "Databases", items: ["VDJdb", "Ensembl", "NCBI", "UniProt", "Gene Ontology", "KEGG", "Reactome", "BioMart", "BLAST"] },
+      ],
     },
   ],
 

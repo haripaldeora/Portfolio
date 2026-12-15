@@ -171,16 +171,28 @@
       <h2 id="skills-title">Skills</h2>
       <div class="section-body">
         <figure class="metro" id="metro">
-          <ul class="metro-key" id="metro-key" aria-label="Lines on the map"></ul>
+          <div class="metro-bar">
+            <ul class="metro-key" id="metro-key" aria-label="Lines on the map"></ul>
+            <div class="metro-live" id="metro-live">
+              <span class="live-dot" aria-hidden="true"></span>
+              <span class="live-text" id="metro-live-text">Running</span>
+              <button type="button" class="dogma-btn" id="metro-pause" aria-label="Pause the pipeline">
+                <svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 3h2.4v10H4.5zM9.1 3h2.4v10H9.1z"/></svg>
+                <svg class="i-play" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5 3.2v9.6l7.4-4.8z"/></svg>
+                <span class="label">Pause</span>
+              </button>
+            </div>
+          </div>
           <div class="metro-map">
             <svg class="metro-svg" id="metro-svg" role="img" aria-labelledby="metro-title">
               <title id="metro-title">Transit map of my tools: each line is a kind of data, and its stops are the tools it passes through, in order</title>
             </svg>
           </div>
+          <div class="metro-log" id="metro-log" aria-hidden="true"></div>
           <ol class="metro-route" id="metro-route" hidden></ol>
           <figcaption class="metro-caption" id="metro-caption" aria-live="polite"></figcaption>
         </figure>
-        <div class="skill-groups" id="skill-list"></div>
+        <figure class="skill-groups" id="skill-list"></figure>
       </div>
     </section>
 
@@ -220,6 +232,7 @@
   <script src="js/data.js"></script>
   <script src="js/figures.js"></script>
   <script src="js/main.js"></script>
+  <script src="js/skilltree.js"></script>
   <script src="js/toolkit.js"></script>
   <script src="js/helix.js"></script>
   <script src="js/metro.js"></script>

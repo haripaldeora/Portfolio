@@ -950,7 +950,8 @@ button:focus-visible {
 
 /* Experience cards: logo and dates on the side, details and skill tags beside them */
 
-#experience-list {
+#experience-list,
+#education-list {
   container-type: inline-size;
 }
 
@@ -1045,6 +1046,65 @@ button:focus-visible {
   font-size: 1.0625rem;
 }
 
+.xp-detail {
+  margin: 14px 0 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.xp-subhead {
+  margin: 18px 0 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.xp-subhead + .tags {
+  margin-top: 8px;
+}
+
+/* Degrees at one university, on a small timeline. */
+.degrees {
+  margin: 18px 0 0;
+  padding: 0 0 0 20px;
+  border-left: 2px solid var(--rule);
+  list-style: none;
+}
+
+.degrees li {
+  position: relative;
+}
+
+.degrees li + li {
+  margin-top: 16px;
+}
+
+.degrees li::before {
+  content: "";
+  position: absolute;
+  left: -27px;
+  top: 0.35em;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: var(--card);
+}
+
+.degree {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.degree-meta {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+
 /* Wider cards: number at the top, logo in the middle, dates at the bottom. */
 @container (min-width: 620px) {
   .xp {
@@ -1099,6 +1159,101 @@ button:focus-visible {
   --card-side: var(--card-side-2);
   --card-tint: var(--card-tint-2);
   --tag: var(--tag-2);
+}
+
+/* A card with a brand colour (`accent` in data.js) takes its tint from it. */
+.xp.has-accent {
+  --card-side: color-mix(in oklab, var(--brand) 9%, #ffffff);
+  --card-tint: color-mix(in oklab, var(--brand) 7%, #ffffff);
+  --tag: color-mix(in oklab, var(--brand) 13%, #ffffff);
+}
+
+:root[data-theme="dark"] .xp.has-accent {
+  --card-side: color-mix(in oklab, var(--brand) 16%, #16132b);
+  --card-tint: color-mix(in oklab, var(--brand) 15%, #1c1937);
+  --tag: color-mix(in oklab, var(--brand) 26%, #1c1937);
+}
+
+.xp.has-accent .xp-num {
+  border-color: color-mix(in oklab, var(--brand) 45%, transparent);
+  color: color-mix(in oklab, var(--brand) 80%, var(--text));
+}
+
+.xp.has-accent .degrees li::before {
+  border-color: var(--brand);
+}
+
+.xp.has-accent .xp-points li::before {
+  color: var(--brand);
+}
+
+/* Several logos in one box flip in turn, like a card turning over. */
+.xp-logo.flipper {
+  position: relative;
+  padding-bottom: 18px;
+}
+
+.logo-flip {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  perspective: 700px;
+}
+
+.logo-flip .face {
+  position: absolute;
+  inset: 0;
+  max-width: 100%;
+  max-height: 100%;
+  margin: auto;
+  opacity: 0;
+  transform: rotateY(90deg);
+  transition: transform 0.26s cubic-bezier(0.3, 0.7, 0.2, 1), opacity 0.2s ease;
+  backface-visibility: hidden;
+}
+
+.logo-flip .face.is-front {
+  opacity: 1;
+  transform: rotateY(0deg);
+  transition-delay: 0.24s;
+}
+
+.logo-flip .face.is-leaving {
+  opacity: 0;
+  transform: rotateY(-90deg);
+  transition: transform 0.24s ease-in, opacity 0.24s ease-in;
+}
+
+.flip-dots {
+  position: absolute;
+  left: 50%;
+  bottom: -12px;
+  display: flex;
+  gap: 5px;
+  transform: translateX(-50%);
+}
+
+.flip-dots span {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #d9d7e4;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.flip-dots span.on {
+  background: var(--brand, #16132b);
+  transform: scale(1.25);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-flip .face,
+  .logo-flip .face.is-front,
+  .logo-flip .face.is-leaving {
+    transform: none;
+    transition: opacity 0.3s ease;
+    transition-delay: 0s;
+  }
 }
 
 .xp-points {

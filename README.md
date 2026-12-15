@@ -16,6 +16,8 @@ The **About** section shows `photo` and the paragraphs in `about`.
 
 Each Experience card takes a `logo` (an image in `assets/logos/`), short `points` and skill `tags`. Leave `logo` as `""` to show the organization's name instead.
 
+Education uses the same cards, one per university: degrees at the same school are grouped on a small timeline. A `logo` can also be a list of images, which take turns flipping in the box (Northeastern shows its N, seal and Husky), and `accent` is a brand color that tints the card.
+
 ### Add a project
 
 Copy this block into the `projects` list in `js/data.js`, with the newest project at the top:

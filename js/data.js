@@ -180,10 +180,15 @@ window.PORTFOLIO = {
     },
   ],
 
+  // Education cards, in the same style as Experience. `logo` can be one image or a
+  // list (they take turns); `accent` is a brand colour that tints the card.
   education: [
     {
       degree: "MS, Bioinformatics",
       school: "Northeastern University",
+      // Several logos take turns in the box, flipping when someone points at the card.
+      logo: ["assets/logos/northeastern-n.png", "assets/logos/northeastern-seal.png", "assets/logos/northeastern-husky.png"],
+      accent: "#d41b2c", // Northeastern red, tints the card
       place: "Boston, MA, USA",
       start: "Sep 2024",
       end: "Dec 2026",
@@ -193,6 +198,8 @@ window.PORTFOLIO = {
     {
       degree: "Postgraduate Diploma, Bioinformatics",
       school: "CVM University",
+      logo: "assets/logos/cvm.png",
+      accent: "#187ca8", // CVM blue
       place: "Anand, Gujarat, India",
       start: "May 2023",
       end: "Jun 2024",
@@ -201,6 +208,8 @@ window.PORTFOLIO = {
     {
       degree: "BSc, Bioinformatics",
       school: "CVM University",
+      logo: "assets/logos/cvm.png",
+      accent: "#187ca8", // CVM blue
       place: "Anand, Gujarat, India",
       start: "Jul 2020",
       end: "Apr 2023",

@@ -153,32 +153,108 @@
     if (aboutSection) aboutSection.hidden = true;
   }
 
-  // Experience: one card per role. The logo repeats the organization named in
-  // the text, so it is hidden from screen readers.
-  fill("experience-list", (data.experience || []).map(function (job, i) {
-    var badge = job.logo
-      ? el("img", { src: job.logo, alt: "", loading: "lazy", decoding: "async" })
-      : el("span", { className: "xp-org-name" }, job.org);
-    var tags = job.tags && job.tags.length
-      ? el("ul", { className: "tags", "aria-label": "Skills" }, job.tags.map(function (t) { return el("li", {}, t); }))
-      : null;
-    var list = job.points && job.points.length
-      ? el("ul", { className: "xp-points" }, job.points.map(function (p) { return el("li", {}, rich(p)); }))
-      : null;
-
-    return el("article", { className: "xp" }, [
+  // One card in the Experience / Education style: number, logo and dates on
+  // the side; title, organization, details and tags beside them. The logo
+  // repeats the organization named in the text, so it is hidden from screen readers.
+  function card(c, i) {
+    var logos = (Array.isArray(c.logo) ? c.logo : [c.logo]).filter(Boolean);
+    var badge;
+    if (logos.length > 1) {
+      // Several logos: stacked faces that flip in turn (see setupFlips below).
+      badge = el("div", { className: "logo-flip" }, logos.map(function (src, k) {
+        return el("img", { src: src, alt: "", loading: "lazy", decoding: "async", className: "face" + (k ? "" : " is-front") });
+      }).concat([el("span", { className: "flip-dots" }, logos.map(function (_, k) {
+        return el("span", { className: k ? "" : "on" });
+      }))]));
+    } else if (logos.length) {
+      badge = el("img", { src: logos[0], alt: "", loading: "lazy", decoding: "async" });
+    } else {
+      badge = el("span", { className: "xp-org-name" }, c.org);
+    }
+    var hasTags = c.tags && c.tags.length;
+    var article = el("article", { className: "xp" + (c.accent ? " has-accent" : "") }, [
       el("div", { className: "xp-side" }, [
         el("span", { className: "xp-num", "aria-hidden": "true" }, String(i + 1).padStart(2, "0")),
-        el("div", { className: "xp-logo" + (job.logo ? "" : " is-text"), "aria-hidden": "true" }, badge),
-        el("p", { className: "xp-dates" }, span(job.start, job.end)),
+        el("div", {
+          className: "xp-logo" + (logos.length ? "" : " is-text") + (logos.length > 1 ? " flipper" : ""),
+          "aria-hidden": "true",
+        }, badge),
+        el("p", { className: "xp-dates" }, span(c.start, c.end)),
       ]),
       el("div", { className: "xp-main" }, [
-        el("h3", {}, title(job.role)),
-        el("p", { className: "org" }, [job.org, job.team, job.place].filter(Boolean).join(", ")),
-        list,
-        tags,
+        el("h3", {}, title(c.title)),
+        el("p", { className: "org" }, c.orgLine),
+        c.detail ? el("p", { className: "xp-detail" }, c.detail) : null,
+        c.extra || null,
+        c.points && c.points.length
+          ? el("ul", { className: "xp-points" }, c.points.map(function (p) { return el("li", {}, rich(p)); }))
+          : null,
+        hasTags && c.tagsHeading ? el("p", { className: "xp-subhead" }, c.tagsHeading) : null,
+        hasTags
+          ? el("ul", { className: "tags", "aria-label": c.tagsHeading || "Skills" }, c.tags.map(function (t) { return el("li", {}, t); }))
+          : null,
       ]),
     ]);
+    if (c.accent) article.style.setProperty("--brand", c.accent);
+    return article;
+  }
+
+  // Logo boxes with several logos flip to the next one while the pointer is on
+  // the card (and back to the first when it leaves); a tap on the box flips
+  // it on touch screens.
+  function setupFlips(root) {
+    root.querySelectorAll(".xp-logo.flipper").forEach(function (box) {
+      var faces = box.querySelectorAll(".face");
+      var dots = box.querySelectorAll(".flip-dots span");
+      var cardEl = box.closest(".xp");
+      var idx = 0;
+      var timer = null;
+      var lastPointer = "mouse";
+
+      function show(next) {
+        if (next === idx) return;
+        var leaving = faces[idx];
+        leaving.classList.remove("is-front");
+        leaving.classList.add("is-leaving");
+        setTimeout(function () { leaving.classList.remove("is-leaving"); }, 520);
+        faces[next].classList.add("is-front");
+        dots[idx].classList.remove("on");
+        dots[next].classList.add("on");
+        idx = next;
+      }
+      function advance() { show((idx + 1) % faces.length); }
+
+      cardEl.addEventListener("pointerdown", function (e) { lastPointer = e.pointerType; });
+      cardEl.addEventListener("pointerenter", function (e) {
+        if (e.pointerType !== "mouse" || timer) return;
+        advance();
+        timer = setInterval(advance, 1700);
+      });
+      cardEl.addEventListener("pointerleave", function (e) {
+        if (e.pointerType !== "mouse") return;
+        clearInterval(timer);
+        timer = null;
+        show(0);
+      });
+      box.addEventListener("click", function () {
+        if (lastPointer !== "mouse") advance();
+      });
+    });
+  }
+
+  // Experience
+  fill("experience-list", (data.experience || []).map(function (job, i) {
+    return card({
+      logo: job.logo,
+      accent: job.accent,
+      org: job.org,
+      start: job.start,
+      end: job.end,
+      title: job.role,
+      orgLine: [job.org, job.team, job.place].filter(Boolean).join(", "),
+      points: job.points,
+      tags: job.tags,
+    }, i);
   }));
 
   // Projects
@@ -204,18 +280,48 @@
     return el("div", { className: "skill" }, [el("dt", {}, s.group), el("dd", {}, s.items.join(", "))]);
   }));
 
-  // Education
-  fill("education-list", (data.education || []).map(function (ed) {
-    return el("article", { className: "entry" }, [
-      el("p", { className: "meta" }, span(ed.start, ed.end)),
-      el("h3", {}, ed.degree),
-      el("p", { className: "org" }, [ed.school, ed.place].filter(Boolean).join(", ")),
-      ed.gpa ? el("p", { className: "detail" }, "GPA " + ed.gpa) : null,
-      ed.courses && ed.courses.length
-        ? el("p", { className: "detail courses" }, [el("span", {}, "Courses: "), ed.courses.join(", ")])
-        : null,
-    ]);
+  // Education: one card per university (like LinkedIn), with each degree on
+  // a small timeline. Consecutive entries with the same school are grouped.
+  var schools = [];
+  (data.education || []).forEach(function (ed) {
+    var last = schools[schools.length - 1];
+    if (last && last.school === ed.school) last.degrees.push(ed);
+    else schools.push({ school: ed.school, place: ed.place, degrees: [ed] });
+  });
+
+  fill("education-list", schools.map(function (sc, i) {
+    var first = sc.degrees[sc.degrees.length - 1];
+    var latest = sc.degrees[0];
+    var logo = "";
+    var accent = "";
+    var courses = [];
+    sc.degrees.forEach(function (d) {
+      if (!logo && d.logo && (!Array.isArray(d.logo) || d.logo.length)) logo = d.logo;
+      if (!accent && d.accent) accent = d.accent;
+      courses = courses.concat(d.courses || []);
+    });
+    var degreeList = el("ul", { className: "degrees" }, sc.degrees.map(function (d) {
+      var meta = [span(d.start, d.end), d.gpa ? "GPA " + d.gpa : ""].filter(Boolean).join(", ");
+      return el("li", {}, [
+        el("p", { className: "degree" }, d.degree),
+        meta ? el("p", { className: "degree-meta" }, meta) : null,
+      ]);
+    }));
+    return card({
+      logo: logo,
+      accent: accent,
+      org: sc.school,
+      start: first.start,
+      end: latest.end,
+      title: sc.school,
+      orgLine: sc.place,
+      extra: degreeList,
+      tags: courses,
+      tagsHeading: "Courses",
+    }, i);
   }));
+
+  setupFlips(document);
 
   // Contact
   var contact = [];

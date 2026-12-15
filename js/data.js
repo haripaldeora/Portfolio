@@ -300,7 +300,7 @@ window.PORTFOLIO = {
       color: "#1f7fc4",
       branches: [
         { name: "Single-cell", items: ["scRNA-seq", "Scanpy", "Seurat"] },
-        { name: "TCR", items: ["TCR-seq", "TCR repertoire analysis", "GLIPH2", "tcrdist3", "OLGA"] },
+        { name: "TCR", items: ["TCR-seq", { name: "TCR repertoire analysis", short: "Repertoire analysis" }, "GLIPH2", "tcrdist3", "OLGA"] },
         { name: "HLA", items: ["arcasHLA", "HLA genotyping"] },
       ],
     },
@@ -309,7 +309,7 @@ window.PORTFOLIO = {
       color: "#c2459e",
       branches: [
         { name: "Expression filtering", items: ["Tumor-vs-normal DE", "Pseudobulk analysis", "Bayesian modeling", "GTEx filtering"] },
-        { name: "Peptides", items: ["Peptide prediction", "HLA binding prediction"] },
+        { name: "Peptides", items: ["Peptide prediction", { name: "HLA binding prediction", short: "HLA binding" }] },
       ],
     },
     {
@@ -319,14 +319,14 @@ window.PORTFOLIO = {
         {
           name: "Image processing",
           items: [
-            { name: "Imaging mass cytometry (IMC)", short: "Imaging mass cytometry" },
-            { name: "Mesmer cell segmentation", short: "Mesmer segmentation" },
+            { name: "Imaging mass cytometry (IMC)", short: "IMC" },
+            { name: "Mesmer cell segmentation", short: "Mesmer" },
             { name: "Image thresholding (Otsu, Yen, Triangle)", short: "Image thresholding" },
           ],
         },
         {
           name: "Cell phenotyping",
-          items: [{ name: "Single-cell feature extraction", short: "Feature extraction" }, "PhenoGraph clustering", "Nimbus", "Cell-type annotation"],
+          items: [{ name: "Single-cell feature extraction", short: "Feature extraction" }, { name: "PhenoGraph clustering", short: "PhenoGraph" }, "Nimbus", "Cell-type annotation"],
         },
       ],
     },
@@ -337,7 +337,7 @@ window.PORTFOLIO = {
         { name: "Quality control", items: ["FastQC", "MultiQC"] },
         { name: "Alignment", items: ["STAR", "Salmon", "Bowtie2", "BWA-MEM", "SAMtools"] },
         { name: "Variants", items: ["WGS variant calling", "GATK", "VarScan2", "FreeBayes"] },
-        { name: "Expression", items: ["Bulk RNA-seq", { name: "Differential gene expression", short: "Differential expression" }, "DESeq2"] },
+        { name: "Expression", items: ["Bulk RNA-seq", { name: "Differential gene expression", short: "DGE analysis" }, "DESeq2"] },
         { name: "Gene function", items: ["Gene annotation", "GSEA", "clusterProfiler"] },
       ],
     },

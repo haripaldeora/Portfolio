@@ -43,10 +43,11 @@
   // Geometry, in viewBox units around the centre. From the middle out: the
   // root ring, the clades, their branches, the leaf tips, a colour strip,
   // then the names. Narrow screens draw only out to COMPACT_R.
-  var C = 500, R0 = 130, R1 = 176, R2 = 222, RT = 264, RS0 = 271, RS1 = 279, RL = 289, ROUT = 494;
-  var COMPACT_R = 292;
+  var C = 500, R0 = 142, R1 = 189, R2 = 236, RT = 283, RS0 = 290, RS1 = 297, RL = 305, ROUT = 496;
+  var COMPACT_R = 310;
   var START = 90; // the tree opens at the bottom; leaves run clockwise from there
-  var GAP_BRANCH = 0.7, GAP_AREA = 1.7, GAP_OPEN = 3.4; // in leaf widths
+  var GAP_BRANCH = 0.55, GAP_AREA = 1.3, GAP_OPEN = 2.6; // in leaf widths
+  var LEADING = 1.06; // names may sit this close at their inner end
 
   // ---------------------------------------------------------------- model
   var areas = [], branches = [], leaves = [];
@@ -268,7 +269,7 @@
     var span = compact ? COMPACT_R + 8 : 500;
     svg.textContent = "";
     svg.setAttribute("viewBox", [C - span, C - span, 2 * span, 2 * span].join(" "));
-    readout.style.width = f(((2 * R0 * 0.86) / (2 * span)) * 100) + "%";
+    readout.style.width = f(((2 * R0 * 0.8) / (2 * span)) * 100) + "%";
 
     var defs = s("defs", {}, svg);
     body = s("g", {}, svg);
@@ -333,7 +334,7 @@
     host.dispatchEvent(evt);
   }
 
-  // Names are sized to read at about 12.5px, as long as the longest still
+  // Names are sized to read at about 13px, as long as the longest still
   // fits inside the circle and neighbours don't touch.
   var emMax = 0;
   function measure() {
@@ -348,9 +349,9 @@
     if (mode !== "full" || !gLeaves) return;
     var w = svg.getBoundingClientRect().width;
     if (!w) return;
-    var want = (12.5 * 1000) / w;
-    var fit = emMax ? (ROUT - RL) / emMax : want;
-    var room = (RL * ((360 / SLOTS) * Math.PI)) / 180 / 1.12;
+    var want = (13 * 1000) / w;
+    var fit = emMax ? (ROUT - 2 - RL) / emMax : want;
+    var room = (RL * ((360 / SLOTS) * Math.PI)) / 180 / LEADING;
     gLeaves.style.fontSize = f(Math.max(11, Math.min(want, fit, room))) + "px";
   }
 
@@ -358,7 +359,7 @@
     var w = host.clientWidth;
     if (!w) return;
     var next = w < 680 ? "compact" : "full";
-    host.classList.toggle("is-wide", w >= 1040);
+    host.classList.toggle("is-wide", w >= 1080);
     host.classList.toggle("is-compact", next === "compact");
     if (next !== mode) {
       mode = next;

@@ -2486,7 +2486,7 @@ main section[id] {
 
 .skilltree.is-wide {
   display: grid;
-  grid-template-columns: minmax(250px, 290px) minmax(0, 1fr);
+  grid-template-columns: minmax(250px, 1fr) auto;
   grid-template-areas:
     "head stage"
     "legend stage"
@@ -2618,19 +2618,33 @@ main section[id] {
   line-height: 1.6;
 }
 
-/* The tree. */
+/* The tree: as big as fits on one screen under the header, so the whole
+   circle is in view at once (never more than 760px, never less than 540px). */
 .tree-stage {
+  --tree: min(760px, max(540px, calc(100vh - var(--header-h) - 48px)));
   position: relative;
-  width: 100%;
-  max-width: 860px;
+  width: min(100%, var(--tree));
   margin: 12px auto 0;
   border-radius: 50%;
+  container-type: inline-size;
+  -webkit-user-select: none;
+  user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
 
+@supports (height: 100svh) {
+  .tree-stage {
+    --tree: min(760px, max(540px, calc(100svh - var(--header-h) - 48px)));
+  }
+}
+
 .skilltree.is-wide .tree-stage {
-  max-width: none;
+  width: var(--tree);
   margin: 0;
+}
+
+.skilltree.is-compact .tree-stage {
+  width: 100%;
 }
 
 .tree-stage:focus {
@@ -2801,7 +2815,7 @@ main section[id] {
 .readout-name {
   margin: 0;
   color: var(--text);
-  font: 650 1.0625rem/1.25 var(--sans);
+  font: 650 clamp(0.875rem, 2.3cqi, 1.0625rem) / 1.25 var(--sans);
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
@@ -2809,7 +2823,7 @@ main section[id] {
 .readout-path {
   margin: 0;
   color: var(--muted);
-  font-size: 0.8125rem;
+  font-size: clamp(0.71875rem, 1.75cqi, 0.8125rem);
   line-height: 1.35;
   text-wrap: balance;
 }
@@ -2817,7 +2831,7 @@ main section[id] {
 .readout-map {
   margin: 3px 0 0;
   color: color-mix(in oklab, var(--g) 70%, var(--text));
-  font-size: 0.75rem;
+  font-size: clamp(0.6875rem, 1.6cqi, 0.75rem);
   font-weight: 600;
   line-height: 1.35;
   text-wrap: balance;
@@ -2826,7 +2840,7 @@ main section[id] {
 .readout-hint {
   margin: 0;
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: clamp(0.75rem, 1.9cqi, 0.875rem);
   line-height: 1.4;
   text-wrap: balance;
 }

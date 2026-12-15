@@ -601,7 +601,24 @@
     if (others.length) contact.push(el("div", { className: "contact-actions" }, others));
   }
   if (data.location) contact.push(el("p", { className: "where" }, "Based in " + data.location + "."));
-  fill("contact-body", contact.length ? el("div", { className: "contact-card" }, contact) : null);
+  // On wider screens, a QR code that opens this section on a phone, where
+  // "Save contact" is one tap away (tools/make_qr.py makes it).
+  var qr = data.contactQr
+    ? el("figure", { className: "contact-qr" }, [
+        el("img", {
+          src: data.contactQr,
+          width: "148",
+          height: "148",
+          alt: "QR code that opens this Contact section on a phone",
+          loading: "lazy",
+          decoding: "async",
+        }),
+        el("figcaption", {}, "Scan to open this on your phone."),
+      ])
+    : null;
+  fill("contact-body", contact.length
+    ? el("div", { className: "contact-card" + (qr ? " has-qr" : "") }, [el("div", { className: "contact-main" }, contact), qr])
+    : null);
 
   // Footer
   fill("footer-name", document.createTextNode("© " + new Date().getFullYear() + " " + data.name));

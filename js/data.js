@@ -14,6 +14,9 @@ window.PORTFOLIO = {
   // A short line above your name that links to Contact. Leave "" to hide it.
   status: "Graduating in December 2026 and open to bioinformatics roles",
   location: "Boston, MA",
+  // A QR code beside the contact details on wide screens. It holds the
+  // site's address, so make a new one (tools/make_qr.py) if that changes.
+  contactQr: "assets/contact-qr.svg",
 
   // From this month on, these words are swapped in across the status line,
   // the intro and About, so the page never says "graduating" after you have.

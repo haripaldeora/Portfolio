@@ -4322,6 +4322,43 @@ main section[id] {
   background: linear-gradient(100deg, var(--card) 40%, var(--card-tint) 100%);
 }
 
+/* Wide screens: the details on the left, the QR code on the right. */
+.contact-qr {
+  display: none;
+  margin: 0;
+  text-align: center;
+}
+
+@media (min-width: 760px) {
+  .contact-card.has-qr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 40px;
+  }
+  .contact-qr {
+    display: block;
+  }
+}
+
+.contact-qr img {
+  display: block;
+  width: 148px;
+  height: 148px;
+  margin: 0 auto;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.contact-qr figcaption {
+  max-width: 11em;
+  margin: 10px auto 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
 .contact-note {
   margin: 0;
   color: var(--muted);

@@ -87,6 +87,7 @@ window.PORTFOLIO = {
     linkedin: "https://www.linkedin.com/in/haripal-deora-1484b0118/",
     github: "https://github.com/haripaldeora",
     resume: "", // e.g. "assets/Haripal_Deora_Resume.pdf" (put the PDF in assets/)
+    source: "https://github.com/haripaldeora/Portfolio", // this site's code, linked in the footer
   },
 
   // Experience cards. `logo` is an image in assets/logos/ (leave "" to show the

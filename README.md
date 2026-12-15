@@ -114,6 +114,16 @@ The header stays at the top while the page scrolls, shows my name once the big o
 
 `index.html` describes me to search engines (a schema.org `Person`, with no email or phone), and the repo has `robots.txt`, `sitemap.xml`, a home-screen icon for iPhones (`assets/apple-touch-icon.png`) and a `404.html` page that Vercel shows for addresses that don't exist. Printing the page gives a clean black-and-white copy without the figures.
 
+## Speed, security and quality
+
+Measured with Lighthouse: 100 for accessibility, best practices and SEO on desktop and phones, and 100 for desktop performance (low 90s on Lighthouse's slow-phone test). What keeps it that way:
+
+- **The intro paints right away.** `index.html` already contains the name, the line under it and the intro, so they show before any script runs. If you change `intro` in `data.js`, the page still shows your new text (it replaces the old one as the page loads); paste it into `index.html` too for the fastest load.
+- **Scripts don't hold up the page.** They load with `defer`, and the heavy figures do their work only when they're about to scroll into view.
+- **Small files.** The fonts are trimmed to the weights the site uses (about 245 KB for all three, down from 370 KB). The photo is also served as AVIF and WebP at the size it's shown (`assets/haripal-deora-440.avif` and friends); to change the photo, set `photo` in `data.js` and the page drops those copies.
+- **Security headers** (`vercel.json`): a Content Security Policy that only allows this site's own files, plus protection against clickjacking and content sniffing. The policy lists the two small inline scripts by their hash, so **if you edit the inline `<script>` in `index.html` or `404.html`, update its hash in `vercel.json`** (or the browser will block it). Fonts are cached for a year.
+- **Valid HTML**, checked with html-validate, and a web app manifest (`site.webmanifest`) with icons, so the site looks right when someone saves it to their phone's home screen.
+
 ## Light and dark mode
 
 The site opens in light mode. The round button in the top-right corner switches to dark mode, and the visitor's browser remembers the choice. Both sets of colors are at the top of `css/styles.css`: `:root` for light and `:root[data-theme="dark"]` for dark.
@@ -123,6 +133,8 @@ The site opens in light mode. The round button in the top-right corner switches 
 ```
 index.html        page structure, link-preview tags and search-engine data
 404.html          the "page not found" page
+vercel.json       security headers and caching for Vercel
+site.webmanifest  name, colors and icons for saving the site to a home screen
 css/styles.css    all styling, including the light and dark colors
 js/data.js        all the content (edit this one)
 js/main.js        builds the page from data.js; header, light/dark button, copy email

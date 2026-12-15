@@ -231,23 +231,32 @@
   }
 
 
-  // How far along its track each stop sits, so samples know where to stop.
+  // How far along its track each stop sits, so samples know where to stop:
+  // a coarse pass along the path, then a fine one near the closest point.
   L.forEach(function (o) {
     o.total = o.path.getTotalLength();
-    var samples = [], n = Math.ceil(o.total / 2);
+    var STEP = 12, n = Math.ceil(o.total / STEP), samples = [];
     for (var q = 0; q <= n; q++) {
-      var len = (q / n) * o.total, p = o.path.getPointAtLength(len);
+      var len = Math.min(o.total, q * STEP), p = o.path.getPointAtLength(len);
       samples.push([p.x, p.y, len]);
     }
     o.stops.forEach(function (st) {
-      var best = Infinity;
+      var best = Infinity, at = 0;
       samples.forEach(function (sp) {
         var dx = sp[0] - st.x, dy = sp[1] - st.y, dd = dx * dx + dy * dy;
         if (dd < best) {
           best = dd;
-          st.len = sp[2];
+          at = sp[2];
         }
       });
+      for (var l = Math.max(0, at - STEP); l <= Math.min(o.total, at + STEP); l += 1) {
+        var p = o.path.getPointAtLength(l), dx = p.x - st.x, dy = p.y - st.y, dd = dx * dx + dy * dy;
+        if (dd < best) {
+          best = dd;
+          at = l;
+        }
+      }
+      st.len = at;
     });
   });
 

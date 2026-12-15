@@ -160,7 +160,7 @@
     if (prev.track === next.track) continue;
     var mv = null;
     moves.forEach(function (x) { if (x.from === prev.track && x.to === next.track) mv = x; });
-    events.push({ type: mv ? "arc" : "hop", at: Math.min(endOf(prev.feat), next.feat.start), until: next.feat.start, from: prev.track, to: next.track, move: mv, dur: mv ? 0.9 : 0.5 });
+    events.push({ type: mv ? "arc" : "hop", at: Math.min(endOf(prev.feat), next.feat.start), until: next.feat.start, from: prev.track, to: next.track, move: mv, dur: mv ? 0.55 : 0.35 });
   }
   var branchAt = {};
   tracks.forEach(function (t) {
@@ -169,7 +169,7 @@
     if (feat.start < START || feat.start > NOW) return;
     var key = feat.start.toFixed(3);
     if (!branchAt[key]) {
-      branchAt[key] = { type: "branch", at: feat.start, until: feat.start, targets: [], dur: 0.75 };
+      branchAt[key] = { type: "branch", at: feat.start, until: feat.start, targets: [], dur: 0.45 };
       events.push(branchAt[key]);
     }
     branchAt[key].targets.push(t);
@@ -458,8 +458,8 @@
   }
 
   // ------------------------------------------------------------ the journey
-  var SPEED = 0.8; // years per second while the train rides
-  var HOLD = 3.2, RESET = 0.7; // seconds at "Now", and to fade back
+  var SPEED = 1.9; // years per second while the train rides
+  var HOLD = 2.4, RESET = 0.5; // seconds at "Now", and to fade back
   var J = { T: still ? NOW : START, phase: still ? "still" : "ride", p: 0, left: 0, ev: 0, fade: 1 };
 
   function eased(p) {

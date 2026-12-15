@@ -55,8 +55,10 @@
   }
   </script>
 
+  <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
   <link rel="preload" href="assets/fonts/archivo-variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/newsreader-variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/styles.css">
@@ -94,12 +96,12 @@
       <div class="hero-text">
         <h1 class="hero-name" id="hero-name"><span>Haripal</span> <span>Deora</span></h1>
         <p class="hero-role" id="hero-role">Computational biologist and bioinformatician</p>
-        <p class="lead" id="intro"></p>
+        <p class="lead" id="intro">I look for tumor antigens and tumor-reactive T cells in multiple myeloma using single-cell, TCR and spatial proteomics data, and I build the reproducible pipelines that run that work. Currently a bioinformatics research co-op at Dana-Farber Cancer Institute, a research affiliate at the Broad Institute, and an MS Bioinformatics student at Northeastern University.</p>
         <div class="actions" id="actions"></div>
         <p class="hero-links" id="hero-links"></p>
       </div>
 
-      <figure class="toolkit" id="toolkit">
+      <figure class="toolkit" id="toolkit" aria-labelledby="toolkit-caption">
         <div class="toolkit-bar">
           <div class="toolkit-bar-left">
             <span class="toolkit-status" aria-hidden="true"><span class="led"></span><span class="status-text">ROI 01</span></span>
@@ -121,8 +123,8 @@
           <div class="tissue-labels" id="tissue-labels"></div>
           <div class="scale-bar" aria-hidden="true"><span></span>50 µm</div>
         </div>
-        <ul class="toolkit-legend" id="toolkit-legend" aria-label="Tool groups"></ul>
-        <figcaption class="toolkit-caption" id="toolkit-caption" aria-live="polite"></figcaption>
+        <ul class="toolkit-legend" id="toolkit-legend" role="list" aria-label="Tool groups"></ul>
+        <p class="toolkit-caption" id="toolkit-caption" aria-live="polite"></p>
         <div class="tour-controls" id="tour-controls" hidden>
           <button type="button" class="tour-btn" id="tour-prev">Previous</button>
           <button type="button" class="tour-btn tour-next" id="tour-next">Next</button>
@@ -132,16 +134,16 @@
     </section>
 
     <!-- My name as DNA, expressed live: transcribed, translated, mutable (js/helix.js). -->
-    <figure class="dogma wrap" id="dogma">
+    <figure class="dogma wrap" id="dogma" aria-labelledby="dogma-caption">
       <div class="dogma-stage">
         <canvas class="dogma-canvas" id="dogma-canvas" aria-hidden="true"></canvas>
         <div class="dogma-tip" id="dogma-tip" hidden aria-hidden="true"></div>
       </div>
       <div class="dogma-foot">
-        <figcaption class="dogma-caption">
+        <p class="dogma-caption" id="dogma-caption">
           My name, written in DNA and expressed live: RNA polymerase transcribes it and a ribosome reads each codon. Point at a codon to read it, or click a base to mutate it and watch the protein change. The O is pyrrolysine, which some archaea encode with UAG.
           <span class="visually-hidden">The coding strand reads ATG CAT GCT CGT ATT CCT GCT CTG GAT GAA TAG CGT GCT TAA, which translates to M H A R I P A L D E O R A, then stop.</span>
-        </figcaption>
+        </p>
         <div class="dogma-controls">
           <button type="button" class="dogma-btn" id="dogma-reset" hidden>Undo mutations</button>
           <button type="button" class="dogma-btn" id="dogma-play" aria-label="Pause the animation">
@@ -157,7 +159,11 @@
     <section class="section wrap" id="about" aria-labelledby="about-title">
       <div class="section-head">
         <h2 id="about-title">About</h2>
-        <img class="about-photo" id="about-photo" src="assets/haripal-deora.jpg" alt="Haripal Deora" width="640" height="800" loading="lazy">
+        <picture>
+          <source type="image/avif" srcset="assets/haripal-deora-440.avif 440w, assets/haripal-deora-640.avif 640w" sizes="220px">
+          <source type="image/webp" srcset="assets/haripal-deora-440.webp 440w, assets/haripal-deora-640.webp 640w" sizes="220px">
+          <img class="about-photo" id="about-photo" src="assets/haripal-deora.jpg" alt="Haripal Deora" width="640" height="800" loading="lazy" decoding="async">
+        </picture>
       </div>
       <div class="section-body about-text" id="about-text"></div>
     </section>
@@ -172,7 +178,7 @@
       <div class="section-body">
         <figure class="metro" id="metro">
           <div class="metro-bar">
-            <ul class="metro-key" id="metro-key" aria-label="Lines on the map"></ul>
+            <ul class="metro-key" id="metro-key" role="list" aria-label="Lines on the map"></ul>
             <div class="metro-live" id="metro-live">
               <span class="live-dot" aria-hidden="true"></span>
               <span class="live-text" id="metro-live-text">Running</span>
@@ -222,6 +228,7 @@
 
   <footer class="site-footer wrap">
     <p id="footer-name"></p>
+    <p id="footer-built"></p>
     <p><a href="#top">Back to top</a></p>
   </footer>
 
@@ -229,13 +236,13 @@
     <p class="noscript wrap">This site needs JavaScript to show its content. You can reach Haripal Deora at deora.h@northeastern.edu.</p>
   </noscript>
 
-  <script src="js/data.js"></script>
-  <script src="js/figures.js"></script>
-  <script src="js/main.js"></script>
-  <script src="js/skillnet.js"></script>
-  <script src="js/toolkit.js"></script>
-  <script src="js/helix.js"></script>
-  <script src="js/metro.js"></script>
-  <script src="js/timeline.js"></script>
+  <script src="js/data.js" defer></script>
+  <script src="js/figures.js" defer></script>
+  <script src="js/main.js" defer></script>
+  <script src="js/skillnet.js" defer></script>
+  <script src="js/toolkit.js" defer></script>
+  <script src="js/helix.js" defer></script>
+  <script src="js/metro.js" defer></script>
+  <script src="js/timeline.js" defer></script>
 </body>
 </html>

@@ -1,0 +1,15 @@
+{
+  "name": "Haripal Deora | Computational Biologist",
+  "short_name": "Haripal Deora",
+  "description": "Computational biologist and bioinformatician: TCR repertoires, single-cell genomics, spatial proteomics and tumor-antigen discovery.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "browser",
+  "background_color": "#f6f6fa",
+  "theme_color": "#f6f6fa",
+  "icons": [
+    { "src": "/assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

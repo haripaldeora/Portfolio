@@ -132,7 +132,16 @@
     }
   }
   setText("hero-role", data.role);
-  fill("intro", rich(data.intro));
+  // index.html already carries the intro, so it shows before any script
+  // runs; if `intro` in data.js has changed, the new text replaces it.
+  var introNode = document.getElementById("intro");
+  if (introNode && data.intro !== undefined) {
+    if (!data.intro) introNode.hidden = true;
+    else if (introNode.textContent.trim() !== String(data.intro).replace(/\*\*/g, "").trim()) {
+      introNode.textContent = "";
+      introNode.appendChild(rich(data.intro));
+    }
+  }
 
   var actions = [];
   if ((data.projects || []).length) actions.push(el("a", { href: "#projects", className: "button" }, "See my projects"));
@@ -158,7 +167,14 @@
   if (aboutPhoto && data.photo !== undefined) {
     if (!data.photo) aboutPhoto.hidden = true;
     else {
-      if (aboutPhoto.getAttribute("src") !== data.photo) aboutPhoto.setAttribute("src", data.photo);
+      if (aboutPhoto.getAttribute("src") !== data.photo) {
+        // A different photo in data.js: drop the ready-made smaller copies of the old one.
+        var pic = aboutPhoto.parentNode;
+        if (pic && pic.tagName === "PICTURE") {
+          Array.prototype.slice.call(pic.querySelectorAll("source")).forEach(function (src) { pic.removeChild(src); });
+        }
+        aboutPhoto.setAttribute("src", data.photo);
+      }
       aboutPhoto.setAttribute("alt", data.name || "");
     }
   }
@@ -408,7 +424,15 @@
       });
     });
     contact.push(el("p", { className: "contact-note" }, "Email is the quickest way to reach me."));
-    contact.push(el("p", { className: "contact-email-line" }, external("mailto:" + links.email, links.email, "contact-email")));
+    // The address may wrap only before the "@", never in the middle of a word.
+    var at = links.email.indexOf("@");
+    var emailLabel = document.createDocumentFragment();
+    emailLabel.appendChild(document.createTextNode(at > 0 ? links.email.slice(0, at) : links.email));
+    if (at > 0) {
+      emailLabel.appendChild(document.createElement("wbr"));
+      emailLabel.appendChild(document.createTextNode(links.email.slice(at)));
+    }
+    contact.push(el("p", { className: "contact-email-line" }, external("mailto:" + links.email, emailLabel, "contact-email")));
     contact.push(el("div", { className: "contact-actions" }, [
       copyButton,
       links.linkedin && external(links.linkedin, "LinkedIn", "button button-outline"),
@@ -428,6 +452,15 @@
 
   // Footer
   fill("footer-name", document.createTextNode("© " + new Date().getFullYear() + " " + data.name));
+  if (links.source) {
+    fill("footer-built", [
+      document.createTextNode("Plain HTML, CSS and JavaScript, no frameworks. "),
+      external(links.source, "View the source", "footer-link"),
+    ]);
+  } else {
+    var built = document.getElementById("footer-built");
+    if (built) built.hidden = true;
+  }
 
   // Header: stays at the top, gets a rule once the page moves, shows the name
   // once the big one has scrolled away, and marks the section being read.
@@ -443,6 +476,8 @@
     var setCurrent = function (id) {
       if (id === current) return;
       current = id;
+      // Back at the top: the nav (which scrolls sideways on phones) returns to its start.
+      if (!id && navList && navList.scrollLeft > 0) navList.scrollTo({ left: 0, behavior: "smooth" });
       navLinks.forEach(function (a) {
         if (a.getAttribute("href") === "#" + id) {
           a.setAttribute("aria-current", "true");

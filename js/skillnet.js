@@ -310,13 +310,18 @@
       img.alt = h.name;
       img.width = 86;
       img.height = 22;
+      img.loading = "lazy";
       img.decoding = "async";
       a.appendChild(img);
     } else {
-      if (h.fig) a.appendChild(el("span", "hub-fig", h.fig));
+      if (h.fig) {
+        a.appendChild(el("span", "hub-fig", h.fig));
+        a.appendChild(document.createTextNode(" "));
+      }
       a.appendChild(el("span", "hub-name", h.label));
     }
-    a.setAttribute("aria-label", h.name + ": uses " + h.skills.length + (h.skills.length === 1 ? " skill" : " skills") + " on this map. Go to its card.");
+    var visible = h.kind === "role" && h.logo ? h.name : (h.fig ? h.fig + " " : "") + h.label;
+    a.setAttribute("aria-label", visible + ": uses " + h.skills.length + (h.skills.length === 1 ? " skill" : " skills") + " on this map. Go to its card.");
     a.addEventListener("pointerenter", function (e) {
       if (e.pointerType === "mouse" && !drag) setHover({ hub: h });
     });
@@ -880,32 +885,49 @@
   });
 
   // ----------------------------------------------------------------- start
-  measure();
-  layout();
-  if (window.ResizeObserver) {
-    var lastW = 0;
-    new ResizeObserver(function () {
-      var w = stage.clientWidth;
-      if (Math.abs(w - lastW) < 1) return;
-      lastW = w;
-      layout();
-    }).observe(stage);
-  } else {
-    window.addEventListener("resize", layout);
-  }
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(function () {
-      measure();
-      layout();
-    });
+  // The layout is worked out only when the network is about to scroll into
+  // view, so it never slows down the first paint of the page.
+  var ready = false;
+  function init() {
+    if (ready) return;
+    ready = true;
+    measure();
+    layout();
+    if (window.ResizeObserver) {
+      var lastW = stage.clientWidth;
+      new ResizeObserver(function () {
+        var w = stage.clientWidth;
+        if (Math.abs(w - lastW) < 1) return;
+        lastW = w;
+        layout();
+      }).observe(stage);
+    } else {
+      window.addEventListener("resize", layout);
+    }
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () {
+        measure();
+        layout();
+      });
+    }
   }
   if ("IntersectionObserver" in window) {
+    var near = new IntersectionObserver(function (entries) {
+      if (!entries[0].isIntersecting) return;
+      near.disconnect();
+      init();
+    }, { rootMargin: "900px 0px" });
+    near.observe(stage);
     new IntersectionObserver(function (entries) {
       onScreen = entries[0].isIntersecting;
+      if (onScreen) init();
       if (onScreen && entries[0].intersectionRatio >= 0.2) bloom();
       if (onScreen) run();
     }, { threshold: [0.05, 0.2] }).observe(stage);
+  } else {
+    init();
   }
+  window.addEventListener("beforeprint", init);
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden && onScreen) run();
   });

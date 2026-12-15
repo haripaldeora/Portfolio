@@ -1236,7 +1236,7 @@ html.blast-open {
 .toolkit[data-mode="fluor"] .knn line { stroke: #ffffff; stroke-opacity: 0.8; }
 .toolkit[data-mode="fluor"] .knn .node { fill: #ffffff; stroke: none; }
 
-/* --- Segmentation: whole-cell and nuclear outlines, instance colours */
+/* --- Segmentation: whole-cell and nuclear outlines, instance colors */
 .toolkit[data-mode="mask"] .tissue-ground { fill: #0b0b12; }
 .toolkit[data-mode="mask"] .fibres,
 .toolkit[data-mode="mask"] .vignette,
@@ -1265,7 +1265,7 @@ html.blast-open {
 .toolkit[data-mode="stained"] .scan-edge { fill: #3d4fd6; }
 .scan-line { pointer-events: none; }
 
-/* Nearest-neighbour graph: hidden until its group is active, then drawn in. */
+/* Nearest-neighbor graph: hidden until its group is active, then drawn in. */
 .knn {
   opacity: 0;
   pointer-events: none;
@@ -1375,7 +1375,7 @@ html.blast-open {
   }
 }
 
-/* Group labels: small pills with the group's colour. */
+/* Group labels: small pills with the group's color. */
 .tissue-labels {
   position: absolute;
   inset: 0;
@@ -2408,7 +2408,7 @@ main section[id] {
   --tag: var(--tag-2);
 }
 
-/* A card with a brand colour (`accent` in data.js) takes its tint from it. */
+/* A card with a brand color (`accent` in data.js) takes its tint from it. */
 .xp.has-accent {
   --card-side: color-mix(in oklab, var(--brand) 9%, #ffffff);
   --card-tint: color-mix(in oklab, var(--brand) 7%, #ffffff);
@@ -2589,7 +2589,7 @@ main section[id] {
   overflow: visible;
 }
 
-/* One card per row: keep the figure at a readable size, centred. */
+/* One card per row: keep the figure at a readable size, centered. */
 @media (max-width: 899px) {
   .pj-fig > * {
     max-width: 480px;
@@ -2668,7 +2668,7 @@ main section[id] {
   padding-top: 18px;
 }
 
-/* The schematics, drawn in theme colours */
+/* The schematics, drawn in theme colors */
 .pj-svg text {
   font-family: var(--sans);
 }
@@ -3226,7 +3226,7 @@ main section[id] {
   }
 }
 
-/* All skills: colour-coded tiles under the map, with a search box. */
+/* All skills: color-coded tiles under the map, with a search box. */
 
 .skills-head {
   display: flex;
@@ -3502,7 +3502,7 @@ main section[id] {
   transform: scale(1.5);
 }
 
-/* Lit from the map (js/metro.js), in the picked line's colour. */
+/* Lit from the map (js/metro.js), in the picked line's color. */
 .net-svg .node.on .dot {
   fill: var(--c);
   transform: scale(1.6);
@@ -3655,7 +3655,7 @@ main section[id] {
   margin-top: 26px;
 }
 
-/* Each clade: a coloured stem, with a short branch out to each group. */
+/* Each clade: a colored stem, with a short branch out to each group. */
 .tl-clade {
   padding-left: 16px;
   border-left: 3px solid var(--g);
@@ -4932,6 +4932,3 @@ figcaption {
   }
 }
 
-@page {
-  margin: 14mm 15mm;
-}

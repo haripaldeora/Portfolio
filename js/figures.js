@@ -1,7 +1,7 @@
 /* Small schematic figures for the project cards (Figure 3a–d).
    Each one shows the kind of result a project produces. They are drawn from
    seeded random numbers, so they look the same on every visit, and they are
-   illustrations, not real results. Colours come from the card's --pc. */
+   illustrations, not real results. Colors come from the card's --pc. */
 (function () {
   "use strict";
 

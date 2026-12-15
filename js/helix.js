@@ -69,7 +69,7 @@
   translate();
   var ORIGINAL_RES = tr.res.slice();
 
-  // ------------------------------------------------------------------ colours
+  // ------------------------------------------------------------------ colors
   var BASE = { A: "#1f9d6a", T: "#d4582a", G: "#c98500", C: "#1f7fc4", U: "#c2459e" };
   function aminoColor(a) {
     if ("AILMFWV".indexOf(a) >= 0) return "#1f7fc4";

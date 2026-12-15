@@ -1,6 +1,6 @@
 /* Keyboard shortcuts, for people who like them: / or Ctrl+K searches the
-   page, T switches light and dark, 1 to 6 jump to the sections, and ? lists
-   them all. None of them fire while you're typing in a box. */
+   page, T switches light and dark, C opens the citation, 1 to 6 jump to the
+   sections, and ? lists them all. None of them fire while you're typing in a box. */
 (function () {
   "use strict";
 
@@ -53,6 +53,7 @@
     row(range("1", String(Math.min(9, links.length))), "Go to a section: " + links.slice(0, 9).map(function (a, i) { return (i + 1) + " " + a.textContent; }).join(", "));
   }
   row(keys("T"), "Switch between light and dark");
+  row(keys("C"), "Cite this page");
   row(keys("?"), "Show these shortcuts");
   row(keys("Esc"), "Close a dialog");
   dialog.appendChild(list);
@@ -73,6 +74,9 @@
     if (e.key === "?") {
       e.preventDefault();
       dialog.showModal();
+    } else if ((e.key === "c" || e.key === "C") && window.showCite) {
+      e.preventDefault();
+      window.showCite();
     } else if (e.key === "t" || e.key === "T") {
       if (window.switchTheme) {
         e.preventDefault();

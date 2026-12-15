@@ -23,7 +23,7 @@
     return String(text).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   }
 
-  // Each sample gets the colour of the card it comes from.
+  // Each sample gets the color of the card it comes from.
   function colorFor(id) {
     var c = "";
     (data.projects || []).forEach(function (p) { if ("pj-" + slug(p.title) === id) c = p.accent; });

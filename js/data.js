@@ -339,7 +339,7 @@ window.PORTFOLIO = {
   ],
 
   // Figure 2b, every skill as a network (js/skillnet.js). Each area is a
-  // cluster coloured with its `color` (the same as its line on the map), and
+  // cluster colored with its `color` (the same as its line on the map), and
   // its `branches` keep related tools next to each other. An item can be a
   // name, or { name, short } where `short` is the label drawn in the network
   // when the full name is long (the full name shows when someone points at
@@ -413,7 +413,7 @@ window.PORTFOLIO = {
   ],
 
   // Education cards, in the same style as Experience. `logo` can be one image or a
-  // list (they take turns); `accent` is a brand colour that tints the card.
+  // list (they take turns); `accent` is a brand color that tints the card.
   education: [
     {
       degree: "MS, Bioinformatics",

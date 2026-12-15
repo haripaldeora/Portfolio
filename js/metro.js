@@ -66,8 +66,8 @@
     return { line: line, i: i, y: TOP + i * ROW, color: line.color || "#5d5878", k: 0, fork: 0, merge: 0 };
   });
 
-  // Neighbouring lines that start with the same stops run together until
-  // they fork; neighbours with the same result meet again at the end.
+  // Neighboring lines that start with the same stops run together until
+  // they fork; neighbors with the same result meet again at the end.
   for (var i = 0; i < L.length - 1; i++) {
     var a = L[i], b = L[i + 1];
     if (a.fork || a.merge) continue;

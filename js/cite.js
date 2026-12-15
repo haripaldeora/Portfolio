@@ -112,6 +112,10 @@
   dialog.addEventListener("click", function (e) {
     if (e.target === dialog) dialog.close();
   });
+  window.showCite = function () {
+    status.textContent = "";
+    if (!dialog.open) dialog.showModal();
+  };
 
   // The button sits in the footer, before "Back to top".
   var back = document.querySelector('.site-footer a[href="#top"]');
@@ -120,8 +124,5 @@
   open.type = "button";
   open.setAttribute("aria-haspopup", "dialog");
   back.parentNode.insertBefore(open, back);
-  open.addEventListener("click", function () {
-    status.textContent = "";
-    dialog.showModal();
-  });
+  open.addEventListener("click", window.showCite);
 })();

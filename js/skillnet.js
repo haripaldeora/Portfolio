@@ -1,7 +1,7 @@
 /* Figure 2b: every skill as a network, drawn like a protein interaction
    network in STRING (skills in js/data.js). Each area is a cluster with a
    soft membrane around it, and related tools sit together inside it. The
-   pipelines from Figure 2a run through the clusters as coloured paths. On
+   pipelines from Figure 2a run through the clusters as colored paths. On
    wide screens a row of badges between the clusters stands for the roles
    and projects on this page, with a thin line to every skill their text
    mentions (found the way STRING's text mining finds links).

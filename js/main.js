@@ -82,6 +82,15 @@
     [].concat(nodes).forEach(function (n) { if (n) target.appendChild(n); });
   }
 
+  // index.html already carries the hero buttons and links so the first paint
+  // matches the finished page; this swaps in whatever data.js says now.
+  function refill(id, nodes) {
+    var target = document.getElementById(id);
+    if (!target) return;
+    target.textContent = "";
+    fill(id, nodes);
+  }
+
   var links = data.links || {};
 
   // Light / dark mode. The saved choice is applied in index.html before the
@@ -103,13 +112,32 @@
   }
 
   applyTheme(root.getAttribute("data-theme") === "dark" ? "dark" : "light");
-  if (toggle) {
-    toggle.addEventListener("click", function () {
-      var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  // Switching spreads the new theme out from the button in a circle, where
+  // the browser can animate it (View Transitions); elsewhere it's instant.
+  function switchTheme() {
+    var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    var apply = function () {
       applyTheme(next);
       try { localStorage.setItem("theme", next); } catch (e) {}
-    });
+    };
+    var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!document.startViewTransition || still || !toggle) {
+      apply();
+      return;
+    }
+    var r = toggle.getBoundingClientRect();
+    var x = r.left + r.width / 2, y = r.top + r.height / 2;
+    var reach = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+    var t = document.startViewTransition(apply);
+    t.ready.then(function () {
+      root.animate(
+        { clipPath: ["circle(0px at " + x + "px " + y + "px)", "circle(" + reach + "px at " + x + "px " + y + "px)"] },
+        { duration: 560, easing: "cubic-bezier(0.25, 0.8, 0.25, 1)", pseudoElement: "::view-transition-new(root)" }
+      );
+    }).catch(function () {});
   }
+  window.switchTheme = switchTheme;
+  if (toggle) toggle.addEventListener("click", switchTheme);
 
   // Hero
   // A line left as "" in data.js is hidden.
@@ -122,16 +150,88 @@
 
   // The name is set on two lines: first name, then the rest.
   var nameNode = document.getElementById("hero-name");
+  var affils = (data.affiliations || []).filter(function (a) { return a && a.name; });
   if (nameNode && data.name) {
     var parts = String(data.name).trim().split(/\s+/);
     nameNode.textContent = "";
-    nameNode.appendChild(el("span", {}, parts.shift()));
+    var last = el("span", {}, parts.shift());
+    nameNode.appendChild(last);
     if (parts.length) {
       nameNode.appendChild(document.createTextNode(" "));
-      nameNode.appendChild(el("span", {}, parts.join(" ")));
+      last = el("span", {}, parts.join(" "));
+      nameNode.appendChild(last);
+    }
+    // Superscripts after the name, one per affiliation, as on a paper.
+    if (affils.length) {
+      var marks = el("sup", { className: "affil-marks", id: "affil-marks" });
+      affils.forEach(function (a, i) {
+        if (i) marks.appendChild(el("span", { "aria-hidden": "true" }, ","));
+        marks.appendChild(el("a", {
+          href: a.goto ? "#" + a.goto : "#affils",
+          "data-affil": String(i + 1),
+          "aria-label": "Affiliation " + (i + 1) + ": " + a.name,
+        }, String(i + 1)));
+      });
+      last.appendChild(marks);
     }
   }
   setText("hero-role", data.role);
+
+  // The affiliations, numbered, under the italic line. Pointing at one
+  // lights its superscript and the other way round; clicking goes to its card.
+  var affilList = document.getElementById("affils");
+  if (affilList) {
+    if (!affils.length) affilList.hidden = true;
+    else {
+      refill("affils", affils.map(function (a, i) {
+        return el("li", {}, el("a", { href: a.goto ? "#" + a.goto : "#affils", "data-affil": String(i + 1) }, [
+          el("sup", {}, String(i + 1)),
+          [a.name, a.place].filter(Boolean).join(", "),
+        ]));
+      }));
+      var heroText = affilList.parentNode;
+      var lightAffil = function (n) {
+        Array.prototype.forEach.call(heroText.querySelectorAll("[data-affil]"), function (node) {
+          node.classList.toggle("is-lit", node.getAttribute("data-affil") === n);
+        });
+      };
+      heroText.addEventListener("pointerover", function (e) {
+        var hit = e.target.closest && e.target.closest("[data-affil]");
+        lightAffil(hit ? hit.getAttribute("data-affil") : null);
+      });
+      heroText.addEventListener("focusin", function (e) {
+        var hit = e.target.closest && e.target.closest("[data-affil]");
+        lightAffil(hit ? hit.getAttribute("data-affil") : null);
+      });
+      heroText.addEventListener("focusout", function () { lightAffil(null); });
+      heroText.addEventListener("click", function (e) {
+        var hit = e.target.closest && e.target.closest("a[data-affil]");
+        if (!hit) return;
+        var target = document.getElementById(hit.getAttribute("href").slice(1));
+        if (!target || !window.blastFlash) return;
+        e.preventDefault();
+        window.blastFlash(target);
+        if (history.replaceState) history.replaceState(null, "", hit.getAttribute("href"));
+      });
+    }
+  }
+
+  // Once the degree is done, swap the "graduating" wording (see data.js).
+  var after = data.afterGraduation;
+  if (after && monthNumber(after.from) !== null && thisMonth >= monthNumber(after.from)) {
+    var swap = function (text) {
+      return (after.replace || []).reduce(function (t, pair) { return String(t).split(pair[0]).join(pair[1]); }, text);
+    };
+    if (data.status) data.status = swap(data.status);
+    if (data.intro) data.intro = swap(data.intro);
+    if (data.about) data.about = data.about.map(swap);
+  }
+
+  if (data.status !== undefined) {
+    var statusLine = document.getElementById("hero-status");
+    if (!data.status && statusLine) statusLine.hidden = true;
+    else setText("hero-status-text", data.status);
+  }
   // index.html already carries the intro, so it shows before any script
   // runs; if `intro` in data.js has changed, the new text replaces it.
   var introNode = document.getElementById("intro");
@@ -147,7 +247,7 @@
   if ((data.projects || []).length) actions.push(el("a", { href: "#projects", className: "button" }, "See my projects"));
   if (links.email) actions.push(external("mailto:" + links.email, "Email me", "button button-outline"));
   if (links.resume) actions.push(external(links.resume, "Download résumé", "button button-outline"));
-  fill("actions", actions);
+  refill("actions", actions);
 
   // "Boston, MA. GitHub, LinkedIn" under the buttons.
   var heroLinks = [
@@ -160,7 +260,26 @@
     if (i) linkLine.push(document.createTextNode(", "));
     linkLine.push(a);
   });
-  fill("hero-links", linkLine);
+  refill("hero-links", linkLine);
+
+  // On paper the links can't be clicked, so print spells the addresses out.
+  var heroLinksNode = document.getElementById("hero-links");
+  if (heroLinksNode) {
+    var bare = function (u) { return String(u).replace(/^(https?:\/\/)?(www\.)?/, "").replace(/\/$/, ""); };
+    var canonicalLink = document.querySelector('link[rel="canonical"]');
+    var printLine = [
+      links.email,
+      canonicalLink && bare(canonicalLink.href),
+      links.github && bare(links.github),
+      links.linkedin && bare(links.linkedin),
+    ].filter(Boolean);
+    if (printLine.length) {
+      heroLinksNode.parentNode.insertBefore(
+        el("p", { className: "print-contact", "aria-hidden": "true" }, printLine.map(function (t) { return el("span", {}, t); })),
+        heroLinksNode.nextSibling
+      );
+    }
+  }
 
   // About: photo beside a few paragraphs.
   var aboutPhoto = document.getElementById("about-photo");
@@ -184,7 +303,7 @@
     if (aboutSection) aboutSection.hidden = true;
   }
 
-  // One card in the Experience / Education style: number, logo and dates on
+  // One card in the Experience / Education style: logo and dates on
   // the side; title, organization, details and tags beside them. The logo
   // repeats the organization named in the text, so it is hidden from screen readers.
   function card(c, i) {
@@ -205,7 +324,6 @@
     var hasTags = c.tags && c.tags.length;
     var article = el("article", { id: c.id, className: "xp" + (c.accent ? " has-accent" : "") }, [
       el("div", { className: "xp-side" }, [
-        el("span", { className: "xp-num", "aria-hidden": "true" }, String(i + 1).padStart(2, "0")),
         el("div", {
           className: "xp-logo" + (logos.length ? "" : " is-text") + (logos.length > 1 ? " flipper" : ""),
           "aria-hidden": "true",
@@ -433,8 +551,40 @@
       emailLabel.appendChild(document.createTextNode(links.email.slice(at)));
     }
     contact.push(el("p", { className: "contact-email-line" }, external("mailto:" + links.email, emailLabel, "contact-email")));
+    // "Save contact" downloads a vCard (name, email, links; never a phone
+    // number) that phones and mail apps add to their contacts in one tap.
+    var saveButton = el("button", { type: "button", className: "button button-outline save-contact" }, "Save contact");
+    saveButton.addEventListener("click", function () {
+      var parts = String(data.name || "").trim().split(/\s+/);
+      var first = parts.shift() || "", last = parts.join(" ");
+      var esc = function (v) { return String(v).replace(/([,;\\])/g, "\\$1"); };
+      var lines = [
+        "BEGIN:VCARD",
+        "VERSION:3.0",
+        "N:" + esc(last) + ";" + esc(first) + ";;;",
+        "FN:" + esc(data.name || ""),
+        data.role ? "TITLE:" + esc(data.role) : "",
+        "EMAIL;TYPE=INTERNET:" + links.email,
+        "URL:" + (document.querySelector('link[rel="canonical"]') || location).href,
+        links.linkedin ? "URL:" + links.linkedin : "",
+        links.github ? "URL:" + links.github : "",
+        data.location ? "ADR;TYPE=WORK:;;;" + esc(data.location.split(",")[0].trim()) + ";" + esc((data.location.split(",")[1] || "").trim()) + ";;" : "",
+        "END:VCARD",
+      ].filter(Boolean);
+      var blob = new Blob([lines.join("\r\n") + "\r\n"], { type: "text/vcard" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = String(data.name || "contact").replace(/\s+/g, "-") + ".vcf";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () {
+        URL.revokeObjectURL(a.href);
+        a.remove();
+      }, 1000);
+    });
     contact.push(el("div", { className: "contact-actions" }, [
       copyButton,
+      saveButton,
       links.linkedin && external(links.linkedin, "LinkedIn", "button button-outline"),
       links.github && external(links.github, "GitHub", "button button-outline"),
       links.resume && external(links.resume, "Résumé (PDF)", "button button-outline"),
@@ -448,7 +598,24 @@
     if (others.length) contact.push(el("div", { className: "contact-actions" }, others));
   }
   if (data.location) contact.push(el("p", { className: "where" }, "Based in " + data.location + "."));
-  fill("contact-body", contact.length ? el("div", { className: "contact-card" }, contact) : null);
+  // On wider screens, a QR code that opens this section on a phone, where
+  // "Save contact" is one tap away (tools/make_qr.py makes it).
+  var qr = data.contactQr
+    ? el("figure", { className: "contact-qr" }, [
+        el("img", {
+          src: data.contactQr,
+          width: "148",
+          height: "148",
+          alt: "QR code that opens this Contact section on a phone",
+          loading: "lazy",
+          decoding: "async",
+        }),
+        el("figcaption", {}, "Scan to open this on your phone."),
+      ])
+    : null;
+  fill("contact-body", contact.length
+    ? el("div", { className: "contact-card" + (qr ? " has-qr" : "") }, [el("div", { className: "contact-main" }, contact), qr])
+    : null);
 
   // Footer
   fill("footer-name", document.createTextNode("© " + new Date().getFullYear() + " " + data.name));

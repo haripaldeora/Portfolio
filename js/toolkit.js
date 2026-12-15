@@ -13,7 +13,7 @@
 
   On first view the image is "acquired" by a laser line scanning down the
   tissue, as in imaging mass cytometry. Pointing at or tapping a group lifts
-  it, fades the rest, draws its nearest-neighbour graph (the kind PhenoGraph
+  it, fades the rest, draws its nearest-neighbor graph (the kind PhenoGraph
   builds before clustering) and lists its tools in the caption.
 
   A lens, like the ones in Harvard's Scope2Screen tissue viewer, magnifies
@@ -239,7 +239,7 @@
   var toolCells = groups.map(function () { return []; });
   var toolCentres = groups.map(function () { return []; });
   var toolNuclei = groups.map(function () { return []; });
-  var SCAN_MS = 1900;
+  var SCAN_MS = 1400;
 
   // When (0 to 1) the eased scan line reaches a given height (0 to 1).
   function scanTimeAt(p) {
@@ -252,7 +252,7 @@
     var own = owner[i];
     var cellG = svgEl("g", { "class": own ? "cell tool" : "cell" });
     // Tool cells pop in as the scan line passes them; plain cells get a hue
-    // for the instance colours in the Segmentation view.
+    // for the instance colors in the Segmentation view.
     var style = own
       ? "--d:" + Math.max(0, Math.round(scanTimeAt(centre[1] / H) * SCAN_MS) - 40) + "ms"
       : "--h:" + Math.round(rand() * 360);
@@ -297,7 +297,7 @@
   content.appendChild(tissue);
   groupLayers.forEach(function (layer) { content.appendChild(layer); });
 
-  // Nearest-neighbour graph per group: each cell joins its 3 closest cells
+  // Nearest-neighbor graph per group: each cell joins its 3 closest cells
   // in the same group (duplicates removed). Drawn when the group is active.
   var knnLayers = toolNuclei.map(function (nuclei, gi) {
     var layer = svgEl("g", { "class": "knn", "data-g": gi });

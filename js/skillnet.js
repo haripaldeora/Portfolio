@@ -1,7 +1,7 @@
 /* Figure 2b: every skill as a network, drawn like a protein interaction
    network in STRING (skills in js/data.js). Each area is a cluster with a
    soft membrane around it, and related tools sit together inside it. The
-   pipelines from Figure 2a run through the clusters as coloured paths. On
+   pipelines from Figure 2a run through the clusters as colored paths. On
    wide screens a row of badges between the clusters stands for the roles
    and projects on this page, with a thin line to every skill their text
    mentions (found the way STRING's text mining finds links).
@@ -543,7 +543,7 @@
     });
     captionText.textContent = " Every skill as a network, drawn like a protein interaction map. Each colored cluster is one area, and the colored paths are the pipelines from Figure 2a" +
       (withHubs ? "; the badges in the middle are the roles and projects above, linked to the skills they use. " : ". ") +
-      (canDrag ? "Drag a skill to pull on it, or point at one to see where it's used." : "Tap a skill to see where it's used.");
+      (canDrag ? "Drag a skill to pull on it, or point at one to see where it’s used." : "Tap a skill to see where it’s used.");
     placeHubs();
     skills.forEach(function (sk) {
       sk.x = sk.rx;
@@ -931,6 +931,35 @@
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden && onScreen) run();
   });
+  // For the page search (js/blast.js): bring a skill into view and point at it.
+  window.skillNet = {
+    focus: function (name) {
+      var sk = null;
+      skills.forEach(function (x) { if (x.name === name) sk = x; });
+      if (!sk) return;
+      init();
+      if (input.value) {
+        input.value = "";
+        runSearch();
+      }
+      stage.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+      hover = null;
+      pinned = { skill: sk };
+      paint();
+      setTimeout(placeTip, 450);
+    },
+    focusArea: function (name) {
+      var area = null;
+      areas.forEach(function (a) { if (a.name === name) area = a; });
+      if (!area) return;
+      init();
+      stage.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+      hover = null;
+      pinned = { area: area };
+      paint();
+    },
+  };
+
   var evt;
   try {
     evt = new CustomEvent("skills:drawn");

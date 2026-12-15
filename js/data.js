@@ -11,13 +11,34 @@ window.PORTFOLIO = {
   // The top of the page: your name, the line in italics under it, and a short intro.
   name: "Haripal Deora",
   role: "Computational biologist and bioinformatician",
+  // A short line above your name that links to Contact. Leave "" to hide it.
+  status: "Graduating in December 2026 and open to bioinformatics roles",
   location: "Boston, MA",
+  // A QR code beside the contact details on wide screens. It holds the
+  // site's address, so make a new one (tools/make_qr.py) if that changes.
+  contactQr: "assets/contact-qr.svg",
+
+  // From this month on, these words are swapped in across the status line,
+  // the intro and About, so the page never says "graduating" after you have.
+  afterGraduation: {
+    from: "Jan 2027",
+    replace: [
+      ["Graduating in December 2026 and open to", "MS in Bioinformatics, December 2026, and open to"],
+      ["I graduate in December 2026", "I finished my MS in December 2026"],
+    ],
+  },
 
   intro:
     "I look for tumor antigens and tumor-reactive T cells in multiple myeloma using single-cell, " +
-    "TCR and spatial proteomics data, and I build the reproducible pipelines that run that work. " +
-    "Currently a bioinformatics research co-op at Dana-Farber Cancer Institute, a research affiliate " +
-    "at the Broad Institute, and an MS Bioinformatics student at Northeastern University.",
+    "TCR and spatial proteomics data, and I build the reproducible pipelines that run that work.",
+
+  // Numbered like the author line of a paper: superscripts after your name
+  // and this list under the italic line. `goto` is the card each one opens.
+  affiliations: [
+    { name: "Dana-Farber Cancer Institute", place: "Boston, MA", goto: "xp-dana-farber-cancer-institute" },
+    { name: "Broad Institute of MIT and Harvard", place: "Cambridge, MA", goto: "xp-broad-institute-of-mit-and-harvard" },
+    { name: "Northeastern University", place: "Boston, MA", goto: "edu-northeastern-university" },
+  ],
 
   // Figure 1 at the top: your toolkit drawn as a segmented tissue section.
   // Each tool becomes one cell. `at` is where the group sits in the picture
@@ -79,7 +100,7 @@ window.PORTFOLIO = {
   photo: "assets/haripal-deora.jpg", // leave "" to hide the photo
   about: [
     "I work where immunology meets data. I started with a BSc and a postgraduate diploma in bioinformatics at CVM University in Gujarat, India, then came to Boston for an MS in Bioinformatics at Northeastern University. Today I analyze T-cell receptor repertoires, single-cell transcriptomes and spatial proteomics data at Dana-Farber Cancer Institute and the Broad Institute, looking for tumor-associated antigens and tumor-reactive T cells in multiple myeloma and its precursor conditions.",
-    "I care about analyses that other people can trust and rerun, so I put as much work into reproducible pipelines on Google Cloud as into the biology. Beyond my research, I've built RNA-seq and variant-calling pipelines and screened protein structures with AlphaFold. I graduate in December 2026 and I'm always happy to connect about computational biology and bioinformatics roles.",
+    "I care about analyses that other people can trust and rerun, so I put as much work into reproducible pipelines on Google Cloud as into the biology. Beyond my research, I’ve built RNA-seq and variant-calling pipelines and screened protein structures with AlphaFold. I graduate in December 2026 and I’m always happy to connect about computational biology and bioinformatics roles.",
   ],
 
   links: {
@@ -210,7 +231,7 @@ window.PORTFOLIO = {
       stops: [
         ["GLIPH2", "Groups TCRs that share CDR3β motifs"],
         ["VDJdb", "Filters out TCRs with known viral targets"],
-        ["arcasHLA", "Calls each patient's HLA genotype"],
+        ["arcasHLA", "Calls each patient’s HLA genotype"],
         ["OLGA", "Ranks candidates by generation probability"],
       ],
     },
@@ -219,7 +240,7 @@ window.PORTFOLIO = {
       color: "#c2459e",
       from: "Single cells",
       to: "Immunotherapy targets",
-      note: "Genes that myeloma cells express and healthy tissues don't, from 1.2M+ single cells. Dana-Farber.",
+      note: "Genes that myeloma cells express and healthy tissues don’t, from 1.2M+ single cells. Dana-Farber.",
       samples: { name: "patient", count: 203 },
       stops: [
         ["Tumor-vs-normal DE", "Compares malignant and normal plasma cells"],
@@ -227,7 +248,7 @@ window.PORTFOLIO = {
         ["Bayesian modeling", "Models gene expression with its uncertainty"],
         ["GTEx filtering", "Drops genes that healthy tissues express"],
         ["Peptide prediction", "Finds peptides a tumor cell could present"],
-        ["HLA binding", "Checks which peptides fit the patient's HLA"],
+        ["HLA binding", "Checks which peptides fit the patient’s HLA"],
       ],
     },
     {
@@ -240,7 +261,7 @@ window.PORTFOLIO = {
       stops: [
         ["Mesmer", "Segments every cell in the image"],
         ["Thresholding", "Image QC with Otsu, Yen and Triangle"],
-        ["Feature extraction", "Measures each cell's markers and shape"],
+        ["Feature extraction", "Measures each cell’s markers and shape"],
         ["PhenoGraph", "Clusters cells with similar profiles"],
         ["Nimbus", "Predicts which proteins each cell expresses"],
         ["Cell-type annotation", "Names the cell types"],
@@ -297,7 +318,7 @@ window.PORTFOLIO = {
   ],
 
   // Figure 2b, every skill as a network (js/skillnet.js). Each area is a
-  // cluster coloured with its `color` (the same as its line on the map), and
+  // cluster colored with its `color` (the same as its line on the map), and
   // its `branches` keep related tools next to each other. An item can be a
   // name, or { name, short } where `short` is the label drawn in the network
   // when the full name is long (the full name shows when someone points at
@@ -371,7 +392,7 @@ window.PORTFOLIO = {
   ],
 
   // Education cards, in the same style as Experience. `logo` can be one image or a
-  // list (they take turns); `accent` is a brand colour that tints the card.
+  // list (they take turns); `accent` is a brand color that tints the card.
   education: [
     {
       degree: "MS, Bioinformatics",

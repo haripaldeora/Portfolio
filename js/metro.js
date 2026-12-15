@@ -66,8 +66,8 @@
     return { line: line, i: i, y: TOP + i * ROW, color: line.color || "#5d5878", k: 0, fork: 0, merge: 0 };
   });
 
-  // Neighbouring lines that start with the same stops run together until
-  // they fork; neighbours with the same result meet again at the end.
+  // Neighboring lines that start with the same stops run together until
+  // they fork; neighbors with the same result meet again at the end.
   for (var i = 0; i < L.length - 1; i++) {
     var a = L[i], b = L[i + 1];
     if (a.fork || a.merge) continue;
@@ -327,6 +327,15 @@
 
   // State: the line under the pointer (or focused), and the one picked.
   var hover = null, pinned = null, active = null, raf = 0;
+  // On narrow screens the map has no labels, so one line always rests
+  // picked, with its stops listed under the map. Tapping elsewhere doesn't
+  // clear it, so the list never folds away under someone's thumb.
+  var resting = null;
+  function narrow() {
+    var cs = getComputedStyle(fig);
+    var inner = fig.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    return inner > 0 && inner < 680;
+  }
 
   // Leaving a line waits a moment, so passing over a gap (or moving from a
   // button to the map) doesn't flicker the highlight.
@@ -345,8 +354,18 @@
     update();
   }
 
+  // For the page search (js/blast.js): bring the map into view with a line picked.
+  window.metroMap = {
+    pick: function (i) {
+      if (!L[i]) return;
+      fig.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+      pinned = i;
+      update();
+    },
+  };
+
   function update() {
-    var next = hover !== null ? hover : pinned;
+    var next = hover !== null ? hover : pinned !== null ? pinned : resting;
     chips.forEach(function (c, i) { c.setAttribute("aria-pressed", String(pinned === i)); });
     if (next === active) return;
     active = next;
@@ -435,6 +454,7 @@
     if (change > 0) rec.spin.style.setProperty("--c", o.color);
     rec.spin.classList.toggle("on", rec.busy > 0);
     rec.node.classList.toggle("busy", rec.busy > 0);
+    if (rec.routeItem) rec.routeItem.classList.toggle("busy", rec.busy > 0);
   }
 
   // The log shows the latest finished task about once a second.
@@ -467,6 +487,12 @@
     g.classList.remove("arrived");
     g.getBoundingClientRect();
     g.classList.add("arrived");
+    var last = active !== null && L[active] === o && route.lastChild;
+    if (last) {
+      last.classList.remove("arrived");
+      last.getBoundingClientRect();
+      last.classList.add("arrived");
+    }
   }
 
   function step(dt) {
@@ -594,12 +620,16 @@
       strong.textContent = "Figure 2a.";
       caption.appendChild(strong);
       caption.appendChild(document.createTextNode(
-        " How my tools fit together, drawn as a transit map that's running: each line is one kind of data, and simulated samples flow through its tools in order, pausing at each while it runs. Pick a line to follow it."
+        " How my tools fit together, drawn as a transit map that’s running: each line is one kind of data, and simulated samples flow through its tools in order, pausing at each while it runs. Pick a line to follow it."
       ));
       return;
     }
-    strong.textContent = o.line.name + ".";
+    strong.textContent = "Figure 2a.";
     caption.appendChild(strong);
+    var name = h("span", "cap-line", o.line.name + ".");
+    name.style.setProperty("--c", o.color);
+    caption.appendChild(document.createTextNode(" "));
+    caption.appendChild(name);
     caption.appendChild(document.createTextNode(" " + (o.line.note || "")));
   }
 
@@ -607,7 +637,10 @@
   function setRoute(o) {
     route.textContent = "";
     route.hidden = !o;
-    if (!o) return;
+    if (!o) {
+      stopRecords.forEach(function (r) { r.routeItem = null; });
+      return;
+    }
     route.style.setProperty("--c", o.color);
     route.setAttribute("aria-label", o.line.name + ", stop by stop");
     function item(cls, name, note) {
@@ -615,9 +648,15 @@
       li.appendChild(h("span", "route-name", name));
       if (note) li.appendChild(h("span", "route-note", note));
       route.appendChild(li);
+      return li;
     }
+    stopRecords.forEach(function (r) { r.routeItem = null; });
     item("route-end", o.line.from);
-    o.stops.forEach(function (st) { item("", st.name, st.note); });
+    o.stops.forEach(function (st) {
+      var li = item("", st.name, st.note);
+      st.rec.routeItem = li;
+      li.classList.toggle("busy", st.rec.busy > 0);
+    });
     item("route-end", o.line.to);
   }
 
@@ -725,5 +764,13 @@
 
   window.addEventListener("resize", hideTip);
 
+  function settle() {
+    var r = narrow() ? 0 : null;
+    if (r === resting) return;
+    resting = r;
+    update();
+  }
   setCaption(null);
+  settle();
+  window.addEventListener("resize", settle);
 })();

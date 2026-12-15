@@ -1560,7 +1560,7 @@ main section[id] {
 .fig-var { fill: var(--pc); stroke: var(--card); stroke-width: 1.5; }
 .fig-var.missed { fill: var(--card); stroke: var(--muted); stroke-width: 1.4; }
 
-/* Skills: Figure 3, the transit map (js/metro.js), then every skill by group. */
+/* Skills: Figure 2, the transit map (js/metro.js), then every skill by group. */
 
 .metro {
   margin: 0;

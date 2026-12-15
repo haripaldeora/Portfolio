@@ -1,4 +1,4 @@
-/* Figure 3: my skills as a transit map (skillMap in js/data.js).
+/* Figure 2: my skills as a transit map (skillMap in js/data.js).
    Each line is one kind of data and each stop a tool it passes through, in
    order. Pointing at a line, tapping it or using the buttons above the map
    picks it: the other lines fade, a small train runs from the data to the
@@ -399,7 +399,7 @@
     caption.textContent = "";
     var strong = document.createElement("strong");
     if (!o) {
-      strong.textContent = "Figure 3.";
+      strong.textContent = "Figure 2.";
       caption.appendChild(strong);
       caption.appendChild(document.createTextNode(
         " How my tools fit together, drawn as a transit map. Each line is one kind of data, and its stops are the tools it passes through, in order. Pick a line to send a sample down it."

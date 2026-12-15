@@ -169,7 +169,7 @@ window.PORTFOLIO = {
     },
   ],
 
-  // Figure 3 in Skills: how the tools fit together, drawn as a transit map.
+  // Figure 2 in Skills: how the tools fit together, drawn as a transit map.
   // Each line is one kind of data; its stops are the tools that data passes
   // through, in order, each with a few words on what it does there.
   // Two lines next to each other that start with the same stops share them,
@@ -265,7 +265,7 @@ window.PORTFOLIO = {
     },
   ],
 
-  // The full list under Figure 3. Skills that are also stops on the map light
+  // The full list under Figure 2. Skills that are also stops on the map light
   // up when their line is picked.
   skills: [
     {

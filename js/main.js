@@ -258,7 +258,7 @@
   }));
 
   // Projects: cards with a small schematic figure on top (js/figures.js),
-  // numbered on from Figure 1 as Figure 2a, 2b and so on.
+  // numbered after the skills map (Figure 2) as Figure 3a, 3b and so on.
   var figureCount = 0;
   fill("project-list", (data.projects || []).map(function (project) {
     var l = project.links || {};
@@ -274,7 +274,7 @@
       var letter = "abcdefghijklmnopqrstuvwxyz".charAt(figureCount++);
       figure = el("figure", { className: "pj-fig" }, [
         made.svg,
-        el("figcaption", {}, [el("strong", {}, "Figure 2" + letter + "."), " " + made.caption]),
+        el("figcaption", {}, [el("strong", {}, "Figure 3" + letter + "."), " " + made.caption]),
       ]);
     }
 

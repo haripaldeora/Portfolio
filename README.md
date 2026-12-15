@@ -40,11 +40,11 @@ Projects are cards, two per row on wide screens. Copy this block into the `proje
 },
 ```
 
-Empty links are hidden automatically. The figures (Figure 2a, 2b and so on, numbered in order) are small schematics drawn in `js/figures.js`; their captions say they're schematics, not results. To show a real result instead, add a new kind of figure to that file.
+Empty links are hidden automatically. The figures (Figure 3a, 3b and so on, numbered in order, after the skills map) are small schematics drawn in `js/figures.js`; their captions say they're schematics, not results. To show a real result instead, add a new kind of figure to that file.
 
-### Skills: Figure 3 and the full list
+### Skills: Figure 2 and the full list
 
-**Figure 3** draws my tools as a transit map, from `skillMap` in `data.js`. Each line is one kind of data and its `stops` are the tools that data passes through, in order, each with a few words on what it does:
+**Figure 2** draws my tools as a transit map, from `skillMap` in `data.js`. Each line is one kind of data and its `stops` are the tools that data passes through, in order, each with a few words on what it does:
 
 ```js
 {
@@ -104,8 +104,8 @@ js/data.js        all the content (edit this one)
 js/main.js        builds the page from data.js; header, light/dark button, copy email
 js/toolkit.js     draws Figure 1, the toolkit as a tissue image viewer
 js/helix.js       the DNA band: my name, transcribed and translated
-js/figures.js     the project schematics (Figure 2)
-js/metro.js       Figure 3, the skills transit map
+js/figures.js     the project schematics (Figure 3)
+js/metro.js       Figure 2, the skills transit map
 robots.txt        tells search engines they may index the site
 sitemap.xml       the page's address, for search engines
 assets/           photo, logos, fonts, icons and link-preview image

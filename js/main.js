@@ -160,6 +160,18 @@
     }
   }
   setText("hero-role", data.role);
+
+  // Once the degree is done, swap the "graduating" wording (see data.js).
+  var after = data.afterGraduation;
+  if (after && monthNumber(after.from) !== null && thisMonth >= monthNumber(after.from)) {
+    var swap = function (text) {
+      return (after.replace || []).reduce(function (t, pair) { return String(t).split(pair[0]).join(pair[1]); }, text);
+    };
+    if (data.status) data.status = swap(data.status);
+    if (data.intro) data.intro = swap(data.intro);
+    if (data.about) data.about = data.about.map(swap);
+  }
+
   if (data.status !== undefined) {
     var statusLine = document.getElementById("hero-status");
     if (!data.status && statusLine) statusLine.hidden = true;
@@ -217,7 +229,7 @@
     if (aboutSection) aboutSection.hidden = true;
   }
 
-  // One card in the Experience / Education style: number, logo and dates on
+  // One card in the Experience / Education style: logo and dates on
   // the side; title, organization, details and tags beside them. The logo
   // repeats the organization named in the text, so it is hidden from screen readers.
   function card(c, i) {
@@ -238,12 +250,13 @@
     var hasTags = c.tags && c.tags.length;
     var article = el("article", { id: c.id, className: "xp" + (c.accent ? " has-accent" : "") }, [
       el("div", { className: "xp-side" }, [
-        el("span", { className: "xp-num", "aria-hidden": "true" }, String(i + 1).padStart(2, "0")),
         el("div", {
           className: "xp-logo" + (logos.length ? "" : " is-text") + (logos.length > 1 ? " flipper" : ""),
           "aria-hidden": "true",
         }, badge),
         el("p", { className: "xp-dates" }, span(c.start, c.end)),
+        // A small figure for the side panel, drawn by js/seqlogo.js.
+        c.box ? el("figure", { className: "xp-box", "data-box": c.box }) : null,
       ]),
       el("div", { className: "xp-main" }, [
         el("h3", {}, title(c.title)),
@@ -319,6 +332,7 @@
       orgLine: [job.org, job.team, job.place].filter(Boolean).join(", "),
       points: job.points,
       tags: job.tags,
+      box: job.box,
     }, i);
   }));
 

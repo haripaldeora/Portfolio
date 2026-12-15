@@ -15,6 +15,17 @@ window.PORTFOLIO = {
   status: "Graduating in December 2026 and open to bioinformatics roles",
   location: "Boston, MA",
 
+  // From this month on, these words are swapped in across the status line,
+  // the intro and About, so the page never says "graduating" after you have.
+  afterGraduation: {
+    from: "Jan 2027",
+    replace: [
+      ["Graduating in December 2026 and open to", "MS in Bioinformatics, December 2026, and open to"],
+      ["and an MS Bioinformatics student at Northeastern University", "with an MS in Bioinformatics from Northeastern University"],
+      ["I graduate in December 2026", "I finished my MS in December 2026"],
+    ],
+  },
+
   intro:
     "I look for tumor antigens and tumor-reactive T cells in multiple myeloma using single-cell, " +
     "TCR and spatial proteomics data, and I build the reproducible pipelines that run that work. " +
@@ -131,6 +142,8 @@ window.PORTFOLIO = {
         "Running and maintaining reproducible pipelines on Google Cloud Platform for HIPAA-protected patient data.",
       ],
       tags: ["Tumor-associated antigens", "GLIPH2", "TCR-seq", "scRNA-seq", "Spatial proteomics", "GCP pipelines"],
+      // Box 1 in the card's side panel: a schematic CDR3 motif (js/seqlogo.js).
+      box: "cdr3",
     },
     {
       role: "Graduate Student (Research Affiliate)",

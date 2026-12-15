@@ -2060,21 +2060,6 @@ main section[id] {
   border-bottom: 1px solid var(--rule);
 }
 
-/* The number is decoration, so it only shows when the card is wide enough. */
-.xp-num {
-  display: none;
-  place-items: center;
-  flex: none;
-  width: 40px;
-  height: 40px;
-  border: 1px solid var(--underline);
-  border-radius: 999px;
-  color: var(--muted);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
 /* Logos are made for white, so the box stays white in dark mode too. */
 .xp-logo {
   display: grid;
@@ -2187,7 +2172,8 @@ main section[id] {
   font-variant-numeric: tabular-nums;
 }
 
-/* Wider cards: number at the top, logo in the middle, dates at the bottom. */
+/* Wider cards: logo and dates at the top of the side panel, level with the
+   title; a card's box figure (js/seqlogo.js) sits at the bottom. */
 @container (min-width: 620px) {
   .xp {
     grid-template-columns: 244px minmax(0, 1fr);
@@ -2195,15 +2181,11 @@ main section[id] {
   .xp-side {
     flex-direction: column;
     align-items: stretch;
-    justify-content: space-between;
-    gap: 24px;
+    justify-content: flex-start;
+    gap: 14px;
     padding: 22px 20px;
     border-bottom: 0;
     border-right: 1px solid var(--rule);
-  }
-  .xp-num {
-    display: inline-grid;
-    align-self: flex-start;
   }
   .xp-logo {
     width: 100%;
@@ -2236,6 +2218,124 @@ main section[id] {
   }
 }
 
+/* Box 1: a schematic CDR3 sequence logo in the Dana-Farber card's side panel
+   (js/seqlogo.js). On phones it takes its own row under the logo and dates. */
+.xp-side {
+  flex-wrap: wrap;
+}
+
+.xp-box {
+  flex-basis: 100%;
+  max-width: 380px;
+  margin: 4px 0 0;
+}
+
+@container (min-width: 620px) {
+  .xp-box {
+    flex-basis: auto;
+    margin-top: auto;
+    padding-top: 22px;
+  }
+}
+
+.seqlogo {
+  --c-polar: #1a8f60;
+  --c-amide: #b93b94;
+  --c-basic: #1f7fc4;
+  --c-acidic: #cf5226;
+  --c-hydro: var(--text);
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+[data-theme="dark"] .seqlogo {
+  --c-polar: #3cc48e;
+  --c-amide: #e276c6;
+  --c-basic: #62aee8;
+  --c-acidic: #f0875a;
+}
+
+.seqlogo .c-polar { fill: var(--c-polar); }
+.seqlogo .c-amide { fill: var(--c-amide); }
+.seqlogo .c-basic { fill: var(--c-basic); }
+.seqlogo .c-acidic { fill: var(--c-acidic); }
+.seqlogo .c-hydro { fill: var(--c-hydro); }
+
+.sl-band {
+  fill: color-mix(in oklab, #1f7fc4 11%, transparent);
+}
+
+[data-theme="dark"] .sl-band {
+  fill: color-mix(in oklab, #62aee8 16%, transparent);
+}
+
+.sl-res {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 8.4px;
+  font-weight: 600;
+}
+
+.sl-aa {
+  font-family: Archivo, Arial, sans-serif;
+  font-size: 100px;
+  font-weight: 800;
+}
+
+.sl-axis line,
+.sl-bracket path {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 0.8;
+}
+
+.sl-axis text,
+.sl-bracket text {
+  fill: var(--muted);
+  font-size: 7px;
+  font-variant-numeric: tabular-nums;
+}
+
+.sl-bracket text {
+  font-size: 7.4px;
+  font-weight: 600;
+}
+
+.sl-hit {
+  fill: transparent;
+  pointer-events: all;
+}
+
+.sl-col:hover .sl-hit {
+  fill: color-mix(in oklab, var(--text) 8%, transparent);
+}
+
+.sl-stack {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.xp-box.is-pre .sl-stack {
+  transform: scaleY(0);
+}
+
+.xp-box.is-on .sl-stack {
+  transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i) * 28ms);
+}
+
+.xp-box figcaption {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.xp-box figcaption strong {
+  color: var(--text);
+  font-weight: 650;
+}
+
 /* Every other card gets a soft rose tint instead of indigo. */
 .xp:nth-child(even) {
   --card-side: var(--card-side-2);
@@ -2254,11 +2354,6 @@ main section[id] {
   --card-side: color-mix(in oklab, var(--brand) 16%, #16132b);
   --card-tint: color-mix(in oklab, var(--brand) 15%, #1c1937);
   --tag: color-mix(in oklab, var(--brand) 26%, #1c1937);
-}
-
-.xp.has-accent .xp-num {
-  border-color: color-mix(in oklab, var(--brand) 45%, transparent);
-  color: color-mix(in oklab, var(--brand) 80%, var(--text));
 }
 
 .xp.has-accent .degrees li::before {
@@ -3576,10 +3671,11 @@ main section[id] {
   letter-spacing: 0;
 }
 
-.mqc-count {
+.about-text .mqc-count {
   margin: 0;
   color: var(--muted);
   font-size: 0.8125rem;
+  line-height: 1.4;
 }
 
 .mqc-scroll {
@@ -3685,8 +3781,7 @@ main section[id] {
   bottom: 0;
   left: 0;
   width: var(--w);
-  border-right: 2px solid color-mix(in oklab, var(--s) 75%, transparent);
-  background: color-mix(in oklab, var(--s) 20%, transparent);
+  background: color-mix(in oklab, var(--s) 24%, transparent);
   transition: width 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
@@ -4146,11 +4241,14 @@ main section[id] {
   margin-top: 26px;
 }
 
-.copy-email {
-  min-width: 8.5em;
+button.button {
   font-family: inherit;
   font-size: 1rem;
   cursor: pointer;
+}
+
+.copy-email {
+  min-width: 8.5em;
 }
 
 .copy-email.is-done {
@@ -4379,8 +4477,8 @@ main section[id] {
     overflow-x: auto;
     padding-inline: 2px 16px;
     scrollbar-width: none;
-    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
-    mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
   }
   .site-nav ul::-webkit-scrollbar {
     display: none;

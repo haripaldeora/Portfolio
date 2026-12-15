@@ -239,7 +239,7 @@
   var toolCells = groups.map(function () { return []; });
   var toolCentres = groups.map(function () { return []; });
   var toolNuclei = groups.map(function () { return []; });
-  var SCAN_MS = 1900;
+  var SCAN_MS = 1400;
 
   // When (0 to 1) the eased scan line reaches a given height (0 to 1).
   function scanTimeAt(p) {

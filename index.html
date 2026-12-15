@@ -101,7 +101,13 @@
 
       <figure class="toolkit" id="toolkit">
         <div class="toolkit-bar">
-          <span class="toolkit-status" aria-hidden="true"><span class="led"></span><span class="status-text">ROI 01</span></span>
+          <div class="toolkit-bar-left">
+            <span class="toolkit-status" aria-hidden="true"><span class="led"></span><span class="status-text">ROI 01</span></span>
+            <button type="button" class="tour-start" id="tour-start">
+              <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5 3.5v9l7-4.5z"/></svg>
+              Take the tour
+            </button>
+          </div>
           <div class="mode-switch" role="group" aria-label="Image view">
             <button type="button" data-mode="stained" aria-pressed="true">Stained</button>
             <button type="button" data-mode="fluor" aria-pressed="false">Fluorescence</button>
@@ -117,6 +123,11 @@
         </div>
         <ul class="toolkit-legend" id="toolkit-legend" aria-label="Tool groups"></ul>
         <figcaption class="toolkit-caption" id="toolkit-caption" aria-live="polite"></figcaption>
+        <div class="tour-controls" id="tour-controls" hidden>
+          <button type="button" class="tour-btn" id="tour-prev">Previous</button>
+          <button type="button" class="tour-btn tour-next" id="tour-next">Next</button>
+          <button type="button" class="tour-end" id="tour-end">End tour</button>
+        </div>
       </figure>
     </section>
 

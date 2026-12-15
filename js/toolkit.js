@@ -15,6 +15,12 @@
   tissue, as in imaging mass cytometry. Pointing at or tapping a group lifts
   it, fades the rest, draws its nearest-neighbour graph (the kind PhenoGraph
   builds before clustering) and lists its tools in the caption.
+
+  A lens, like the ones in Harvard's Scope2Screen tissue viewer, magnifies
+  the cells under the pointer (or a tapped cell) and writes each tool's name
+  on its cell. "Take the tour" works like a Minerva story: it zooms the
+  image to each group in turn, names every tool in it, and says where I use
+  them; the scale bar follows the zoom.
 */
 (function () {
   "use strict";
@@ -370,6 +376,7 @@
   }
 
   var labels = [];
+  var labelBoxes = [];
   var chips = [];
   groups.forEach(function (g, gi) {
     var b = bounds[gi];
@@ -393,6 +400,7 @@
     label.dataset.g = gi;
     labelLayer.appendChild(label);
     labels[gi] = label;
+    labelBoxes[gi] = box;
 
     var li = document.createElement("li");
     var chip = document.createElement("button");
@@ -407,6 +415,310 @@
     legend.appendChild(li);
     chips[gi] = chip;
   });
+
+  // ----------------------------------------------------------------- the lens
+  // A copy of the tissue, scaled up around the lens centre and clipped to a
+  // circle, with the tool names on top. It is a real copy (not <use>) so the
+  // view and highlight styles apply to it exactly as to the original.
+  var lensClipCircle = svgEl("circle", { cx: 0, cy: 0, r: 1 });
+  var lensClip = svgEl("clipPath", { id: "tk-lens" });
+  lensClip.appendChild(lensClipCircle);
+  defs.appendChild(lensClip);
+
+  var lens = svgEl("g", { "class": "lens", "aria-hidden": "true" });
+  var lensInside = svgEl("g", { "clip-path": "url(#tk-lens)" });
+  var lensImage = content.cloneNode(true);
+  lensImage.removeAttribute("clip-path");
+  lensImage.setAttribute("class", "tissue-content lens-image");
+  var lensNames = svgEl("g", { "class": "lens-names" });
+  lensInside.appendChild(lensImage);
+  lensInside.appendChild(lensNames);
+  var ringBack = svgEl("circle", { "class": "lens-ring-back", cx: 0, cy: 0, r: 1 });
+  var ring = svgEl("circle", { "class": "lens-ring", cx: 0, cy: 0, r: 1 });
+  var lensPower = svgEl("text", { "class": "lens-power" });
+  lens.appendChild(lensInside);
+  lens.appendChild(ringBack);
+  lens.appendChild(ring);
+  lens.appendChild(lensPower);
+  svg.appendChild(lens);
+
+  // The copy's groups, graphs and tool cells, to mirror highlight classes.
+  var lensLayers = Array.prototype.slice.call(lensImage.querySelectorAll(".grp"));
+  var lensKnn = Array.prototype.slice.call(lensImage.querySelectorAll(".knn"));
+  var lensCells = groups.map(function () { return []; });
+  Array.prototype.forEach.call(lensImage.querySelectorAll(".cell.tool"), function (cellG) {
+    lensCells[Number(cellG.getAttribute("data-g"))][Number(cellG.getAttribute("data-t"))] = cellG;
+  });
+
+  // Long names go on two lines, split at the space nearest the middle.
+  function wrapName(name) {
+    if (name.length <= 11 || name.indexOf(" ") < 0) return [name];
+    var best = -1, mid = name.length / 2;
+    for (var i = 0; i < name.length; i++) {
+      if (name[i] === " " && (best < 0 || Math.abs(i - mid) < Math.abs(best - mid))) best = i;
+    }
+    return [name.slice(0, best), name.slice(best + 1)];
+  }
+
+  var lensLabels = [];
+  toolCentres.forEach(function (list, gi) {
+    list.forEach(function (c, ti) {
+      if (!c) return;
+      var lines = wrapName(groups[gi].tools[ti]);
+      var text = svgEl("text", { "class": "lens-name" });
+      lines.forEach(function (line, k) {
+        var span = svgEl("tspan", { x: 0, dy: k ? "1.12em" : (lines.length > 1 ? "-0.2em" : "0.36em") });
+        span.textContent = line;
+        text.appendChild(span);
+      });
+      lensNames.appendChild(text);
+      var longest = Math.max.apply(null, lines.map(function (l) { return l.length; }));
+      lensLabels.push({ g: gi, el: text, c: c, w: longest * 0.6 + 0.3, h: lines.length * 1.12 });
+    });
+  });
+
+  var lensOn = false;
+  var lensAt = [W / 2, H / 2];
+  var metrics = null;
+
+  // Sizes in image units that come out the same on screen at any width:
+  // the ring about 210-230 px across, names at about 12.5 px.
+  function measureLens() {
+    var px = svg.getBoundingClientRect().width || W;
+    var s = px / W;
+    var rPx = Math.max(72, Math.min(112, px * 0.2));
+    metrics = { s: s, R: rPx / s, k: s < 0.7 ? 2.3 : 2 };
+    lensNames.setAttribute("font-size", (12.5 / s).toFixed(2));
+    lensNames.setAttribute("stroke-width", (3.4 / s).toFixed(2));
+    ring.setAttribute("stroke-width", (2.4 / s).toFixed(2));
+    ringBack.setAttribute("stroke-width", (6 / s).toFixed(2));
+    lensPower.setAttribute("font-size", (11 / s).toFixed(2));
+    lensPower.setAttribute("stroke-width", (3 / s).toFixed(2));
+    lensPower.textContent = metrics.k + "\u00d7";
+  }
+
+  // Label pills under the lens get out of its way.
+  var tissueBox = svg.parentNode;
+  function pillsUnderLens() {
+    var box = tissueBox.getBoundingClientRect();
+    var cx = box.left + (lensAt[0] / W) * box.width;
+    var cy = box.top + (lensAt[1] / H) * box.height;
+    var r = metrics.R * metrics.s + 6;
+    labels.forEach(function (label) {
+      if (!label) return;
+      var b = label.getBoundingClientRect();
+      var dx = Math.max(b.left - cx, 0, cx - b.right);
+      var dy = Math.max(b.top - cy, 0, cy - b.bottom);
+      label.classList.toggle("under-lens", lensOn && dx * dx + dy * dy < r * r);
+    });
+  }
+
+  function drawLens() {
+    if (!metrics) measureLens();
+    var x = lensAt[0], y = lensAt[1], R = metrics.R, k = metrics.k;
+    [lensClipCircle, ring, ringBack].forEach(function (c) {
+      c.setAttribute("cx", x.toFixed(1));
+      c.setAttribute("cy", y.toFixed(1));
+      c.setAttribute("r", R.toFixed(1));
+    });
+    lensImage.setAttribute("transform", "translate(" + x.toFixed(1) + " " + y.toFixed(1) + ") scale(" + k + ") translate(" + (-x).toFixed(1) + " " + (-y).toFixed(1) + ")");
+    var cur = hover || (pinned !== null ? { g: pinned } : null);
+    var f = 12.5 / metrics.s;
+    var pad = 2 / metrics.s;
+    var room = R - 5 / metrics.s;
+
+    // Names nearest the centre go first; a name that would overlap one
+    // already placed, or not fit inside the ring, is left out.
+    var px = x + R * 0.64, py = y + R * 0.8;
+    var taken = [[px - f * 1.2, py - f * 0.9, px + f * 1.2, py + f * 0.4]];
+    lensLabels
+      .map(function (lab) {
+        var mx = x + k * (lab.c[0] - x);
+        var my = y + k * (lab.c[1] - y);
+        return { lab: lab, mx: mx, my: my, d: Math.hypot(mx - x, my - y) };
+      })
+      .sort(function (a, b) { return a.d - b.d; })
+      .forEach(function (o) {
+        var hw = (o.lab.w * f) / 2, hh = (o.lab.h * f) / 2;
+        var box = [o.mx - hw, o.my - hh, o.mx + hw, o.my + hh];
+        var fits = [[box[0], box[1]], [box[2], box[1]], [box[0], box[3]], [box[2], box[3]]].every(function (pt) {
+          return Math.hypot(pt[0] - x, pt[1] - y) < room;
+        });
+        var clear = fits && taken.every(function (t) {
+          return box[2] + pad < t[0] || box[0] - pad > t[2] || box[3] + pad < t[1] || box[1] - pad > t[3];
+        });
+        o.lab.el.style.display = clear ? "" : "none";
+        if (!clear) return;
+        taken.push(box);
+        o.lab.el.setAttribute("transform", "translate(" + o.mx.toFixed(1) + " " + o.my.toFixed(1) + ")");
+        o.lab.el.classList.toggle("dim", !!cur && cur.g !== o.lab.g);
+      });
+    lensPower.setAttribute("x", px.toFixed(1));
+    lensPower.setAttribute("y", py.toFixed(1));
+    pillsUnderLens();
+  }
+
+  function showLens() {
+    if (!figure.classList.contains("settled")) return false;
+    if (!lensOn) {
+      lensOn = true;
+      figure.classList.add("lens-on");
+    }
+    return true;
+  }
+
+  function hideLens() {
+    if (!lensOn) return;
+    lensOn = false;
+    figure.classList.remove("lens-on");
+    labels.forEach(function (label) { if (label) label.classList.remove("under-lens"); });
+  }
+
+  // The lens follows the mouse, a frame at a time.
+  var followFrame = 0;
+  function followTo(p) {
+    lensAt = p;
+    if (followFrame) return;
+    followFrame = requestAnimationFrame(function () {
+      followFrame = 0;
+      if (lensOn) drawLens();
+    });
+  }
+
+  function svgPoint(e) {
+    var r = svg.getBoundingClientRect();
+    return [((e.clientX - r.left) / r.width) * W, ((e.clientY - r.top) / r.height) * H];
+  }
+
+  if (window.ResizeObserver) {
+    new ResizeObserver(function () {
+      measureLens();
+      if (lensOn) drawLens();
+      if (touring && figure.classList.contains("names-on")) showNames(tourOrder[stop]);
+    }).observe(svg);
+  }
+
+  // ------------------------------------------------------------------ zooming
+  // The tour zooms the whole image to a group by animating the viewBox, then
+  // writes every tool's name on its cell. The scale bar follows the zoom.
+  var box = [0, 0, W, H];
+  var zoomFrame = 0;
+  var zoomNames = svgEl("g", { "class": "zoom-names", "aria-hidden": "true" });
+  svg.insertBefore(zoomNames, lens);
+  var zoomLabels = [];
+  toolCentres.forEach(function (list, gi) {
+    list.forEach(function (c, ti) {
+      if (!c) return;
+      var lines = wrapName(groups[gi].tools[ti]);
+      var text = svgEl("text", { "class": "zoom-name" });
+      lines.forEach(function (line, k) {
+        var span = svgEl("tspan", { x: c[0].toFixed(1), dy: k ? "1.12em" : (lines.length > 1 ? "-0.2em" : "0.36em") });
+        span.textContent = line;
+        text.appendChild(span);
+      });
+      text.setAttribute("y", c[1].toFixed(1));
+      zoomNames.appendChild(text);
+      var longest = Math.max.apply(null, lines.map(function (l) { return l.length; }));
+      zoomLabels.push({ g: gi, el: text, c: c, w: longest * 0.6 + 0.3, h: lines.length * 1.12 });
+    });
+  });
+
+  var scaleBar = figure.querySelector(".scale-bar");
+  var scaleLine = scaleBar && scaleBar.querySelector("span");
+  var scaleText = scaleBar && scaleBar.lastChild;
+  var scaleBase = 0;
+  function updateScaleBar(z) {
+    if (!scaleLine || !scaleText) return;
+    if (z < 1.01) {
+      scaleLine.style.width = "";
+      scaleText.nodeValue = "50 \u00b5m";
+      scaleBase = 0;
+      return;
+    }
+    if (!scaleBase) scaleBase = scaleLine.getBoundingClientRect().width || 56;
+    var value = 50;
+    [50, 20, 10, 5].some(function (v) {
+      value = v;
+      return scaleBase * z * (v / 50) <= scaleBase * 1.9;
+    });
+    scaleLine.style.width = (scaleBase * z * (value / 50)).toFixed(1) + "px";
+    scaleText.nodeValue = value + " \u00b5m";
+  }
+
+  function setBox(b) {
+    box = b;
+    svg.setAttribute("viewBox", b.map(function (v) { return v.toFixed(2); }).join(" "));
+    var z = W / b[2];
+    figure.style.setProperty("--z", z.toFixed(3));
+    updateScaleBar(z);
+  }
+
+  function zoomTo(target, done) {
+    cancelAnimationFrame(zoomFrame);
+    if (reduceMotion) {
+      setBox(target);
+      if (done) done();
+      return;
+    }
+    var from = box.slice();
+    var start = null;
+    function step(now) {
+      if (start === null) start = now;
+      var t = Math.min(1, (now - start) / 750);
+      var e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      // Interpolate the zoom on a log scale so it feels even.
+      var w = Math.exp(Math.log(from[2]) + (Math.log(target[2]) - Math.log(from[2])) * e);
+      var h = w * (H / W);
+      var cx = from[0] + from[2] / 2 + (target[0] + target[2] / 2 - from[0] - from[2] / 2) * e;
+      var cy = from[1] + from[3] / 2 + (target[1] + target[3] / 2 - from[1] - from[3] / 2) * e;
+      setBox([cx - w / 2, cy - h / 2, w, h]);
+      if (t < 1) zoomFrame = requestAnimationFrame(step);
+      else if (done) done();
+    }
+    zoomFrame = requestAnimationFrame(step);
+  }
+
+  // The group's cells plus a margin, widened to the image's shape and kept inside it.
+  function boxFor(gi) {
+    var b = bounds[gi], m = 26;
+    var x0 = b.x0 - m, y0 = b.y0 - m, w = b.x1 - b.x0 + 2 * m, h = b.y1 - b.y0 + 2 * m;
+    if (w / h > W / H) {
+      y0 -= (w * (H / W) - h) / 2;
+      h = w * (H / W);
+    } else {
+      x0 -= (h * (W / H) - w) / 2;
+      w = h * (W / H);
+    }
+    if (w > W) return [0, 0, W, H];
+    return [Math.max(0, Math.min(W - w, x0)), Math.max(0, Math.min(H - h, y0)), w, h];
+  }
+
+  // Names on the zoomed group's cells, at about 12.5 px on screen, any that
+  // would overlap another left out.
+  function showNames(gi) {
+    var u = ((svg.getBoundingClientRect().width || W) / W) * (W / box[2]);
+    var f = 12.5 / u, pad = 2 / u;
+    zoomNames.setAttribute("font-size", f.toFixed(2));
+    zoomNames.setAttribute("stroke-width", (3.4 / u).toFixed(2));
+    var taken = [];
+    zoomLabels.forEach(function (lab) {
+      var show = lab.g === gi;
+      if (show) {
+        var hw = (lab.w * f) / 2, hh = (lab.h * f) / 2;
+        var b = [lab.c[0] - hw, lab.c[1] - hh, lab.c[0] + hw, lab.c[1] + hh];
+        show = taken.every(function (t) {
+          return b[2] + pad < t[0] || b[0] - pad > t[2] || b[3] + pad < t[1] || b[1] - pad > t[3];
+        });
+        if (show) taken.push(b);
+      }
+      lab.el.style.display = show ? "" : "none";
+    });
+    figure.classList.add("names-on");
+  }
+
+  function hideNames() {
+    figure.classList.remove("names-on");
+  }
 
   // ------------------------------------------------------------------- views
 
@@ -458,7 +770,7 @@
     caption.appendChild(strong);
     caption.appendChild(document.createTextNode(
       " My toolkit as a multiplexed tissue image, like the spatial proteomics data I analyze: " +
-      "each cell is a tool or method I work with, grouped by domain. Hover or tap a cell type to list it."
+      "each cell is a tool or method I work with, grouped by domain. Point at the tissue for a closer look, or take the tour."
     ));
   }
 
@@ -482,6 +794,27 @@
     });
   }
 
+  // The tour: which group each stop shows, and the caption for a stop.
+  var tourOrder = groups
+    .map(function (g, gi) { return gi; })
+    .filter(function (gi) { return groups[gi].story && toolCentres[gi].some(Boolean); })
+    .sort(function (a, b) { return (groups[a].stop || 99) - (groups[b].stop || 99) || a - b; });
+  var touring = false;
+  var stop = 0;
+
+  function tourCaption() {
+    var g = groups[tourOrder[stop]];
+    caption.textContent = "";
+    var count = document.createElement("span");
+    count.className = "tour-count";
+    count.textContent = "Stop " + (stop + 1) + " of " + tourOrder.length;
+    caption.appendChild(count);
+    var strong = document.createElement("strong");
+    strong.textContent = g.name + ".";
+    caption.appendChild(strong);
+    caption.appendChild(document.createTextNode(" " + g.story));
+  }
+
   var pinned = null; // a group kept highlighted by a click or tap
   var hover = null;  // { g, t } under the mouse or keyboard focus
   var shown = "";
@@ -501,13 +834,19 @@
         btn.setAttribute("aria-pressed", pinned === gi ? "true" : "false");
       });
     });
-    toolCells.forEach(function (list, gi) {
-      list.forEach(function (cellG, ti) {
-        if (cellG) cellG.classList.toggle("hit", !!cur && cur.g === gi && cur.t === ti);
+    [toolCells, lensCells].forEach(function (all) {
+      all.forEach(function (list, gi) {
+        list.forEach(function (cellG, ti) {
+          if (cellG) cellG.classList.toggle("hit", !!cur && cur.g === gi && cur.t === ti);
+        });
       });
     });
-    if (cur) groupCaption(cur.g, cur.t);
+    lensLayers.forEach(function (layer, gi) { layer.classList.toggle("on", !!cur && cur.g === gi); });
+    lensKnn.forEach(function (layer, gi) { layer.classList.toggle("on", !!cur && cur.g === gi); });
+    if (touring) tourCaption();
+    else if (cur) groupCaption(cur.g, cur.t);
     else defaultCaption();
+    if (lensOn) drawLens();
 
     var centreOfTool = cur && cur.t >= 0 ? toolCentres[cur.g][cur.t] : null;
     if (centreOfTool) {
@@ -529,13 +868,15 @@
   var lastPointer = "mouse";
   svg.addEventListener("pointerdown", function (e) { lastPointer = e.pointerType; });
   svg.addEventListener("pointermove", function (e) {
-    if (e.pointerType !== "mouse") return;
+    if (e.pointerType !== "mouse" || touring || figure.classList.contains("zoomed")) return;
     hover = toolAt(e.target);
+    if (showLens()) followTo(svgPoint(e));
     render();
   });
   svg.addEventListener("pointerleave", function (e) {
-    if (e.pointerType !== "mouse") return;
+    if (e.pointerType !== "mouse" || touring) return;
     hover = null;
+    hideLens();
     render();
   });
   // Mouse: a click keeps the group highlighted (or releases it).
@@ -544,6 +885,11 @@
   svg.addEventListener("click", function (e) {
     var hit = toolAt(e.target);
     var touch = lastPointer !== "mouse";
+    if (touring) {
+      // During the tour, clicking a group jumps to its stop.
+      if (hit && tourOrder.indexOf(hit.g) >= 0) goToStop(tourOrder.indexOf(hit.g));
+      return;
+    }
     if (!hit) {
       pinned = null;
       if (touch) hover = null;
@@ -556,16 +902,34 @@
       pinned = hit.g;
       hover = { g: hit.g, t: hit.t };
     }
+    // Touch: the lens opens on the tapped cell, and closes with the selection.
+    if (touch) {
+      if (hover && hover.t >= 0) {
+        measureLens();
+        if (showLens()) lensAt = toolCentres[hover.g][hover.t].slice();
+      } else {
+        hideLens();
+      }
+    }
     render();
   });
 
   function wireButton(btn) {
     var gi = Number(btn.dataset.g);
-    btn.addEventListener("mouseenter", function () { hover = { g: gi, t: -1 }; render(); });
-    btn.addEventListener("mouseleave", function () { hover = null; render(); });
-    btn.addEventListener("focus", function () { hover = { g: gi, t: -1 }; render(); });
-    btn.addEventListener("blur", function () { hover = null; render(); });
+    var preview = function (on) {
+      if (touring) return;
+      hover = on ? { g: gi, t: -1 } : null;
+      render();
+    };
+    btn.addEventListener("mouseenter", function () { preview(true); });
+    btn.addEventListener("mouseleave", function () { preview(false); });
+    btn.addEventListener("focus", function () { preview(true); });
+    btn.addEventListener("blur", function () { preview(false); });
     btn.addEventListener("click", function () {
+      if (touring) {
+        if (tourOrder.indexOf(gi) >= 0) goToStop(tourOrder.indexOf(gi));
+        return;
+      }
       pinned = pinned === gi ? null : gi;
       render();
     });
@@ -575,18 +939,89 @@
 
   // Tapping elsewhere on the page, or pressing Escape, clears a pinned group.
   document.addEventListener("click", function (e) {
-    if (pinned !== null && !figure.contains(e.target)) {
+    if (figure.contains(e.target)) return;
+    if (touring) {
+      endTour(false);
+    } else if (pinned !== null || lensOn) {
       pinned = null;
       hover = null;
+      hideLens();
       render();
     }
   });
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && pinned !== null) {
+    if (touring) {
+      if (e.key === "Escape") endTour(true);
+      else if (figure.contains(document.activeElement) && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
+        e.preventDefault();
+        goToStop(stop + (e.key === "ArrowRight" ? 1 : -1));
+      }
+      return;
+    }
+    if (e.key === "Escape" && (pinned !== null || lensOn)) {
       pinned = null;
+      hideLens();
       render();
     }
   });
+
+  // ------------------------------------------------------------------ the tour
+  var tourStart = document.getElementById("tour-start");
+  var tourControls = document.getElementById("tour-controls");
+  var tourPrev = document.getElementById("tour-prev");
+  var tourNext = document.getElementById("tour-next");
+  var tourEnd = document.getElementById("tour-end");
+
+  function goToStop(i) {
+    stop = Math.max(0, Math.min(tourOrder.length - 1, i));
+    pinned = tourOrder[stop];
+    hover = null;
+    shown = "";
+    render();
+    tourPrev.disabled = stop === 0;
+    tourNext.textContent = stop === tourOrder.length - 1 ? "Finish" : "Next";
+    var gi = tourOrder[stop];
+    hideNames();
+    zoomTo(boxFor(gi), function () { showNames(gi); });
+  }
+
+  function startTour() {
+    if (!tourOrder.length) return;
+    if (!figure.classList.contains("settled")) finishScan(true);
+    touring = true;
+    hideLens();
+    figure.classList.add("touring", "zoomed");
+    tourControls.hidden = false;
+    goToStop(0);
+    tourNext.focus();
+  }
+
+  function endTour(refocus) {
+    if (!touring) return;
+    touring = false;
+    figure.classList.remove("touring");
+    tourControls.hidden = true;
+    pinned = null;
+    hover = null;
+    hideNames();
+    zoomTo([0, 0, W, H], function () {
+      if (!touring) figure.classList.remove("zoomed");
+    });
+    shown = "";
+    render();
+    if (refocus) tourStart.focus();
+  }
+
+  if (tourStart && tourControls) {
+    if (!tourOrder.length) tourStart.hidden = true;
+    tourStart.addEventListener("click", startTour);
+    tourPrev.addEventListener("click", function () { goToStop(stop - 1); });
+    tourNext.addEventListener("click", function () {
+      if (stop >= tourOrder.length - 1) endTour(true);
+      else goToStop(stop + 1);
+    });
+    tourEnd.addEventListener("click", function () { endTour(true); });
+  }
 
   defaultCaption();
 
@@ -595,12 +1030,18 @@
   var statusText = figure.querySelector(".status-text");
   function setStatus(text) { if (statusText) statusText.textContent = text; }
 
-  function finishScan() {
+  var scanning = 0;
+  function finishScan(now) {
+    cancelAnimationFrame(scanning);
     setStatus("ROI 01");
     scanRect.setAttribute("height", H);
     content.removeAttribute("clip-path");
     if (scanLine.parentNode) scanLine.parentNode.removeChild(scanLine);
-    figure.classList.add("scanned");
+    figure.classList.add("play", "scanned");
+    // Once the cells have popped in, their animation is switched off, so the
+    // lens's copy of them never replays it.
+    if (now || reduceMotion) figure.classList.add("settled");
+    else setTimeout(function () { figure.classList.add("settled"); }, 700);
   }
 
   function play() {
@@ -619,10 +1060,10 @@
       var y = eased * H;
       scanRect.setAttribute("height", y.toFixed(1));
       scanLine.setAttribute("transform", "translate(0 " + y.toFixed(1) + ")");
-      if (t < 1) requestAnimationFrame(step);
+      if (t < 1) scanning = requestAnimationFrame(step);
       else finishScan();
     }
-    requestAnimationFrame(step);
+    scanning = requestAnimationFrame(step);
   }
 
   if (reduceMotion) {

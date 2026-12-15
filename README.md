@@ -10,7 +10,9 @@ Everything on the page comes from [`js/data.js`](js/data.js). Open it, change th
 
 The top of the page shows `name`, `role` (the line in italics) and `intro` from `data.js`, with Figure 1 beside them.
 
-**Figure 1** is a small multiplexed-imaging viewer built from the `toolkit` groups: every tool becomes one cell, colored by its group, and `at` sets where each group sits in the picture (0 to 1 across, 0 to 1 down). It has three views (Stained, Fluorescence and Segmentation), reveals itself with a laser-style scan the first time it comes into view, and when a visitor points at or taps a group it draws that group's nearest-neighbor graph and lists its tools. The drawing code is in `js/toolkit.js`.
+**Figure 1** is a small multiplexed-imaging viewer built from the `toolkit` groups: every tool becomes one cell, colored by its group, and `at` sets where each group sits in the picture (0 to 1 across, 0 to 1 down). It has three views (Stained, Fluorescence and Segmentation), reveals itself with a laser-style scan the first time it comes into view, and when a visitor points at or taps a group it draws that group's nearest-neighbor graph and lists its tools.
+
+Two ideas come from Harvard's tissue-imaging tools. A **lens**, like the ones in Scope2Screen, follows the mouse (or opens on a tapped cell) and shows the cells under it at 2× with each tool's name written on its cell. **Take the tour** works like a Minerva story: it zooms the image to each group in turn (the scale bar follows the zoom), names every tool in it, and shows that group's `story`. The tour visits groups in `stop` order; Previous, Next, the arrow keys and Escape all work. The drawing code is in `js/toolkit.js`.
 
 Under the top of the page, a **DNA band** spells my name in the genetic code: an RNA polymerase opens the double helix, transcribes it into RNA, and each codon is translated, so the protein reads HARIPAL DEORA (the O is pyrrolysine, which some archaea encode with UAG). It plays once when it scrolls into view; after that, pointing at the strand or dragging along it moves the polymerase. The sequence and drawing code are in `js/helix.js`.
 

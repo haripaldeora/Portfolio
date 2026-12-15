@@ -645,6 +645,11 @@ button:focus-visible {
   }
 }
 
+/* Once they have, the animation is switched off (so the lens copy never replays it). */
+.toolkit.settled .cell.tool {
+  animation: none;
+}
+
 @keyframes cell-in {
   from {
     opacity: 0;
@@ -847,6 +852,212 @@ button:focus-visible {
   .mode-switch button {
     padding: 4px 10px;
   }
+}
+
+/* The lens: a magnified copy of the tissue in a ring, tool names on top. */
+.lens {
+  display: none;
+  pointer-events: none;
+}
+
+.toolkit.lens-on .lens {
+  display: inline;
+}
+
+.lens-ring {
+  fill: none;
+  stroke: #ffffff;
+}
+
+/* The tour's zoom: names on the cells, outlines and graph lines kept fine,
+   and the floating group labels out of the way. */
+.zoom-names {
+  fill: #ffffff;
+  stroke: rgba(16, 12, 36, 0.62);
+  font-family: var(--sans);
+  font-weight: 650;
+  paint-order: stroke;
+  stroke-linejoin: round;
+  text-anchor: middle;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.toolkit.names-on .zoom-names {
+  opacity: 1;
+}
+
+.toolkit.zoomed .tissue-labels {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+
+.toolkit.zoomed .tissue-content:not(.lens-image) .membrane {
+  vector-effect: non-scaling-stroke;
+}
+
+.toolkit.zoomed .tissue-content:not(.lens-image) .knn line {
+  stroke-width: calc(1.4px / var(--z, 1));
+}
+
+.toolkit.zoomed .tissue-content:not(.lens-image) .knn .node {
+  transform: scale(calc(1.5 / var(--z, 1)));
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Lines inside the lens are scaled up with it; keep them fine. */
+.lens-image .knn line {
+  stroke-width: 0.65;
+}
+
+.lens-ring-back {
+  fill: none;
+  stroke: rgba(22, 19, 43, 0.55);
+  filter: drop-shadow(0 6px 10px rgba(22, 19, 43, 0.35));
+}
+
+.lens-names {
+  fill: #ffffff;
+  stroke: rgba(16, 12, 36, 0.62);
+  font-family: var(--sans);
+  font-weight: 650;
+  paint-order: stroke;
+  stroke-linejoin: round;
+  text-anchor: middle;
+}
+
+.lens-name {
+  transition: opacity 0.2s ease;
+}
+
+.lens-name.dim {
+  opacity: 0.4;
+}
+
+.lens-power {
+  fill: #ffffff;
+  stroke: rgba(16, 12, 36, 0.6);
+  font-family: var(--sans);
+  font-weight: 700;
+  paint-order: stroke;
+  text-anchor: middle;
+}
+
+/* The pointer's own tag and any group label under the lens step aside. */
+.toolkit.lens-on .tissue-tip {
+  display: none;
+}
+
+.tissue-label.under-lens {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+
+/* The tour: a button in the viewer bar, then the story in the caption. */
+.toolkit-bar-left {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.tour-start {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 12px 4px 9px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--text);
+  font: 600 0.75rem/1 var(--sans);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.tour-start svg {
+  width: 12px;
+  height: 12px;
+  fill: currentColor;
+}
+
+.tour-start:hover {
+  border-color: var(--muted);
+}
+
+.tour-start:focus-visible {
+  border-radius: 999px;
+}
+
+.toolkit.touring .tour-start {
+  visibility: hidden;
+}
+
+.tour-count {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.toolkit.touring .toolkit-caption {
+  color: var(--text);
+}
+
+.tour-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.tour-controls[hidden] {
+  display: none;
+}
+
+.tour-btn {
+  min-height: 36px;
+  padding: 6px 16px;
+  border: 1px solid var(--text);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font: 600 0.875rem/1.2 var(--sans);
+  cursor: pointer;
+}
+
+.tour-btn.tour-next {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.tour-btn:disabled {
+  border-color: var(--rule);
+  color: var(--muted);
+  cursor: default;
+}
+
+.tour-end {
+  margin-left: auto;
+  padding: 6px 4px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: 500 0.875rem/1.2 var(--sans);
+  text-decoration: underline;
+  text-decoration-color: var(--underline);
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.tour-end:hover {
+  color: var(--text);
 }
 
 .toolkit-caption {

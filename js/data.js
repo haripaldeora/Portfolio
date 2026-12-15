@@ -22,42 +22,56 @@ window.PORTFOLIO = {
   // Figure 1 at the top: your toolkit drawn as a segmented tissue section.
   // Each tool becomes one cell. `at` is where the group sits in the picture
   // (0 to 1 across, 0 to 1 down). Add or remove tools freely.
+  // The "Take the tour" button visits the groups in `stop` order and shows
+  // each group's `story` (leave `story` out to skip a group in the tour).
   toolkit: [
     {
       name: "Genomics & RNA-seq",
       color: "#1f9d6a",
       at: [0.19, 0.75],
       tools: ["Bulk RNA-seq", "STAR", "Salmon", "Bowtie2", "BWA-MEM", "SAMtools", "GATK", "VarScan2", "FreeBayes", "DESeq2", "GSEA", "clusterProfiler", "FastQC", "MultiQC"],
+      stop: 4,
+      story: "My bulk RNA-seq pipeline (FastQC, STAR, DESeq2) found 1,000+ significant genes in colorectal cancer cells under Nutlin-3, and my variant-calling pipeline (BWA-MEM, GATK and a second caller) reached 100% sensitivity down to 5% allele frequency.",
     },
     {
       name: "Single-cell & TCR",
       color: "#1f7fc4",
       at: [0.18, 0.31],
       tools: ["scRNA-seq", "TCR-seq", "GLIPH2", "tcrdist3", "arcasHLA", "OLGA", "VDJdb", "Scanpy", "Seurat", "HLA genotyping"],
+      stop: 1,
+      story: "At Dana-Farber and the Broad I study T-cell receptors in multiple myeloma: 200,000+ TCRs from 203 patients, clustered by shared CDR3β motifs with GLIPH2, filtered against known viral TCRs and ranked by how likely they are to arise.",
     },
     {
       name: "ML & statistics",
       color: "#5b5fd6",
       at: [0.51, 0.76],
       tools: ["Python", "R", "SQL", "scikit-learn", "PCA", "UMAP", "Random forest", "Logistic regression", "ROC-AUC", "AlphaFold"],
+      stop: 5,
+      story: "I work in Python, R and SQL: PCA, UMAP and statistics to explore data, and random forests and ensembles to predict, as in my heart disease model on 50,000 records. I also screen protein structures with AlphaFold.",
     },
     {
       name: "Pipelines & cloud",
       color: "#d4582a",
       at: [0.82, 0.75],
       tools: ["Nextflow", "Snakemake", "Docker", "Singularity", "Conda", "Google Cloud", "HPC", "Bash", "Git"],
+      stop: 6,
+      story: "Everything runs as reproducible pipelines: Nextflow or Snakemake, packaged with Docker or Singularity, on Google Cloud (including HIPAA-protected patient data) or on HPC.",
     },
     {
       name: "Spatial proteomics",
       color: "#c98500",
       at: [0.82, 0.31],
       tools: ["Imaging mass cytometry", "Mesmer", "Otsu & Yen thresholding", "Feature extraction", "PhenoGraph", "Nimbus", "Cell-type annotation"],
+      stop: 3,
+      story: "I analyze imaging mass cytometry of tissue samples: Mesmer segmentation, image QC, single-cell feature extraction, PhenoGraph clustering, Nimbus and cell-type annotation. This figure is drawn the way that data looks.",
     },
     {
       name: "Tumor antigens",
       color: "#c2459e",
       at: [0.5, 0.29],
       tools: ["Tumor-vs-normal DE", "Pseudobulk", "Bayesian modeling", "GTEx filtering", "HLA binding", "Peptide prediction"],
+      stop: 2,
+      story: "I built a tumor-antigen discovery workflow: malignant versus normal plasma cells across 1.2M+ single cells, patient-level pseudobulk and Bayesian models, GTEx filtering of genes healthy tissues express, then peptide and HLA-binding prediction.",
     },
   ],
 

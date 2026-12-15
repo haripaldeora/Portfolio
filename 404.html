@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page not found | Haripal Deora</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f6f6fa">
+  <script>
+    try {
+      if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");
+    } catch (e) {}
+  </script>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <main class="not-found wrap">
+    <p class="nf-code">404</p>
+    <h1 class="nf-title">No significant similarity found</h1>
+    <p class="nf-text">That's what BLAST says when a sequence matches nothing in the database, and it's true of this address too: there's no page at <span class="nf-path" id="nf-path">this address</span>. It may have moved, or the link may have a typo.</p>
+    <p class="actions"><a class="button" href="/">Go to the home page</a></p>
+  </main>
+  <script>
+    (function () {
+      var path = document.getElementById("nf-path");
+      if (path && location.pathname && location.pathname !== "/") path.textContent = location.pathname;
+      if (document.documentElement.getAttribute("data-theme") === "dark") {
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", "#16132b");
+      }
+    })();
+  </script>
+</body>
+</html>

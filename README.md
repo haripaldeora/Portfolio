@@ -12,6 +12,8 @@ The top of the page shows `name`, `role` (the line in italics) and `intro` from 
 
 **Figure 1** is a small multiplexed-imaging viewer built from the `toolkit` groups: every tool becomes one cell, colored by its group, and `at` sets where each group sits in the picture (0 to 1 across, 0 to 1 down). It has three views (Stained, Fluorescence and Segmentation), reveals itself with a laser-style scan the first time it comes into view, and when a visitor points at or taps a group it draws that group's nearest-neighbor graph and lists its tools. The drawing code is in `js/toolkit.js`.
 
+Under the top of the page, a **DNA band** spells my name in the genetic code: an RNA polymerase opens the double helix, transcribes it into RNA, and each codon is translated, so the protein reads HARIPAL DEORA (the O is pyrrolysine, which some archaea encode with UAG). It plays once when it scrolls into view; after that, pointing at the strand or dragging along it moves the polymerase. The sequence and drawing code are in `js/helix.js`.
+
 The **About** section shows `photo` and the paragraphs in `about`.
 
 Each Experience card takes a `logo` (an image in `assets/logos/`), short `points` and skill `tags`. Leave `logo` as `""` to show the organization's name instead.
@@ -20,13 +22,15 @@ Education uses the same cards, one per university: degrees at the same school ar
 
 ### Add a project
 
-Copy this block into the `projects` list in `js/data.js`, with the newest project at the top:
+Projects are cards, two per row on wide screens. Copy this block into the `projects` list in `js/data.js`, with the newest project at the top:
 
 ```js
 {
   title: "Single-cell atlas of ...",
   status: "In progress",             // optional; delete the line when it's done
   context: "Personal project, 2026", // optional
+  accent: "#1f7fc4",                 // tints the card
+  figure: "",                        // optional schematic: "volcano", "plddt", "roc" or "variants"
   points: [
     "What you built.",
     "What you found, with numbers. Use **double asterisks** for bold.",
@@ -36,7 +40,29 @@ Copy this block into the `projects` list in `js/data.js`, with the newest projec
 },
 ```
 
-Empty links are hidden automatically.
+Empty links are hidden automatically. The figures (Figure 2a, 2b and so on, numbered in order) are small schematics drawn in `js/figures.js`; their captions say they're schematics, not results. To show a real result instead, add a new kind of figure to that file.
+
+### Skills: Figure 3 and the full list
+
+**Figure 3** draws my tools as a transit map, from `skillMap` in `data.js`. Each line is one kind of data and its `stops` are the tools that data passes through, in order, each with a few words on what it does:
+
+```js
+{
+  name: "Bulk RNA-seq",
+  color: "#1f9d6a",
+  from: "Sequencing reads",   // the data, at the left end
+  to: "Pathways",             // the result, at the right end
+  note: "Shown under the map when this line is picked.",
+  stops: [
+    ["FastQC", "Checks read quality"],
+    ["STAR", "Aligns reads to the genome"],
+  ],
+},
+```
+
+Two lines next to each other that start with the same stops share them (Bulk RNA-seq and Variant calling share FastQC and MultiQC), and two neighbors with the same `to` meet at the end (TCR repertoires and Tumor antigens). Picking a line, by pointing at it, tapping it or using the buttons above the map, sends a small train down it; pointing at a stop says what that tool does. On phones the picked line is listed stop by stop under the map. Up to six stops per line fit comfortably. The code is in `js/metro.js`.
+
+Under the map, `skills` lists everything by group. A skill whose name contains a stop's name (for example "Mesmer cell segmentation" and the stop "Mesmer") lights up in the line's color when that line is picked.
 
 ## Preview on your computer
 
@@ -56,6 +82,14 @@ python3 -m http.server 8000
 
 This site is deployed as the Vercel project `haripal-deora`. If the address ever changes, update the `canonical`, `og:url` and `og:image` tags in `index.html` so link previews on LinkedIn keep working.
 
+## Header and contact
+
+The header stays at the top while the page scrolls, shows my name once the big one has scrolled away, and underlines the section being read. On phones the section links scroll sideways. The Contact card has a **Copy email** button next to the address.
+
+## Search and sharing
+
+`index.html` describes me to search engines (a schema.org `Person`, with no email or phone), and the repo has `robots.txt`, `sitemap.xml`, a home-screen icon for iPhones (`assets/apple-touch-icon.png`) and a `404.html` page that Vercel shows for addresses that don't exist. Printing the page gives a clean black-and-white copy without the figures.
+
 ## Light and dark mode
 
 The site opens in light mode. The round button in the top-right corner switches to dark mode, and the visitor's browser remembers the choice. Both sets of colors are at the top of `css/styles.css`: `:root` for light and `:root[data-theme="dark"]` for dark.
@@ -63,12 +97,18 @@ The site opens in light mode. The round button in the top-right corner switches 
 ## What's in the repo
 
 ```
-index.html        page structure and link-preview tags
+index.html        page structure, link-preview tags and search-engine data
+404.html          the "page not found" page
 css/styles.css    all styling, including the light and dark colors
 js/data.js        all the content (edit this one)
-js/main.js        builds the page from data.js and runs the light/dark button
+js/main.js        builds the page from data.js; header, light/dark button, copy email
 js/toolkit.js     draws Figure 1, the toolkit as a tissue image viewer
-assets/           photo, logos, fonts, favicon and link-preview image
+js/helix.js       the DNA band: my name, transcribed and translated
+js/figures.js     the project schematics (Figure 2)
+js/metro.js       Figure 3, the skills transit map
+robots.txt        tells search engines they may index the site
+sitemap.xml       the page's address, for search engines
+assets/           photo, logos, fonts, icons and link-preview image
 ```
 
 ## Credits

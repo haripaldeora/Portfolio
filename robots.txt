@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://haripal-deora.vercel.app/sitemap.xml

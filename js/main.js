@@ -257,7 +257,9 @@
     }, i);
   }));
 
-  // Projects
+  // Projects: cards with a small schematic figure on top (js/figures.js),
+  // numbered on from Figure 1 as Figure 2a, 2b and so on.
+  var figureCount = 0;
   fill("project-list", (data.projects || []).map(function (project) {
     var l = project.links || {};
     var projectLinks = [
@@ -266,18 +268,41 @@
       l.report && external(l.report, "Report", "text-link"),
     ].filter(Boolean);
 
-    return el("article", { className: "project" }, [
-      project.context ? el("p", { className: "meta" }, project.context) : null,
-      el("h3", {}, [project.title, project.status ? el("span", { className: "status" }, project.status) : null]),
-      points(project.points),
-      project.tools && project.tools.length ? el("p", { className: "tools" }, project.tools.join(", ")) : null,
-      projectLinks.length ? el("p", { className: "project-links" }, projectLinks) : null,
+    var figure = null;
+    var made = project.figure && window.projectFigure ? window.projectFigure(project.figure) : null;
+    if (made) {
+      var letter = "abcdefghijklmnopqrstuvwxyz".charAt(figureCount++);
+      figure = el("figure", { className: "pj-fig" }, [
+        made.svg,
+        el("figcaption", {}, [el("strong", {}, "Figure 2" + letter + "."), " " + made.caption]),
+      ]);
+    }
+
+    var article = el("article", { className: "pj" + (project.accent ? " has-accent" : "") }, [
+      figure,
+      el("div", { className: "pj-body" }, [
+        project.context ? el("p", { className: "meta" }, project.context) : null,
+        el("h3", {}, [title(project.title), project.status ? el("span", { className: "status" }, project.status) : null]),
+        project.points && project.points.length
+          ? el("ul", { className: "xp-points" }, project.points.map(function (p) { return el("li", {}, rich(p)); }))
+          : null,
+        project.tools && project.tools.length
+          ? el("ul", { className: "tags", "aria-label": "Tools" }, project.tools.map(function (t) { return el("li", {}, t); }))
+          : null,
+        projectLinks.length ? el("p", { className: "project-links" }, projectLinks) : null,
+      ]),
     ]);
+    if (project.accent) article.style.setProperty("--pc", project.accent);
+    return article;
   }));
 
-  // Skills
-  fill("skill-list", (data.skills || []).map(function (s) {
-    return el("div", { className: "skill" }, [el("dt", {}, s.group), el("dd", {}, s.items.join(", "))]);
+  // Skills: every skill, by group, under the map (js/metro.js lights up the
+  // ones that are stops on the line someone picks).
+  fill("skill-list", (data.skills || []).map(function (group) {
+    return el("div", { className: "skill-group" }, [
+      el("h3", {}, group.group),
+      el("ul", { className: "tags" }, group.items.map(function (item) { return el("li", {}, item); })),
+    ]);
   }));
 
   // Education: one card per university (like LinkedIn), with each degree on
@@ -323,21 +348,133 @@
 
   setupFlips(document);
 
-  // Contact
+  // Contact: the address large, a button that copies it, and the other links.
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise(function (resolve, reject) {
+      var area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(area);
+      if (ok) resolve();
+      else reject();
+    });
+  }
+
   var contact = [];
   if (links.email) {
+    var copyButton = el("button", { type: "button", className: "button copy-email" }, "Copy email");
+    var copyStatus = el("p", { className: "copy-status", role: "status" });
+    var resetTimer = null;
+    copyButton.addEventListener("click", function () {
+      copyText(links.email).then(function () {
+        copyButton.textContent = "Copied";
+        copyButton.classList.add("is-done");
+        copyStatus.textContent = "Email address copied.";
+      }, function () {
+        copyStatus.textContent = "This browser blocked copying. Select the address above to copy it.";
+        copyStatus.classList.add("is-error");
+      }).then(function () {
+        clearTimeout(resetTimer);
+        resetTimer = setTimeout(function () {
+          copyButton.textContent = "Copy email";
+          copyButton.classList.remove("is-done");
+          copyStatus.textContent = "";
+          copyStatus.classList.remove("is-error");
+        }, 4000);
+      });
+    });
     contact.push(el("p", { className: "contact-note" }, "Email is the quickest way to reach me."));
     contact.push(el("p", { className: "contact-email-line" }, external("mailto:" + links.email, links.email, "contact-email")));
+    contact.push(el("div", { className: "contact-actions" }, [
+      copyButton,
+      links.linkedin && external(links.linkedin, "LinkedIn", "button button-outline"),
+      links.github && external(links.github, "GitHub", "button button-outline"),
+      links.resume && external(links.resume, "Résumé (PDF)", "button button-outline"),
+    ]));
+    contact.push(copyStatus);
+  } else {
+    var others = [
+      links.linkedin && external(links.linkedin, "LinkedIn", "button button-outline"),
+      links.github && external(links.github, "GitHub", "button button-outline"),
+    ].filter(Boolean);
+    if (others.length) contact.push(el("div", { className: "contact-actions" }, others));
   }
-  var others = [
-    links.linkedin && external(links.linkedin, "LinkedIn", "text-link"),
-    links.github && external(links.github, "GitHub", "text-link"),
-    links.resume && external(links.resume, "Résumé (PDF)", "text-link"),
-  ].filter(Boolean);
-  if (others.length) contact.push(el("ul", { className: "contact-links" }, others.map(function (a) { return el("li", {}, a); })));
   if (data.location) contact.push(el("p", { className: "where" }, "Based in " + data.location + "."));
-  fill("contact-body", contact);
+  fill("contact-body", contact.length ? el("div", { className: "contact-card" }, contact) : null);
 
   // Footer
   fill("footer-name", document.createTextNode("© " + new Date().getFullYear() + " " + data.name));
+
+  // Header: stays at the top, gets a rule once the page moves, shows the name
+  // once the big one has scrolled away, and marks the section being read.
+  var header = document.getElementById("site-header");
+  var headerName = document.getElementById("header-name");
+  if (headerName && data.name) headerName.textContent = data.name;
+  if (header) {
+    var navList = header.querySelector("nav ul");
+    var navLinks = Array.prototype.slice.call(header.querySelectorAll('nav a[href^="#"]'));
+    var sectionIds = navLinks.map(function (a) { return a.getAttribute("href").slice(1); });
+    var current = null;
+
+    var setCurrent = function (id) {
+      if (id === current) return;
+      current = id;
+      navLinks.forEach(function (a) {
+        if (a.getAttribute("href") === "#" + id) {
+          a.setAttribute("aria-current", "true");
+          // On phones the nav scrolls sideways; keep the current link in view.
+          if (navList && navList.scrollWidth > navList.clientWidth) {
+            var left = a.offsetLeft - navList.offsetLeft;
+            var right = left + a.offsetWidth;
+            if (left < navList.scrollLeft || right > navList.scrollLeft + navList.clientWidth) {
+              navList.scrollTo({ left: Math.max(0, left - 16), behavior: "smooth" });
+            }
+          }
+        } else {
+          a.removeAttribute("aria-current");
+        }
+      });
+    };
+
+    var ticking = false;
+    var onScroll = function () {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(function () {
+        ticking = false;
+        header.classList.toggle("scrolled", window.scrollY > 4);
+        var doc = document.documentElement;
+        if (window.innerHeight + window.scrollY >= doc.scrollHeight - 4) setCurrent(sectionIds[sectionIds.length - 1]);
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+
+    if ("IntersectionObserver" in window) {
+      var heroName = document.getElementById("hero-name");
+      if (heroName) {
+        new IntersectionObserver(function (entries) {
+          header.classList.toggle("show-name", !entries[0].isIntersecting);
+        }, { rootMargin: "-72px 0px 0px 0px" }).observe(heroName);
+      }
+      // A thin band 40–45% down the screen: the section crossing it is current.
+      var spy = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          setCurrent(entry.target.id === "top" ? null : entry.target.id);
+        });
+      }, { rootMargin: "-40% 0px -55% 0px" });
+      ["top"].concat(sectionIds).forEach(function (id) {
+        var section = document.getElementById(id);
+        if (section) spy.observe(section);
+      });
+    }
+  }
 })();

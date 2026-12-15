@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Haripal Deora | Computational Biologist</title>
   <meta name="description" content="Haripal Deora is a computational biologist and bioinformatics MS student at Northeastern University who analyzes TCR repertoires, single-cell transcriptomes and spatial proteomics to find tumor antigens at Dana-Farber and the Broad Institute.">
+  <meta name="author" content="Haripal Deora">
   <meta name="theme-color" content="#f6f6fa">
 
   <!-- Apply the saved light/dark choice before the page draws, so it never flashes. -->
@@ -17,16 +18,45 @@
   <link rel="canonical" href="https://haripal-deora.vercel.app/">
 
   <!-- Link previews (LinkedIn, Slack, iMessage). These need full addresses. -->
-  <meta property="og:type" content="website">
+  <meta property="og:type" content="profile">
   <meta property="og:url" content="https://haripal-deora.vercel.app/">
   <meta property="og:title" content="Haripal Deora | Computational Biologist">
   <meta property="og:description" content="Bioinformatics, single-cell genomics and computational immunology: TCR repertoires and tumor-antigen discovery in multiple myeloma.">
   <meta property="og:image" content="https://haripal-deora.vercel.app/assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Haripal Deora, computational biologist">
   <meta name="twitter:card" content="summary_large_image">
 
+  <!-- Who this page is about, for search engines. -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Haripal Deora",
+    "url": "https://haripal-deora.vercel.app/",
+    "image": "https://haripal-deora.vercel.app/assets/haripal-deora.jpg",
+    "jobTitle": "Computational Biologist",
+    "description": "Computational biologist and bioinformatician working on TCR repertoires, single-cell transcriptomics, spatial proteomics and tumor-antigen discovery in multiple myeloma.",
+    "worksFor": [
+      { "@type": "Organization", "name": "Dana-Farber Cancer Institute" },
+      { "@type": "Organization", "name": "Broad Institute of MIT and Harvard" }
+    ],
+    "alumniOf": [
+      { "@type": "CollegeOrUniversity", "name": "Northeastern University" },
+      { "@type": "CollegeOrUniversity", "name": "CVM University" }
+    ],
+    "address": { "@type": "PostalAddress", "addressLocality": "Boston", "addressRegion": "MA", "addressCountry": "US" },
+    "knowsAbout": ["Bioinformatics", "Computational immunology", "Single-cell RNA-seq", "TCR repertoire analysis", "Spatial proteomics", "Tumor antigen discovery", "Multiple myeloma", "Nextflow", "Google Cloud Platform"],
+    "sameAs": [
+      "https://www.linkedin.com/in/haripal-deora-1484b0118/",
+      "https://github.com/haripaldeora"
+    ]
+  }
+  </script>
+
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="preload" href="assets/fonts/archivo-variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/newsreader-variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/styles.css">
@@ -34,26 +64,29 @@
 <body>
   <a class="skip" href="#main">Skip to content</a>
 
-  <header class="site-header wrap">
-    <nav aria-label="Sections">
-      <ul>
-        <li><a href="#about">About</a></li>
-        <li><a href="#experience">Experience</a></li>
-        <li><a href="#projects">Projects</a></li>
-        <li><a href="#skills">Skills</a></li>
-        <li><a href="#education">Education</a></li>
-        <li><a href="#contact">Contact</a></li>
-      </ul>
-    </nav>
-    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
-      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-        <path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-      </svg>
-      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-        <circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/>
-        <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-      </svg>
-    </button>
+  <header class="site-header" id="site-header">
+    <div class="header-inner wrap">
+      <a class="header-name" id="header-name" href="#top">Haripal Deora</a>
+      <nav class="site-nav" aria-label="Sections">
+        <ul>
+          <li><a href="#about">About</a></li>
+          <li><a href="#experience">Experience</a></li>
+          <li><a href="#projects">Projects</a></li>
+          <li><a href="#skills">Skills</a></li>
+          <li><a href="#education">Education</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+        </svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
   </header>
 
   <main id="main">
@@ -87,6 +120,15 @@
       </figure>
     </section>
 
+    <!-- My name as DNA, transcribed and translated (js/helix.js). -->
+    <figure class="dogma wrap" id="dogma">
+      <canvas class="dogma-canvas" id="dogma-canvas" aria-hidden="true"></canvas>
+      <figcaption class="dogma-caption">
+        My name, written in DNA. Point at the strand, or drag along it, to transcribe it into RNA and translate it into protein. The O is pyrrolysine, which some archaea encode with UAG.
+        <span class="visually-hidden">The coding strand reads ATG CAT GCT CGT ATT CCT GCT CTG GAT GAA TAG CGT GCT TAA, which translates to M H A R I P A L D E O R A, then stop.</span>
+      </figcaption>
+    </figure>
+
     <section class="section wrap" id="about" aria-labelledby="about-title">
       <div class="section-head">
         <h2 id="about-title">About</h2>
@@ -100,14 +142,26 @@
       <div class="section-body" id="experience-list"></div>
     </section>
 
-    <section class="section wrap" id="projects" aria-labelledby="projects-title">
+    <section class="section section-stacked wrap" id="projects" aria-labelledby="projects-title">
       <h2 id="projects-title">Projects</h2>
-      <div class="section-body project-list" id="project-list"></div>
+      <div class="section-body project-grid" id="project-list"></div>
     </section>
 
-    <section class="section wrap" id="skills" aria-labelledby="skills-title">
+    <section class="section section-stacked wrap" id="skills" aria-labelledby="skills-title">
       <h2 id="skills-title">Skills</h2>
-      <dl class="section-body skills" id="skill-list"></dl>
+      <div class="section-body">
+        <figure class="metro" id="metro">
+          <ul class="metro-key" id="metro-key" aria-label="Lines on the map"></ul>
+          <div class="metro-map">
+            <svg class="metro-svg" id="metro-svg" role="img" aria-labelledby="metro-title">
+              <title id="metro-title">Transit map of my tools: each line is a kind of data, and its stops are the tools it passes through, in order</title>
+            </svg>
+          </div>
+          <ol class="metro-route" id="metro-route" hidden></ol>
+          <figcaption class="metro-caption" id="metro-caption" aria-live="polite"></figcaption>
+        </figure>
+        <div class="skill-groups" id="skill-list"></div>
+      </div>
     </section>
 
     <section class="section section-stacked wrap" id="education" aria-labelledby="education-title">
@@ -115,7 +169,7 @@
       <div class="section-body" id="education-list"></div>
     </section>
 
-    <section class="section wrap" id="contact" aria-labelledby="contact-title">
+    <section class="section section-stacked wrap" id="contact" aria-labelledby="contact-title">
       <h2 id="contact-title">Contact</h2>
       <div class="section-body contact" id="contact-body"></div>
     </section>
@@ -131,7 +185,10 @@
   </noscript>
 
   <script src="js/data.js"></script>
+  <script src="js/figures.js"></script>
   <script src="js/main.js"></script>
   <script src="js/toolkit.js"></script>
+  <script src="js/helix.js"></script>
+  <script src="js/metro.js"></script>
 </body>
 </html>

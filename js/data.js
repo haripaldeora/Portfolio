@@ -109,18 +109,24 @@ window.PORTFOLIO = {
     },
   ],
 
+  // Project cards. `accent` tints the card. `figure` draws a small schematic
+  // above the text: "volcano", "plddt", "roc" or "variants" (leave "" for none).
   projects: [
     // Template for a new project (copy, paste above this line, fill in):
     // {
     //   title: "Project name",
     //   status: "In progress", // optional; delete the line when it's done
     //   context: "",            // optional, e.g. "Course project, Northeastern, 2026"
+    //   accent: "#1f7fc4",
+    //   figure: "",
     //   points: ["What you built.", "What you found, with numbers."],
     //   tools: ["Python", "Nextflow"],
     //   links: { code: "https://github.com/you/repo", demo: "", report: "" },
     // },
     {
       title: "End-to-end RNA-seq pipeline: colorectal cancer under Nutlin-3 treatment",
+      accent: "#1f9d6a",
+      figure: "volcano",
       points: [
         "Built an automated, reproducible RNA-seq pipeline for 10+ HCT116 colorectal cancer samples, covering quality control, rRNA removal, alignment and gene quantification, and cut analysis time by 40%.",
         "Ran differential expression with DESeq2, finding **1,000+ significant genes (FDR < 0.05)** and 20+ enriched biological pathways.",
@@ -130,6 +136,8 @@ window.PORTFOLIO = {
     },
     {
       title: "Protein structure prediction and developability screening with AlphaFold",
+      accent: "#1f7fc4",
+      figure: "plddt",
       points: [
         "Predicted 3D protein structures with AlphaFold, assessed structural confidence (pLDDT, PAE) and extracted developability features such as instability index, GRAVY score and hydrophobicity.",
         "Built a machine learning model that ranks protein candidates by predicted stability and structural reliability, using feature importance to find the main drivers of protein quality.",
@@ -139,6 +147,8 @@ window.PORTFOLIO = {
     },
     {
       title: "Heart disease prediction with machine learning",
+      accent: "#5b5fd6",
+      figure: "roc",
       points: [
         "Built an end-to-end machine learning pipeline on a 50,000-record synthetic clinical dataset: preprocessing, feature engineering, scaling, PCA and exploratory analysis.",
         "Trained and compared logistic regression, decision tree, random forest and weighted ensemble models, using bagging to make individual-level risk predictions more stable.",
@@ -148,6 +158,8 @@ window.PORTFOLIO = {
     },
     {
       title: "Reproducible NGS variant calling and genomic analysis pipeline",
+      accent: "#d4582a",
+      figure: "variants",
       points: [
         "Developed scalable, reproducible variant-calling workflows in Python, R, Bash and Nextflow, packaged with Docker and Singularity to run on cloud and HPC.",
         "Optimized BWA-MEM and GATK steps and added a dual-caller strategy (GATK plus VarScan2/FreeBayes), reaching **99% on-target reads** and **100% SNV/indel detection sensitivity down to 5% allele frequency**.",
@@ -157,14 +169,116 @@ window.PORTFOLIO = {
     },
   ],
 
+  // Figure 3 in Skills: how the tools fit together, drawn as a transit map.
+  // Each line is one kind of data; its stops are the tools that data passes
+  // through, in order, each with a few words on what it does there.
+  // Two lines next to each other that start with the same stops share them,
+  // and two lines next to each other with the same `to` meet at the end.
+  skillMap: [
+    {
+      name: "TCR repertoires",
+      color: "#1f7fc4",
+      from: "TCR sequences",
+      to: "Immunotherapy targets",
+      note: "200,000+ TCRs from 203 patients, narrowed down to candidate tumor-reactive TCRs. Dana-Farber and Broad.",
+      stops: [
+        ["GLIPH2", "Groups TCRs that share CDR3β motifs"],
+        ["VDJdb", "Filters out TCRs with known viral targets"],
+        ["arcasHLA", "Calls each patient's HLA genotype"],
+        ["OLGA", "Ranks candidates by generation probability"],
+      ],
+    },
+    {
+      name: "Tumor antigens",
+      color: "#c2459e",
+      from: "Single cells",
+      to: "Immunotherapy targets",
+      note: "Genes that myeloma cells express and healthy tissues don't, from 1.2M+ single cells. Dana-Farber.",
+      stops: [
+        ["Tumor-vs-normal DE", "Compares malignant and normal plasma cells"],
+        ["Pseudobulk", "Tests at the patient level, not the cell level"],
+        ["Bayesian modeling", "Models gene expression with its uncertainty"],
+        ["GTEx filtering", "Drops genes that healthy tissues express"],
+        ["Peptide prediction", "Finds peptides a tumor cell could present"],
+        ["HLA binding", "Checks which peptides fit the patient's HLA"],
+      ],
+    },
+    {
+      name: "Spatial proteomics",
+      color: "#c98500",
+      from: "IMC images",
+      to: "Cell states",
+      note: "Imaging mass cytometry of tissue samples, from raw pixels to annotated cell types. Dana-Farber.",
+      stops: [
+        ["Mesmer", "Segments every cell in the image"],
+        ["Thresholding", "Image QC with Otsu, Yen and Triangle"],
+        ["Feature extraction", "Measures each cell's markers and shape"],
+        ["PhenoGraph", "Clusters cells with similar profiles"],
+        ["Nimbus", "Predicts which proteins each cell expresses"],
+        ["Cell-type annotation", "Names the cell types"],
+      ],
+    },
+    {
+      name: "Bulk RNA-seq",
+      color: "#1f9d6a",
+      from: "Sequencing reads",
+      to: "Pathways",
+      note: "HCT116 colorectal cancer cells under Nutlin-3: 1,000+ significant genes and 20+ enriched pathways. RNA-seq project.",
+      stops: [
+        ["FastQC", "Checks read quality"],
+        ["MultiQC", "Gathers QC into one report"],
+        ["STAR", "Aligns reads to the genome"],
+        ["DESeq2", "Finds differentially expressed genes"],
+        ["GSEA", "Tests gene sets for enrichment"],
+        ["clusterProfiler", "Maps genes to enriched pathways"],
+      ],
+    },
+    {
+      name: "Variant calling",
+      color: "#d4582a",
+      from: "Sequencing reads",
+      to: "SNVs and indels",
+      note: "A Nextflow and Docker pipeline with 99% on-target reads and 100% sensitivity down to 5% allele frequency. Variant calling project.",
+      stops: [
+        ["FastQC", "Checks read quality"],
+        ["MultiQC", "Gathers QC into one report"],
+        ["BWA-MEM", "Aligns DNA reads to the genome"],
+        ["GATK", "Calls SNVs and indels"],
+        ["VarScan2", "Second caller, catches low-frequency variants"],
+        ["FreeBayes", "Alternative second caller"],
+      ],
+    },
+    {
+      name: "Machine learning",
+      color: "#5b5fd6",
+      from: "Clinical records",
+      to: "Risk predictions",
+      note: "50,000 synthetic clinical records and four models compared, in R. Heart disease project.",
+      stops: [
+        ["Feature engineering", "Cleans, builds and scales the inputs"],
+        ["PCA", "Reduces dimensions and shows structure"],
+        ["Logistic regression", "A simple, interpretable baseline"],
+        ["Random forest", "Many trees, bagged for stability"],
+        ["Ensemble", "Weights the models together"],
+        ["ROC-AUC", "Compares the models"],
+      ],
+    },
+  ],
+
+  // The full list under Figure 3. Skills that are also stops on the map light
+  // up when their line is picked.
   skills: [
     {
       group: "Programming, data science and ML",
-      items: ["Python (pandas, NumPy, scikit-learn)", "R", "Bash", "SQL", "Linux", "Git/GitHub", "Matplotlib", "Seaborn", "Plotly", "ggplot2", "PCA", "UMAP", "Logistic regression", "Random forest", "Decision trees", "ROC-AUC"],
+      items: ["Python (pandas, NumPy, scikit-learn)", "R", "Bash", "SQL", "Linux", "Git/GitHub", "Matplotlib", "Seaborn", "Plotly", "ggplot2", "PCA", "UMAP", "Feature engineering", "Logistic regression", "Random forest", "Decision trees", "Ensemble learning", "ROC-AUC"],
     },
     {
       group: "Single-cell and immunology",
       items: ["scRNA-seq", "TCR-seq", "TCR repertoire analysis", "GLIPH2", "tcrdist3", "arcasHLA", "OLGA", "HLA genotyping", "Scanpy", "Seurat"],
+    },
+    {
+      group: "Tumor antigen discovery",
+      items: ["Tumor-vs-normal DE", "Pseudobulk analysis", "Bayesian modeling", "GTEx filtering", "Peptide prediction", "HLA binding prediction"],
     },
     {
       group: "Spatial proteomics and image analysis",

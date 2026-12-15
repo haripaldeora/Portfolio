@@ -78,13 +78,7 @@
           <li><a href="#education">Education</a></li>
           <li><a href="#contact">Contact</a></li>
         </ul>
-        <div class="ideogram" aria-hidden="true"></div>
       </nav>
-      <button class="search-open" id="search-open" type="button" aria-label="Search this page" aria-keyshortcuts="/" title="Search this page (/)">
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/></svg>
-        <span class="search-label">Search</span>
-        <kbd aria-hidden="true">/</kbd>
-      </button>
       <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
         <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
           <path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
@@ -100,17 +94,11 @@
   <main id="main">
     <section class="hero wrap" id="top" aria-labelledby="hero-name">
       <div class="hero-text">
-        <p class="hero-status" id="hero-status"><a href="#contact"><span class="status-dot" aria-hidden="true"></span><span id="hero-status-text">Graduating in December 2026 and open to bioinformatics roles</span></a></p>
-        <h1 class="hero-name" id="hero-name"><span>Haripal</span> <span>Deora<sup class="affil-marks" id="affil-marks"><a href="#xp-dana-farber-cancer-institute" data-affil="1" aria-label="Affiliation 1: Dana-Farber Cancer Institute">1</a><span aria-hidden="true">,</span><a href="#xp-broad-institute-of-mit-and-harvard" data-affil="2" aria-label="Affiliation 2: Broad Institute of MIT and Harvard">2</a><span aria-hidden="true">,</span><a href="#edu-northeastern-university" data-affil="3" aria-label="Affiliation 3: Northeastern University">3</a></sup></span></h1>
+        <h1 class="hero-name" id="hero-name"><span>Haripal</span> <span>Deora</span></h1>
         <p class="hero-role" id="hero-role">Computational biologist and bioinformatician</p>
-        <ol class="affils" id="affils" role="list" aria-label="Affiliations">
-          <li><a href="#xp-dana-farber-cancer-institute" data-affil="1"><sup>1</sup>Dana-Farber Cancer Institute, Boston, MA</a></li>
-          <li><a href="#xp-broad-institute-of-mit-and-harvard" data-affil="2"><sup>2</sup>Broad Institute of MIT and Harvard, Cambridge, MA</a></li>
-          <li><a href="#edu-northeastern-university" data-affil="3"><sup>3</sup>Northeastern University, Boston, MA</a></li>
-        </ol>
-        <p class="lead" id="intro">I look for tumor antigens and tumor-reactive T cells in multiple myeloma using single-cell, TCR and spatial proteomics data, and I build the reproducible pipelines that run that work.</p>
-        <div class="actions" id="actions"><a href="#projects" class="button">See my projects</a><a href="mailto:deora.h@northeastern.edu" class="button button-outline">Email me</a></div>
-        <p class="hero-links" id="hero-links">Boston, MA. <a href="https://github.com/haripaldeora" class="inline-link" target="_blank" rel="noopener">GitHub</a>, <a href="https://www.linkedin.com/in/haripal-deora-1484b0118/" class="inline-link" target="_blank" rel="noopener">LinkedIn</a></p>
+        <p class="lead" id="intro">I look for tumor antigens and tumor-reactive T cells in multiple myeloma using single-cell, TCR and spatial proteomics data, and I build the reproducible pipelines that run that work. Currently a bioinformatics research co-op at Dana-Farber Cancer Institute, a research affiliate at the Broad Institute, and an MS Bioinformatics student at Northeastern University.</p>
+        <div class="actions" id="actions"></div>
+        <p class="hero-links" id="hero-links"></p>
       </div>
 
       <figure class="toolkit" id="toolkit" aria-labelledby="toolkit-caption">
@@ -242,25 +230,6 @@
     <p id="footer-name"></p>
     <p id="footer-built"></p>
     <p><a href="#top">Back to top</a></p>
-    <details class="colophon">
-      <summary>How this site is drawn</summary>
-      <p>Every part of this page borrows the look of a tool from my own work:</p>
-      <dl>
-        <dt>Menu</dt><dd>a chromosome ideogram, as at the top of the UCSC Genome Browser</dd>
-        <dt>My name</dt><dd>translated from its codons, as a ribosome reads them</dd>
-        <dt>Figure 1</dt><dd>a multiplexed tissue image, with a lens after Scope2Screen and a tour after Minerva</dd>
-        <dt>The DNA band</dt><dd>the central dogma, running live: transcription, translation and mutations</dd>
-        <dt>Table 1</dt><dd>the General Statistics table of a MultiQC report</dd>
-        <dt>Box 1</dt><dd>a sequence logo of a shared CDR3 motif, drawn the way WebLogo draws one</dd>
-        <dt>Figure 2a</dt><dd>pipelines as a transit map, running like a Nextflow workflow</dd>
-        <dt>Figure 2b</dt><dd>a protein interaction network, drawn the way STRING draws one</dd>
-        <dt>Figures 3a to 3d</dt><dd>the plot each project would end on: a volcano plot, AlphaFold confidence, ROC curves and read coverage</dd>
-        <dt>Figure 4</dt><dd>genome-browser tracks</dd>
-        <dt>Search</dt><dd>BLAST: a Smith-Waterman alignment against everything on the page</dd>
-        <dt>Citing it</dt><dd>APA and BibTeX, like the “Cite this article” link on a journal page</dd>
-      </dl>
-      <p>Written in plain HTML, CSS and JavaScript, with no frameworks or libraries. Type: Archivo and Newsreader. <span class="kbd-hint">Press <kbd>?</kbd> for keyboard shortcuts.</span></p>
-    </details>
   </footer>
 
   <noscript>
@@ -270,13 +239,6 @@
   <script src="js/data.js" defer></script>
   <script src="js/figures.js" defer></script>
   <script src="js/main.js" defer></script>
-  <script src="js/name.js" defer></script>
-  <script src="js/stats.js" defer></script>
-  <script src="js/seqlogo.js" defer></script>
-  <script src="js/chromosome.js" defer></script>
-  <script src="js/blast.js" defer></script>
-  <script src="js/keys.js" defer></script>
-  <script src="js/cite.js" defer></script>
   <script src="js/skillnet.js" defer></script>
   <script src="js/toolkit.js" defer></script>
   <script src="js/helix.js" defer></script>

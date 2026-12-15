@@ -611,7 +611,7 @@
     var strong = document.createElement("strong");
     strong.textContent = "Figure 4.";
     caption.appendChild(strong);
-    var words = " Where I’ve studied and worked, drawn like genome-browser tracks: each school or lab is a track, and each degree or role a feature along the years.";
+    var words = " Where I've studied and worked, drawn like genome-browser tracks: each school or lab is a track, and each degree or role a feature along the years.";
     if (moves.length) {
       words += " The arc, like a splice junction, marks my move from " + moves[0].from.city + " to " + moves[0].to.city + ".";
     }

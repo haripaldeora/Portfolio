@@ -205,7 +205,7 @@ button:focus-visible {
 .site-nav a {
   position: relative;
   display: inline-block;
-  padding-block: 2px 3px;
+  padding-block: 6px;
   color: var(--muted);
   font-size: 0.9375rem;
   font-weight: 500;
@@ -234,472 +234,6 @@ button:focus-visible {
 
 .site-nav a[aria-current="true"]::after {
   transform: scaleX(1);
-}
-
-/* Over the chromosome the red box marks the section, so no underline. */
-.site-nav:has(.ideogram:not([hidden])) a::after {
-  display: none;
-}
-
-/* The menu as a chromosome ideogram (js/chromosome.js): the section names
-   sit over their bands, and a red box marks what's on screen. */
-.site-nav {
-  position: relative;
-}
-
-.ideogram {
-  position: relative;
-  height: 20px;
-  margin-top: 1px;
-}
-
-.ideogram[hidden] {
-  display: none;
-}
-
-@media (max-width: 760px) {
-  .ideogram {
-    display: none;
-  }
-}
-
-.ideogram-svg {
-  display: block;
-  overflow: visible;
-  cursor: pointer;
-}
-
-.ideogram .band,
-.ideogram-strip .band {
-  shape-rendering: crispEdges;
-}
-
-.band.gneg { fill: var(--card); }
-.band.gpos25 { fill: #d9d7e8; }
-.band.gpos50 { fill: #b3b0cc; }
-.band.gpos75 { fill: #8a86a8; }
-.band.gpos100 { fill: #625e80; }
-
-:root[data-theme="dark"] .band.gneg { fill: #2a2650; }
-:root[data-theme="dark"] .band.gpos25 { fill: #3c3868; }
-:root[data-theme="dark"] .band.gpos50 { fill: #57538a; }
-:root[data-theme="dark"] .band.gpos75 { fill: #7a76ac; }
-:root[data-theme="dark"] .band.gpos100 { fill: #a29ed0; }
-
-.ideogram .outline {
-  fill: none;
-  stroke: color-mix(in oklab, var(--muted) 70%, transparent);
-  stroke-width: 1;
-}
-
-.ideogram .cen {
-  fill: #b1475b;
-}
-
-.ideogram .view,
-.ideogram-strip .view {
-  fill: rgba(222, 52, 64, 0.1);
-  stroke: #de3440;
-  stroke-width: 1.6;
-  transition: x 0.12s linear, width 0.12s linear;
-}
-
-:root[data-theme="dark"] .ideogram .view,
-:root[data-theme="dark"] .ideogram-strip .view {
-  fill: rgba(255, 107, 116, 0.14);
-  stroke: #ff6b74;
-}
-
-.ideogram-tip {
-  position: absolute;
-  top: calc(100% + 6px);
-  padding: 4px 8px;
-  border-radius: 6px;
-  background: var(--text);
-  color: var(--bg);
-  font-size: 0.75rem;
-  font-weight: 600;
-  white-space: nowrap;
-  pointer-events: none;
-  transform: translateX(-50%);
-}
-
-.ideogram-strip {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 4px;
-}
-
-.ideogram-strip[hidden] {
-  display: none;
-}
-
-.ideogram-strip .ideogram-svg {
-  width: 100%;
-  height: 4px;
-  cursor: default;
-}
-
-.ideogram-strip .view {
-  stroke-width: 0;
-  fill: #de3440;
-}
-
-.ideogram-strip .band.gneg { fill: #e6e4f0; }
-:root[data-theme="dark"] .ideogram-strip .band.gneg { fill: #2a2650; }
-
-/* The theme switch's circular reveal (js/main.js) replaces the default
-   cross-fade. */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-
-/* Search: a button in the header, and the BLAST-style dialog (js/blast.js). */
-.search-open {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: 8px;
-  height: 40px;
-  padding: 0 8px 0 12px;
-  border: 1px solid var(--rule);
-  border-radius: 999px;
-  background: var(--card);
-  color: var(--muted);
-  font: 500 0.875rem/1 var(--sans);
-  cursor: pointer;
-  transition: border-color 0.15s ease, color 0.15s ease;
-}
-
-.search-open:hover {
-  border-color: var(--muted);
-  color: var(--text);
-}
-
-.search-open svg {
-  width: 17px;
-  height: 17px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-}
-
-kbd {
-  display: inline-block;
-  min-width: 1.5em;
-  padding: 2px 5px;
-  border: 1px solid var(--rule);
-  border-bottom-width: 2px;
-  border-radius: 5px;
-  background: var(--bg);
-  color: var(--text);
-  font: 600 0.6875rem/1.3 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  text-align: center;
-}
-
-@media (max-width: 1099px) {
-  .search-open {
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    padding: 0;
-  }
-  .search-open .search-label,
-  .search-open kbd {
-    display: none;
-  }
-}
-
-html.blast-open {
-  overflow: hidden;
-}
-
-.blast {
-  width: min(780px, calc(100vw - 24px));
-  max-width: none;
-  max-height: min(80vh, 780px);
-  max-height: min(80svh, 780px);
-  margin: 9vh auto auto;
-  padding: 0;
-  border: 1px solid var(--rule);
-  border-radius: 16px;
-  background: var(--card);
-  box-shadow: 0 40px 90px -30px rgba(22, 19, 43, 0.55), 0 2px 6px rgba(22, 19, 43, 0.08);
-  color: var(--text);
-  overflow: hidden;
-}
-
-.blast::backdrop {
-  background: rgba(22, 19, 43, 0.38);
-  -webkit-backdrop-filter: blur(3px);
-  backdrop-filter: blur(3px);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .blast[open] {
-    animation: blast-in 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-}
-
-@keyframes blast-in {
-  from {
-    opacity: 0;
-    transform: translateY(-8px) scale(0.985);
-  }
-}
-
-.blast-panel {
-  display: flex;
-  flex-direction: column;
-  max-height: inherit;
-}
-
-.blast-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 16px 14px 18px;
-  border-bottom: 1px solid var(--rule);
-}
-
-.blast-label svg {
-  display: block;
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: var(--muted);
-  stroke-width: 2;
-  stroke-linecap: round;
-}
-
-.blast-input {
-  flex: 1;
-  min-width: 0;
-  padding: 4px 0;
-  border: 0;
-  background: transparent;
-  color: var(--text);
-  font: 500 1.0625rem/1.4 var(--sans);
-  outline: none;
-  -webkit-appearance: none;
-  appearance: none;
-}
-
-.blast-input::-webkit-search-cancel-button {
-  -webkit-appearance: none;
-  appearance: none;
-}
-
-.blast-input::placeholder {
-  color: var(--muted);
-  opacity: 0.8;
-}
-
-.blast-close {
-  flex: none;
-  padding: 5px 8px;
-  border: 1px solid var(--rule);
-  border-radius: 6px;
-  background: var(--bg);
-  color: var(--muted);
-  font: 600 0.75rem/1 var(--sans);
-  cursor: pointer;
-}
-
-.blast-close:hover {
-  color: var(--text);
-}
-
-.blast-meta {
-  margin: 0;
-  padding: 9px 18px;
-  border-bottom: 1px solid var(--rule);
-  color: var(--muted);
-  font-size: 0.8125rem;
-}
-
-.blast-meta:empty {
-  display: none;
-}
-
-.blast-hits {
-  flex: 1;
-  margin: 0;
-  padding: 8px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  list-style: none;
-}
-
-.blast-hit {
-  padding: 12px 14px 13px;
-  border-radius: 10px;
-  cursor: pointer;
-}
-
-.blast-hit + .blast-hit {
-  margin-top: 2px;
-}
-
-.blast-hit.active {
-  background: color-mix(in oklab, var(--accent) 8%, var(--card));
-  box-shadow: inset 3px 0 0 var(--accent);
-}
-
-.hit-top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 10px;
-}
-
-.hit-kind {
-  --k: var(--muted);
-  padding: 3px 7px 4px;
-  border-radius: 5px;
-  background: color-mix(in oklab, var(--k) 14%, var(--card));
-  color: color-mix(in oklab, var(--k) 80%, var(--text));
-  font: 700 0.6875rem/1 var(--sans);
-}
-
-.kind-skill { --k: #5b5fd6; }
-.kind-pipeline { --k: #1f9d6a; }
-.kind-experience { --k: #1f7fc4; }
-.kind-project { --k: #d4582a; }
-.kind-education { --k: #d41b2c; }
-.kind-about { --k: #8a86a8; }
-
-.hit-title {
-  font-weight: 650;
-}
-
-.hit-score {
-  margin-left: auto;
-  color: var(--muted);
-  font-size: 0.75rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.hit-where {
-  margin: 3px 0 0;
-  color: var(--muted);
-  font-size: 0.8125rem;
-}
-
-.hit-aln {
-  margin: 9px 0 0;
-  padding: 8px 11px;
-  overflow-x: auto;
-  border-radius: 8px;
-  background: var(--bg);
-  color: var(--muted);
-  font: 500 0.75rem/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  white-space: pre;
-}
-
-.aln-q,
-.aln-s {
-  color: var(--text);
-  font-weight: 700;
-}
-
-.aln-mid {
-  color: #1f9d6a;
-  font-weight: 700;
-}
-
-.hit-context {
-  margin: 7px 0 0;
-  color: var(--muted);
-  font-size: 0.8125rem;
-  line-height: 1.5;
-}
-
-.hit-context mark {
-  padding: 0 2px;
-  border-radius: 3px;
-  background: color-mix(in oklab, #1f9d6a 22%, transparent);
-  color: var(--text);
-}
-
-.blast-suggest {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 10px 12px;
-}
-
-.blast-try {
-  margin-right: 4px;
-  color: var(--muted);
-  font-size: 0.8125rem;
-}
-
-.blast-chip {
-  padding: 6px 12px;
-  border: 1px solid var(--rule);
-  border-radius: 999px;
-  background: var(--bg);
-  color: var(--text);
-  font: 500 0.8125rem/1.2 var(--sans);
-  cursor: pointer;
-}
-
-.blast-chip:hover {
-  border-color: var(--muted);
-}
-
-.blast-none {
-  padding: 18px 14px;
-  color: var(--muted);
-  font-size: 0.9375rem;
-  line-height: 1.5;
-}
-
-.blast-none strong {
-  color: var(--text);
-}
-
-.blast-foot {
-  margin: 0;
-  padding: 10px 18px;
-  border-top: 1px solid var(--rule);
-  color: var(--muted);
-  font-size: 0.75rem;
-}
-
-.blast-foot kbd {
-  margin: 0 2px;
-}
-
-@media (max-width: 600px) {
-  .blast {
-    margin-top: 12px;
-    max-height: calc(100svh - 24px);
-  }
-  .blast-foot {
-    display: none;
-  }
-  .hit-score {
-    width: 100%;
-    margin-left: 0;
-  }
-}
-
-/* A place on the page that search jumped to glows for a moment. */
-.about-text.flash,
-.metro.flash,
-.skill-groups.flash {
-  outline: 3px solid color-mix(in oklab, var(--accent) 45%, transparent);
-  outline-offset: 8px;
-  border-radius: 12px;
-  transition: outline-color 1.5s ease;
 }
 
 .theme-toggle {
@@ -770,237 +304,8 @@ html.blast-open {
   letter-spacing: -0.02em;
 }
 
-.hero-name > span {
+.hero-name span {
   display: block;
-}
-
-/* The last name stays inline so the affiliation superscripts sit after it. */
-.hero-name > span:last-of-type:not(:first-child) {
-  display: inline-block;
-}
-
-/* Affiliations, numbered as on a paper: superscripts after the name, and
-   the list under the italic line. Pointing at either lights both. */
-.affil-marks {
-  margin-left: 0.06em;
-  font-family: var(--sans);
-  font-size: max(0.24em, 14px);
-  font-weight: 600;
-  letter-spacing: 0;
-  line-height: 0;
-  vertical-align: 2.35em;
-  color: var(--muted);
-}
-
-.affil-marks a {
-  display: inline-block;
-  padding: 0.08em 0.1em;
-  border-radius: 0.3em;
-  color: var(--accent);
-  text-align: center;
-  text-decoration: none;
-  transition: background-color 0.15s ease, color 0.15s ease;
-}
-
-.affil-marks a:hover,
-.affil-marks a.is-lit {
-  background: color-mix(in oklab, var(--accent) 14%, transparent);
-}
-
-.affils {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 18px;
-  margin: 14px 0 0;
-  padding: 0;
-  list-style: none;
-  color: var(--muted);
-  font-size: 0.9375rem;
-  line-height: 1.45;
-}
-
-.affils a {
-  color: inherit;
-  text-decoration: none;
-  border-radius: 4px;
-  transition: color 0.15s ease;
-}
-
-.affils a:hover,
-.affils a.is-lit {
-  color: var(--text);
-}
-
-.affils sup {
-  margin-right: 2px;
-  color: var(--accent);
-  font-size: 0.72em;
-  font-weight: 650;
-  line-height: 0;
-}
-
-/* The name, translated from codons as the page opens (js/name.js). */
-.aa {
-  position: relative;
-  display: inline-block;
-}
-
-.aa-letter {
-  display: inline-block;
-}
-
-.aa-codon {
-  position: absolute;
-  left: 50%;
-  bottom: 96%;
-  display: flex;
-  gap: 0.02em;
-  font: 700 max(11px, 0.15em)/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  letter-spacing: 0;
-  opacity: 0;
-  transform: translate(-50%, 0.25em);
-  transition: opacity 0.2s ease, transform 0.25s ease;
-  pointer-events: none;
-}
-
-.nt-a { color: #1f9d6a; }
-.nt-c { color: #1f7fc4; }
-.nt-g { color: #c98500; }
-.nt-t { color: #d4582a; }
-.nt-n { color: var(--muted); }
-
-/* Pointing at the name shows every codon above its letter. */
-@media (hover: hover) {
-  .hero-name:hover .aa-codon {
-    opacity: 1;
-    transform: translate(-50%, 0);
-    transition-delay: calc(var(--i) * 18ms);
-  }
-}
-
-/* Translating: the codons sit above the name like a message, and each
-   letter appears as the ribosome reads its codon. */
-.hero-name.translating .aa-letter {
-  opacity: 0;
-  filter: blur(8px);
-  transform: translateY(0.12em) scale(0.94);
-}
-
-.hero-name.translating .aa-codon {
-  opacity: 1;
-  transform: translate(-50%, 0);
-  transition: opacity 0.3s ease;
-}
-
-.hero-name.translating.go .aa-letter {
-  opacity: 1;
-  filter: none;
-  transform: none;
-  transition: opacity 0.36s ease, filter 0.36s ease, transform 0.44s cubic-bezier(0.2, 0.9, 0.25, 1.15);
-  transition-delay: calc(var(--i) * 70ms + 160ms);
-}
-
-.hero-name.translating.go .aa-codon {
-  animation: codon-read 0.4s ease-out both;
-  animation-delay: calc(var(--i) * 70ms + 80ms);
-}
-
-@keyframes codon-read {
-  40% {
-    transform: translate(-50%, -0.12em) scale(1.25);
-  }
-  100% {
-    transform: translate(-50%, 0);
-    opacity: 0.55;
-  }
-}
-
-/* the ribosome: a soft glow that passes over each letter as it's read */
-.hero-name.translating.go .aa::before {
-  content: "";
-  position: absolute;
-  inset: 8% -6% 4%;
-  border-radius: 0.14em;
-  background: color-mix(in oklab, var(--accent) 22%, transparent);
-  opacity: 0;
-  animation: ribosome 0.34s ease-out both;
-  animation-delay: calc(var(--i) * 70ms + 70ms);
-}
-
-@keyframes ribosome {
-  35% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-
-/* A status line above the name, linking to Contact. */
-.hero-status {
-  margin: 0 0 26px;
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-
-.hero-status a {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 10px;
-  padding: 7px 14px 7px 12px;
-  border: 1px solid var(--rule);
-  border-radius: 18px;
-  line-height: 1.4;
-  background: var(--card);
-  color: var(--muted);
-  text-decoration: none;
-  transition: border-color 0.15s ease, color 0.15s ease;
-}
-
-.hero-status a:hover {
-  border-color: color-mix(in oklab, #22a06b 55%, var(--rule));
-  color: var(--text);
-}
-
-.status-dot {
-  position: relative;
-  flex: none;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #22a06b;
-  transform: translateY(-1px);
-}
-
-@media (max-width: 520px) {
-  .hero-status {
-    margin-bottom: 22px;
-    font-size: 0.8125rem;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .status-dot::after {
-    content: "";
-    position: absolute;
-    inset: -4px;
-    border-radius: 50%;
-    border: 2px solid #22a06b;
-    opacity: 0;
-    animation: status-ping 2.4s ease-out 5;
-  }
-}
-
-@keyframes status-ping {
-  0% {
-    opacity: 0.7;
-    transform: scale(0.5);
-  }
-  80%,
-  100% {
-    opacity: 0;
-    transform: scale(1.6);
-  }
 }
 
 .hero-role {
@@ -1043,29 +348,6 @@ html.blast-open {
 
 .button:hover {
   background: color-mix(in oklab, var(--text) 84%, var(--bg));
-}
-
-/* Buttons press in a little when clicked. */
-.button,
-.dogma-btn,
-.tour-btn,
-.line-chip,
-.search-open,
-.theme-toggle,
-.blast-chip,
-.net-hub {
-  transition-property: background-color, border-color, color, box-shadow, transform, opacity;
-  transition-duration: 0.15s;
-}
-
-.button:active,
-.dogma-btn:active,
-.tour-btn:active,
-.line-chip:active,
-.search-open:active,
-.theme-toggle:active,
-.blast-chip:active {
-  transform: translateY(1px) scale(0.98);
 }
 
 .button-outline {
@@ -1236,7 +518,7 @@ html.blast-open {
 .toolkit[data-mode="fluor"] .knn line { stroke: #ffffff; stroke-opacity: 0.8; }
 .toolkit[data-mode="fluor"] .knn .node { fill: #ffffff; stroke: none; }
 
-/* --- Segmentation: whole-cell and nuclear outlines, instance colors */
+/* --- Segmentation: whole-cell and nuclear outlines, instance colours */
 .toolkit[data-mode="mask"] .tissue-ground { fill: #0b0b12; }
 .toolkit[data-mode="mask"] .fibres,
 .toolkit[data-mode="mask"] .vignette,
@@ -1265,7 +547,7 @@ html.blast-open {
 .toolkit[data-mode="stained"] .scan-edge { fill: #3d4fd6; }
 .scan-line { pointer-events: none; }
 
-/* Nearest-neighbor graph: hidden until its group is active, then drawn in. */
+/* Nearest-neighbour graph: hidden until its group is active, then drawn in. */
 .knn {
   opacity: 0;
   pointer-events: none;
@@ -1375,7 +657,7 @@ html.blast-open {
   }
 }
 
-/* Group labels: small pills with the group's color. */
+/* Group labels: small pills with the group's colour. */
 .tissue-labels {
   position: absolute;
   inset: 0;
@@ -2125,6 +1407,21 @@ main section[id] {
   border-bottom: 1px solid var(--rule);
 }
 
+/* The number is decoration, so it only shows when the card is wide enough. */
+.xp-num {
+  display: none;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--underline);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
 /* Logos are made for white, so the box stays white in dark mode too. */
 .xp-logo {
   display: grid;
@@ -2237,8 +1534,7 @@ main section[id] {
   font-variant-numeric: tabular-nums;
 }
 
-/* Wider cards: logo and dates at the top of the side panel, level with the
-   title; a card's box figure (js/seqlogo.js) sits at the bottom. */
+/* Wider cards: number at the top, logo in the middle, dates at the bottom. */
 @container (min-width: 620px) {
   .xp {
     grid-template-columns: 244px minmax(0, 1fr);
@@ -2246,11 +1542,15 @@ main section[id] {
   .xp-side {
     flex-direction: column;
     align-items: stretch;
-    justify-content: flex-start;
-    gap: 14px;
+    justify-content: space-between;
+    gap: 24px;
     padding: 22px 20px;
     border-bottom: 0;
     border-right: 1px solid var(--rule);
+  }
+  .xp-num {
+    display: inline-grid;
+    align-self: flex-start;
   }
   .xp-logo {
     width: 100%;
@@ -2283,124 +1583,6 @@ main section[id] {
   }
 }
 
-/* Box 1: a schematic CDR3 sequence logo in the Dana-Farber card's side panel
-   (js/seqlogo.js). On phones it takes its own row under the logo and dates. */
-.xp-side {
-  flex-wrap: wrap;
-}
-
-.xp-box {
-  flex-basis: 100%;
-  max-width: 380px;
-  margin: 4px 0 0;
-}
-
-@container (min-width: 620px) {
-  .xp-box {
-    flex-basis: auto;
-    margin-top: auto;
-    padding-top: 22px;
-  }
-}
-
-.seqlogo {
-  --c-polar: #1a8f60;
-  --c-amide: #b93b94;
-  --c-basic: #1f7fc4;
-  --c-acidic: #cf5226;
-  --c-hydro: var(--text);
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-
-[data-theme="dark"] .seqlogo {
-  --c-polar: #3cc48e;
-  --c-amide: #e276c6;
-  --c-basic: #62aee8;
-  --c-acidic: #f0875a;
-}
-
-.seqlogo .c-polar { fill: var(--c-polar); }
-.seqlogo .c-amide { fill: var(--c-amide); }
-.seqlogo .c-basic { fill: var(--c-basic); }
-.seqlogo .c-acidic { fill: var(--c-acidic); }
-.seqlogo .c-hydro { fill: var(--c-hydro); }
-
-.sl-band {
-  fill: color-mix(in oklab, #1f7fc4 11%, transparent);
-}
-
-[data-theme="dark"] .sl-band {
-  fill: color-mix(in oklab, #62aee8 16%, transparent);
-}
-
-.sl-res {
-  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  font-size: 8.4px;
-  font-weight: 600;
-}
-
-.sl-aa {
-  font-family: Archivo, Arial, sans-serif;
-  font-size: 100px;
-  font-weight: 800;
-}
-
-.sl-axis line,
-.sl-bracket path {
-  fill: none;
-  stroke: var(--muted);
-  stroke-width: 0.8;
-}
-
-.sl-axis text,
-.sl-bracket text {
-  fill: var(--muted);
-  font-size: 7px;
-  font-variant-numeric: tabular-nums;
-}
-
-.sl-bracket text {
-  font-size: 7.4px;
-  font-weight: 600;
-}
-
-.sl-hit {
-  fill: transparent;
-  pointer-events: all;
-}
-
-.sl-col:hover .sl-hit {
-  fill: color-mix(in oklab, var(--text) 8%, transparent);
-}
-
-.sl-stack {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-}
-
-.xp-box.is-pre .sl-stack {
-  transform: scaleY(0);
-}
-
-.xp-box.is-on .sl-stack {
-  transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i) * 28ms);
-}
-
-.xp-box figcaption {
-  margin-top: 8px;
-  color: var(--muted);
-  font-size: 0.8125rem;
-  line-height: 1.45;
-}
-
-.xp-box figcaption strong {
-  color: var(--text);
-  font-weight: 650;
-}
-
 /* Every other card gets a soft rose tint instead of indigo. */
 .xp:nth-child(even) {
   --card-side: var(--card-side-2);
@@ -2408,7 +1590,7 @@ main section[id] {
   --tag: var(--tag-2);
 }
 
-/* A card with a brand color (`accent` in data.js) takes its tint from it. */
+/* A card with a brand colour (`accent` in data.js) takes its tint from it. */
 .xp.has-accent {
   --card-side: color-mix(in oklab, var(--brand) 9%, #ffffff);
   --card-tint: color-mix(in oklab, var(--brand) 7%, #ffffff);
@@ -2419,6 +1601,11 @@ main section[id] {
   --card-side: color-mix(in oklab, var(--brand) 16%, #16132b);
   --card-tint: color-mix(in oklab, var(--brand) 15%, #1c1937);
   --tag: color-mix(in oklab, var(--brand) 26%, #1c1937);
+}
+
+.xp.has-accent .xp-num {
+  border-color: color-mix(in oklab, var(--brand) 45%, transparent);
+  color: color-mix(in oklab, var(--brand) 80%, var(--text));
 }
 
 .xp.has-accent .degrees li::before {
@@ -2589,7 +1776,7 @@ main section[id] {
   overflow: visible;
 }
 
-/* One card per row: keep the figure at a readable size, centered. */
+/* One card per row: keep the figure at a readable size, centred. */
 @media (max-width: 899px) {
   .pj-fig > * {
     max-width: 480px;
@@ -2668,7 +1855,7 @@ main section[id] {
   padding-top: 18px;
 }
 
-/* The schematics, drawn in theme colors */
+/* The schematics, drawn in theme colours */
 .pj-svg text {
   font-family: var(--sans);
 }
@@ -3087,23 +2274,6 @@ main section[id] {
   font-weight: 650;
 }
 
-/* The picked line's name in the caption, after a short bar in its color. */
-.cap-line {
-  color: var(--text);
-  font-weight: 600;
-}
-
-.cap-line::before {
-  content: "";
-  display: inline-block;
-  width: 14px;
-  height: 5px;
-  margin: 0 6px 0 2px;
-  border-radius: 3px;
-  background: var(--c);
-  vertical-align: 0.2em;
-}
-
 /* Tablets: the map is smaller, so its labels are set a little larger. */
 @container (max-width: 860px) {
   .metro-svg text {
@@ -3192,41 +2362,9 @@ main section[id] {
     font-size: 0.875rem;
     line-height: 1.4;
   }
-  /* A stop where a sample is running spins, as on the map. */
-  .metro-route li.busy::after {
-    border-style: dashed;
-    background: color-mix(in oklab, var(--c) 18%, var(--card));
-  }
-  .metro-route li.route-end:last-child.arrived::after {
-    box-shadow: 0 0 0 0 color-mix(in oklab, var(--c) 60%, transparent);
-  }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .metro-route li.busy::after {
-    animation: route-spin 1.4s linear infinite;
-  }
-  .metro-route li.route-end:last-child.arrived::after {
-    animation: route-arrive 0.9s ease-out;
-  }
-}
-
-@keyframes route-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes route-arrive {
-  from {
-    box-shadow: 0 0 0 0 color-mix(in oklab, var(--c) 60%, transparent);
-  }
-  to {
-    box-shadow: 0 0 0 10px color-mix(in oklab, var(--c) 0%, transparent);
-  }
-}
-
-/* All skills: color-coded tiles under the map, with a search box. */
+/* All skills: colour-coded tiles under the map, with a search box. */
 
 .skills-head {
   display: flex;
@@ -3502,7 +2640,7 @@ main section[id] {
   transform: scale(1.5);
 }
 
-/* Lit from the map (js/metro.js), in the picked line's color. */
+/* Lit from the map (js/metro.js), in the picked line's colour. */
 .net-svg .node.on .dot {
   fill: var(--c);
   transform: scale(1.6);
@@ -3655,7 +2793,7 @@ main section[id] {
   margin-top: 26px;
 }
 
-/* Each clade: a colored stem, with a short branch out to each group. */
+/* Each clade: a coloured stem, with a short branch out to each group. */
 .tl-clade {
   padding-left: 16px;
   border-left: 3px solid var(--g);
@@ -3760,192 +2898,6 @@ main section[id] {
 .tree-caption strong {
   color: var(--text);
   font-weight: 650;
-}
-
-/* Table 1, in About: my numbers as a MultiQC General Statistics table
-   (js/stats.js). */
-.mqc {
-  margin: 40px 0 0;
-}
-
-.mqc-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 4px 16px;
-  margin-bottom: 10px;
-}
-
-.section-body .mqc-title {
-  margin: 0;
-  font-family: var(--sans);
-  font-size: 1.0625rem;
-  font-weight: 700;
-  letter-spacing: 0;
-}
-
-.about-text .mqc-count {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.8125rem;
-  line-height: 1.4;
-}
-
-.mqc-scroll {
-  overflow-x: auto;
-  border: 1px solid var(--rule);
-  border-radius: 10px;
-  background: var(--card);
-}
-
-.mqc-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.875rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.mqc-table th,
-.mqc-table td {
-  padding: 9px 14px;
-  border-bottom: 1px solid var(--rule);
-  text-align: left;
-  white-space: nowrap;
-}
-
-.mqc-table tbody tr:last-child > * {
-  border-bottom: 0;
-}
-
-.mqc-table thead th {
-  padding: 0;
-  background: color-mix(in oklab, var(--text) 4%, var(--card));
-  color: var(--muted);
-  font-size: 0.75rem;
-  font-weight: 650;
-}
-
-.mqc-table .num {
-  text-align: right;
-}
-
-.mqc-sort {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  width: 100%;
-  padding: 9px 14px;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-
-.mqc-sort:hover {
-  color: var(--text);
-}
-
-.num .mqc-sort {
-  justify-content: flex-end;
-}
-
-.mqc-arrow::after {
-  content: "\2195";
-  opacity: 0.45;
-}
-
-[aria-sort="ascending"] .mqc-arrow::after {
-  content: "\2191";
-  opacity: 1;
-}
-
-[aria-sort="descending"] .mqc-arrow::after {
-  content: "\2193";
-  opacity: 1;
-}
-
-.mqc-sample {
-  font-weight: 600;
-}
-
-.mqc-swatch {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  margin-right: 9px;
-  border-radius: 2px;
-  background: var(--s);
-  vertical-align: 1px;
-}
-
-.mqc-metric {
-  color: var(--muted);
-}
-
-.mqc-value {
-  position: relative;
-  min-width: 170px;
-}
-
-.mqc-bar {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: var(--w);
-  background: color-mix(in oklab, var(--s) 24%, transparent);
-  transition: width 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.mqc.pre .mqc-bar {
-  width: 0;
-}
-
-.mqc-num {
-  position: relative;
-  font-weight: 650;
-}
-
-.mqc-table tbody tr.is-link {
-  cursor: pointer;
-}
-
-.mqc-table tbody tr.is-link:hover > *,
-.mqc-table tbody tr.is-link:focus-visible > * {
-  background-color: color-mix(in oklab, var(--s) 7%, transparent);
-}
-
-.mqc-table tbody tr:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
-}
-
-.mqc-caption {
-  margin-top: 10px;
-  color: var(--muted);
-  font-size: 0.875rem;
-  line-height: 1.5;
-}
-
-.mqc-caption strong {
-  color: var(--text);
-  font-weight: 650;
-}
-
-@media (max-width: 600px) {
-  .mqc-table th,
-  .mqc-table td {
-    padding: 8px 10px;
-    white-space: normal;
-  }
-  .mqc-sort {
-    padding: 8px 10px;
-  }
-  .mqc-value {
-    min-width: 96px;
-  }
 }
 
 /* Figure 4, Education: tracks on a time axis (js/timeline.js) */
@@ -4322,43 +3274,6 @@ main section[id] {
   background: linear-gradient(100deg, var(--card) 40%, var(--card-tint) 100%);
 }
 
-/* Wide screens: the details on the left, the QR code on the right. */
-.contact-qr {
-  display: none;
-  margin: 0;
-  text-align: center;
-}
-
-@media (min-width: 760px) {
-  .contact-card.has-qr {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 40px;
-  }
-  .contact-qr {
-    display: block;
-  }
-}
-
-.contact-qr img {
-  display: block;
-  width: 148px;
-  height: 148px;
-  margin: 0 auto;
-  border: 1px solid var(--rule);
-  border-radius: 14px;
-  background: #ffffff;
-}
-
-.contact-qr figcaption {
-  max-width: 11em;
-  margin: 10px auto 0;
-  color: var(--muted);
-  font-size: 0.8125rem;
-  line-height: 1.4;
-}
-
 .contact-note {
   margin: 0;
   color: var(--muted);
@@ -4392,14 +3307,11 @@ main section[id] {
   margin-top: 26px;
 }
 
-button.button {
+.copy-email {
+  min-width: 8.5em;
   font-family: inherit;
   font-size: 1rem;
   cursor: pointer;
-}
-
-.copy-email {
-  min-width: 8.5em;
 }
 
 .copy-email.is-done {
@@ -4467,224 +3379,6 @@ button.button {
   text-underline-offset: 3px;
 }
 
-/* "Cite this page" (js/cite.js): a footer button and a dialog with an APA
-   reference and a BibTeX entry. */
-.cite-open {
-  margin: 0 18px 0 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-
-.cite-open:hover {
-  color: var(--text);
-}
-
-.keys.cite {
-  width: min(640px, calc(100vw - 24px));
-}
-
-.cite-body {
-  padding: 16px 20px 20px;
-}
-
-.cite-block + .cite-block {
-  margin-top: 18px;
-}
-
-.cite-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.cite-label {
-  margin: 0;
-  color: var(--muted);
-  font: 650 0.8125rem/1.2 var(--sans);
-}
-
-.cite-copy {
-  padding: 4px 12px;
-  border: 1px solid var(--rule);
-  border-radius: 999px;
-  background: var(--card);
-  color: var(--text);
-  font: 600 0.8125rem/1.3 var(--sans);
-  cursor: pointer;
-}
-
-.cite-copy:hover {
-  border-color: var(--underline);
-}
-
-.cite-copy:active {
-  transform: translateY(1px);
-}
-
-.cite-text {
-  margin: 8px 0 0;
-  font-size: 0.9375rem;
-  line-height: 1.55;
-  overflow-wrap: anywhere;
-}
-
-.cite-bib {
-  margin: 8px 0 0;
-  padding: 12px 14px;
-  overflow-x: auto;
-  border: 1px solid var(--rule);
-  border-radius: 10px;
-  background: var(--bg);
-  font: 500 0.8125rem/1.55 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.cite-status {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-/* The colophon: which tool each part of the page is drawn after. */
-.colophon {
-  flex: 1 0 100%;
-  margin-top: 6px;
-}
-
-.colophon summary {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--muted);
-  cursor: pointer;
-  list-style: none;
-}
-
-.colophon summary::-webkit-details-marker {
-  display: none;
-}
-
-.colophon summary::before {
-  content: "";
-  width: 7px;
-  height: 7px;
-  border-right: 1.6px solid currentColor;
-  border-bottom: 1.6px solid currentColor;
-  transform: rotate(-45deg);
-  transition: transform 0.2s ease;
-}
-
-.colophon[open] summary::before {
-  transform: rotate(45deg);
-}
-
-.colophon summary:hover {
-  color: var(--text);
-}
-
-.colophon p {
-  max-width: 62em;
-  margin: 14px 0 0;
-  line-height: 1.55;
-}
-
-.colophon dl {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 6px 18px;
-  max-width: 62em;
-  margin: 12px 0 0;
-}
-
-.colophon dt {
-  color: var(--text);
-  font-weight: 600;
-}
-
-.colophon dd {
-  margin: 0;
-}
-
-@media (max-width: 600px) {
-  .colophon dl {
-    grid-template-columns: 1fr;
-    gap: 2px;
-  }
-  .colophon dd {
-    margin-bottom: 8px;
-  }
-}
-
-/* Keyboard shortcuts (js/keys.js). */
-.keys {
-  width: min(520px, calc(100vw - 24px));
-  max-width: none;
-  margin: 14vh auto auto;
-  padding: 0;
-  border: 1px solid var(--rule);
-  border-radius: 16px;
-  background: var(--card);
-  box-shadow: 0 40px 90px -30px rgba(22, 19, 43, 0.55);
-  color: var(--text);
-}
-
-.keys::backdrop {
-  background: rgba(22, 19, 43, 0.38);
-  -webkit-backdrop-filter: blur(3px);
-  backdrop-filter: blur(3px);
-}
-
-.keys-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 16px 16px 14px 20px;
-  border-bottom: 1px solid var(--rule);
-}
-
-.keys-title {
-  margin: 0;
-  font: 650 1.0625rem/1.2 var(--sans);
-}
-
-.keys-list {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 12px 18px;
-  margin: 0;
-  padding: 18px 20px 20px;
-  font-size: 0.9375rem;
-}
-
-.keys-list dt {
-  white-space: nowrap;
-}
-
-.keys-list dd {
-  margin: 0;
-  color: var(--muted);
-  line-height: 1.45;
-}
-
-.keys-combo {
-  color: var(--muted);
-  font-size: 0.8125rem;
-}
-
-.kbd-hint {
-  white-space: nowrap;
-}
-
 .noscript {
   padding-block: 24px;
   font-family: var(--serif);
@@ -4715,8 +3409,8 @@ button.button {
     overflow-x: auto;
     padding-inline: 2px 16px;
     scrollbar-width: none;
-    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
-    mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
   }
   .site-nav ul::-webkit-scrollbar {
     display: none;
@@ -4790,11 +3484,6 @@ figcaption {
   margin: 16mm 14mm;
 }
 
-/* The hero's contact line on paper, where links can't be clicked. */
-.print-contact {
-  display: none;
-}
-
 @media print {
   :root,
   :root[data-theme="dark"] {
@@ -4816,18 +3505,12 @@ figcaption {
   }
   .skip,
   .site-header,
-  .hero-status,
-  .aa-codon,
-  .colophon,
-  .blast,
-  .keys,
   .toolkit,
   .dogma,
   .metro,
   .journey,
   .skill-search,
   .pj-fig,
-  .xp-box,
   .actions,
   .contact-actions,
   .copy-status,
@@ -4847,41 +3530,6 @@ figcaption {
   }
   .section > h2 {
     position: static;
-    break-after: avoid;
-  }
-  .section > h2 + *,
-  .skills-head + * {
-    break-before: avoid;
-  }
-  .skills-head {
-    break-after: avoid;
-  }
-  /* Cards print in their compact layout (logo and dates above the text),
-     and a section heading is never left alone at the foot of a page. */
-  #experience-list,
-  #education-list {
-    container-type: normal;
-  }
-  #experience,
-  #skills,
-  #projects,
-  #education {
-    break-before: page;
-  }
-  #contact {
-    break-inside: avoid;
-  }
-  .print-contact {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 2pt 14pt;
-    margin: 4pt 0 0;
-    color: #000000;
-    font-size: 9.5pt;
-  }
-  .mqc-bar {
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
   }
   .xp,
   .pj,
@@ -4909,13 +3557,6 @@ figcaption {
   .net-stage {
     display: none !important;
   }
-  .mqc-scroll {
-    border-color: #cccccc;
-  }
-  .mqc-table tr,
-  .mqc {
-    break-inside: avoid;
-  }
   .skillnet .tree-list {
     position: static;
     display: grid;
@@ -4931,4 +3572,3 @@ figcaption {
     text-decoration: none;
   }
 }
-

@@ -1,7 +1,7 @@
 /* Small schematic figures for the project cards (Figure 3a–d).
    Each one shows the kind of result a project produces. They are drawn from
    seeded random numbers, so they look the same on every visit, and they are
-   illustrations, not real results. Colors come from the card's --pc. */
+   illustrations, not real results. Colours come from the card's --pc. */
 (function () {
   "use strict";
 
@@ -261,8 +261,8 @@
     },
     variants: {
       draw: variants,
-      label: "Schematic read coverage over a gene’s exons, and variant allele frequencies with a 5% line",
-      caption: "Schematic read coverage over a gene’s exons, and variants above and below the 5% allele-frequency line.",
+      label: "Schematic read coverage over a gene's exons, and variant allele frequencies with a 5% line",
+      caption: "Schematic read coverage over a gene's exons, and variants above and below the 5% allele-frequency line.",
     },
   };
 

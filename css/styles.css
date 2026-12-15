@@ -756,8 +756,162 @@ html.blast-open {
   letter-spacing: -0.02em;
 }
 
-.hero-name span {
+.hero-name > span {
   display: block;
+}
+
+/* The name, translated from codons as the page opens (js/name.js). */
+.aa {
+  position: relative;
+  display: inline-block;
+}
+
+.aa-letter {
+  display: inline-block;
+}
+
+.aa-codon {
+  position: absolute;
+  left: 50%;
+  bottom: 96%;
+  display: flex;
+  gap: 0.02em;
+  font: 700 max(11px, 0.15em)/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  letter-spacing: 0;
+  opacity: 0;
+  transform: translate(-50%, 0.25em);
+  transition: opacity 0.2s ease, transform 0.25s ease;
+  pointer-events: none;
+}
+
+.nt-a { color: #1f9d6a; }
+.nt-c { color: #1f7fc4; }
+.nt-g { color: #c98500; }
+.nt-t { color: #d4582a; }
+.nt-n { color: var(--muted); }
+
+/* Pointing at the name shows every codon above its letter. */
+@media (hover: hover) {
+  .hero-name:hover .aa-codon {
+    opacity: 1;
+    transform: translate(-50%, 0);
+    transition-delay: calc(var(--i) * 18ms);
+  }
+}
+
+/* Translating: the codons sit above the name like a message, and each
+   letter appears as the ribosome reads its codon. */
+.hero-name.translating .aa-letter {
+  opacity: 0;
+  filter: blur(8px);
+  transform: translateY(0.12em) scale(0.94);
+}
+
+.hero-name.translating .aa-codon {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  transition: opacity 0.3s ease;
+}
+
+.hero-name.translating.go .aa-letter {
+  opacity: 1;
+  filter: none;
+  transform: none;
+  transition: opacity 0.36s ease, filter 0.36s ease, transform 0.44s cubic-bezier(0.2, 0.9, 0.25, 1.15);
+  transition-delay: calc(var(--i) * 70ms + 160ms);
+}
+
+.hero-name.translating.go .aa-codon {
+  animation: codon-read 0.4s ease-out both;
+  animation-delay: calc(var(--i) * 70ms + 80ms);
+}
+
+@keyframes codon-read {
+  40% {
+    transform: translate(-50%, -0.12em) scale(1.25);
+  }
+  100% {
+    transform: translate(-50%, 0);
+    opacity: 0.55;
+  }
+}
+
+/* the ribosome: a soft glow that passes over each letter as it's read */
+.hero-name.translating.go .aa::before {
+  content: "";
+  position: absolute;
+  inset: 8% -6% 4%;
+  border-radius: 0.14em;
+  background: color-mix(in oklab, var(--accent) 22%, transparent);
+  opacity: 0;
+  animation: ribosome 0.34s ease-out both;
+  animation-delay: calc(var(--i) * 70ms + 70ms);
+}
+
+@keyframes ribosome {
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* A status line above the name, linking to Contact. */
+.hero-status {
+  margin: 0 0 26px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.hero-status a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 14px 7px 12px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--muted);
+  text-decoration: none;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.hero-status a:hover {
+  border-color: color-mix(in oklab, #22a06b 55%, var(--rule));
+  color: var(--text);
+}
+
+.status-dot {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22a06b;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .status-dot::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 2px solid #22a06b;
+    opacity: 0;
+    animation: status-ping 2.4s ease-out 5;
+  }
+}
+
+@keyframes status-ping {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.5);
+  }
+  80%,
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
 }
 
 .hero-role {
@@ -3350,6 +3504,192 @@ main section[id] {
 .tree-caption strong {
   color: var(--text);
   font-weight: 650;
+}
+
+/* Table 1, in About: my numbers as a MultiQC General Statistics table
+   (js/stats.js). */
+.mqc {
+  margin: 40px 0 0;
+}
+
+.mqc-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-bottom: 10px;
+}
+
+.section-body .mqc-title {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.mqc-count {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.mqc-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--card);
+}
+
+.mqc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.mqc-table th,
+.mqc-table td {
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.mqc-table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.mqc-table thead th {
+  padding: 0;
+  background: color-mix(in oklab, var(--text) 4%, var(--card));
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+
+.mqc-table .num {
+  text-align: right;
+}
+
+.mqc-sort {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 9px 14px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.mqc-sort:hover {
+  color: var(--text);
+}
+
+.num .mqc-sort {
+  justify-content: flex-end;
+}
+
+.mqc-arrow::after {
+  content: "\2195";
+  opacity: 0.45;
+}
+
+[aria-sort="ascending"] .mqc-arrow::after {
+  content: "\2191";
+  opacity: 1;
+}
+
+[aria-sort="descending"] .mqc-arrow::after {
+  content: "\2193";
+  opacity: 1;
+}
+
+.mqc-sample {
+  font-weight: 600;
+}
+
+.mqc-swatch {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 9px;
+  border-radius: 2px;
+  background: var(--s);
+  vertical-align: 1px;
+}
+
+.mqc-metric {
+  color: var(--muted);
+}
+
+.mqc-value {
+  position: relative;
+  min-width: 170px;
+}
+
+.mqc-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--w);
+  border-right: 2px solid color-mix(in oklab, var(--s) 75%, transparent);
+  background: color-mix(in oklab, var(--s) 20%, transparent);
+  transition: width 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.mqc.pre .mqc-bar {
+  width: 0;
+}
+
+.mqc-num {
+  position: relative;
+  font-weight: 650;
+}
+
+.mqc-table tbody tr.is-link {
+  cursor: pointer;
+}
+
+.mqc-table tbody tr.is-link:hover > *,
+.mqc-table tbody tr.is-link:focus-visible > * {
+  background-color: color-mix(in oklab, var(--s) 7%, transparent);
+}
+
+.mqc-table tbody tr:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.mqc-caption {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.mqc-caption strong {
+  color: var(--text);
+  font-weight: 650;
+}
+
+@media (max-width: 600px) {
+  .mqc-table th,
+  .mqc-table td {
+    padding: 8px 10px;
+    white-space: normal;
+  }
+  .mqc-sort {
+    padding: 8px 10px;
+  }
+  .mqc-value {
+    min-width: 96px;
+  }
 }
 
 /* Figure 4, Education: tracks on a time axis (js/timeline.js) */

@@ -132,6 +132,11 @@
     }
   }
   setText("hero-role", data.role);
+  if (data.status !== undefined) {
+    var statusLine = document.getElementById("hero-status");
+    if (!data.status && statusLine) statusLine.hidden = true;
+    else setText("hero-status-text", data.status);
+  }
   // index.html already carries the intro, so it shows before any script
   // runs; if `intro` in data.js has changed, the new text replaces it.
   var introNode = document.getElementById("intro");

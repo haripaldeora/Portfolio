@@ -11,6 +11,8 @@ window.PORTFOLIO = {
   // The top of the page: your name, the line in italics under it, and a short intro.
   name: "Haripal Deora",
   role: "Computational biologist and bioinformatician",
+  // A short line above your name that links to Contact. Leave "" to hide it.
+  status: "Graduating in December 2026 and open to bioinformatics roles",
   location: "Boston, MA",
 
   intro:
@@ -89,6 +91,25 @@ window.PORTFOLIO = {
     resume: "", // e.g. "assets/Haripal_Deora_Resume.pdf" (put the PDF in assets/)
     source: "https://github.com/haripaldeora/Portfolio", // this site's code, linked in the footer
   },
+
+  // Table 1 in About: my work in numbers, laid out like the General
+  // Statistics table of a MultiQC report. Every number comes from the
+  // Experience, Projects and Education entries below. `value` is the number
+  // used for the bar (counts get a log scale, percentages a linear one),
+  // `shown` is how it's written, and `goto` is the card it comes from.
+  stats: [
+    { sample: "Dana-Farber", metric: "Single cells screened", value: 1200000, shown: "1.2M+", goto: "xp-dana-farber-cancer-institute" },
+    { sample: "Dana-Farber", metric: "TCRs clustered with GLIPH2", value: 200000, shown: "200,000+", goto: "xp-dana-farber-cancer-institute" },
+    { sample: "Dana-Farber", metric: "Shared-motif TCR groups", value: 404, shown: "404+", goto: "xp-dana-farber-cancer-institute" },
+    { sample: "Dana-Farber", metric: "Patients", value: 203, shown: "203", goto: "xp-dana-farber-cancer-institute" },
+    { sample: "Heart disease models", metric: "Clinical records modeled", value: 50000, shown: "50,000", goto: "pj-heart-disease-prediction-with-machine-learning" },
+    { sample: "RNA-seq pipeline", metric: "Significant genes (FDR < 0.05)", value: 1000, shown: "1,000+", goto: "pj-end-to-end-rna-seq-pipeline-colorectal-cancer-under-nutlin-3-treatment" },
+    { sample: "RNA-seq pipeline", metric: "Enriched pathways", value: 20, shown: "20+", goto: "pj-end-to-end-rna-seq-pipeline-colorectal-cancer-under-nutlin-3-treatment" },
+    { sample: "RNA-seq pipeline", metric: "Analysis time saved", value: 40, unit: "%", shown: "40%", goto: "pj-end-to-end-rna-seq-pipeline-colorectal-cancer-under-nutlin-3-treatment" },
+    { sample: "Variant calling pipeline", metric: "On-target reads", value: 99, unit: "%", shown: "99%", goto: "pj-reproducible-ngs-variant-calling-and-genomic-analysis-pipeline" },
+    { sample: "Variant calling pipeline", metric: "SNV/indel sensitivity at 5% VAF", value: 100, unit: "%", shown: "100%", goto: "pj-reproducible-ngs-variant-calling-and-genomic-analysis-pipeline" },
+    { sample: "Northeastern MS", metric: "GPA", value: 3.83, max: 4, shown: "3.83 / 4.0", goto: "edu-northeastern-university" },
+  ],
 
   // Experience cards. `logo` is an image in assets/logos/ (leave "" to show the
   // name instead). `tags` are the skill pills at the bottom of each card.

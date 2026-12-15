@@ -931,6 +931,25 @@
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden && onScreen) run();
   });
+  // For the page search (js/blast.js): bring a skill into view and point at it.
+  window.skillNet = {
+    focus: function (name) {
+      var sk = null;
+      skills.forEach(function (x) { if (x.name === name) sk = x; });
+      if (!sk) return;
+      init();
+      if (input.value) {
+        input.value = "";
+        runSearch();
+      }
+      stage.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+      hover = null;
+      pinned = { skill: sk };
+      paint();
+      setTimeout(placeTip, 450);
+    },
+  };
+
   var evt;
   try {
     evt = new CustomEvent("skills:drawn");

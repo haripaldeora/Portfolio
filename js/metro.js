@@ -345,6 +345,16 @@
     update();
   }
 
+  // For the page search (js/blast.js): bring the map into view with a line picked.
+  window.metroMap = {
+    pick: function (i) {
+      if (!L[i]) return;
+      fig.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+      pinned = i;
+      update();
+    },
+  };
+
   function update() {
     var next = hover !== null ? hover : pinned;
     chips.forEach(function (c, i) { c.setAttribute("aria-pressed", String(pinned === i)); });

@@ -313,7 +313,7 @@
     return article;
   }));
 
-  // Skills: the full list under the map is drawn by js/skilltree.js (Figure 2b).
+  // Skills: the full list under the map is drawn by js/skillnet.js (Figure 2b).
 
   // Education: one card per university (like LinkedIn), with each degree on
   // a small timeline. Consecutive entries with the same school are grouped.

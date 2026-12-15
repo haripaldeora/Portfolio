@@ -2963,6 +2963,127 @@ main section[id] {
   opacity: 0.35;
 }
 
+/* Before the train reaches it, a feature is a pale outline of itself. */
+.jr-bar.jr-ghost {
+  fill: color-mix(in oklab, var(--t, var(--jr-work)) 16%, var(--card));
+  stroke: color-mix(in oklab, var(--t, var(--jr-work)) 40%, var(--card));
+  stroke-width: 1;
+}
+
+.jr-label-in.jr-label-ghost {
+  fill: color-mix(in oklab, var(--t, var(--jr-work)) 70%, var(--text));
+}
+
+.jr-feature .jr-label-out {
+  transition: opacity 0.3s ease;
+}
+
+.jr-feature:not(.reached) .jr-label-out {
+  opacity: 0.45;
+}
+
+.jr-ext {
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.journey.arrived .jr-ext {
+  opacity: 1;
+}
+
+.jr-track .jr-name {
+  transition: fill 0.25s ease;
+}
+
+.jr-track.riding .jr-name {
+  fill: color-mix(in oklab, var(--t, var(--jr-work)) 80%, var(--text));
+}
+
+.jr-year {
+  transition: fill 0.2s ease;
+}
+
+.jr-year.cur {
+  fill: var(--text);
+  font-weight: 800;
+}
+
+/* The train, and the arcs and spurs it lights as it goes. */
+.jr-train {
+  filter: drop-shadow(0 2px 4px rgba(22, 19, 43, 0.35));
+  pointer-events: none;
+}
+
+.jr-car {
+  fill: var(--t, var(--jr-work));
+  stroke: #ffffff;
+  stroke-width: 2;
+}
+
+.jr-lamp {
+  fill: #ffffff;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .jr-lamp {
+    animation: jr-lamp 0.9s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes jr-lamp {
+  to {
+    opacity: 0.35;
+  }
+}
+
+.jr-arc-lit {
+  fill: none;
+  stroke: var(--t, var(--jr-work));
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.jr-spur {
+  stroke: var(--muted);
+  stroke-width: 1.4;
+  stroke-dasharray: 3 3;
+  opacity: 0.6;
+}
+
+.jr-spur-lit {
+  stroke: var(--jr-work);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.journey-play {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  top: -4px;
+}
+
+.journey-map.is-narrow .journey-play {
+  position: static;
+  margin-top: 4px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .journey.arrived .jr-now-label {
+    animation: jr-now 1.1s ease-out 2;
+  }
+}
+
+.journey.arrived .jr-now-label {
+  fill: var(--accent);
+}
+
+@keyframes jr-now {
+  50% {
+    opacity: 0.35;
+  }
+}
+
 .jr-fade-a {
   stop-color: var(--t, var(--jr-work));
   stop-opacity: 0.9;

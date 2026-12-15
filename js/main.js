@@ -103,13 +103,32 @@
   }
 
   applyTheme(root.getAttribute("data-theme") === "dark" ? "dark" : "light");
-  if (toggle) {
-    toggle.addEventListener("click", function () {
-      var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  // Switching spreads the new theme out from the button in a circle, where
+  // the browser can animate it (View Transitions); elsewhere it's instant.
+  function switchTheme() {
+    var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    var apply = function () {
       applyTheme(next);
       try { localStorage.setItem("theme", next); } catch (e) {}
-    });
+    };
+    var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!document.startViewTransition || still || !toggle) {
+      apply();
+      return;
+    }
+    var r = toggle.getBoundingClientRect();
+    var x = r.left + r.width / 2, y = r.top + r.height / 2;
+    var reach = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+    var t = document.startViewTransition(apply);
+    t.ready.then(function () {
+      root.animate(
+        { clipPath: ["circle(0px at " + x + "px " + y + "px)", "circle(" + reach + "px at " + x + "px " + y + "px)"] },
+        { duration: 560, easing: "cubic-bezier(0.25, 0.8, 0.25, 1)", pseudoElement: "::view-transition-new(root)" }
+      );
+    }).catch(function () {});
   }
+  window.switchTheme = switchTheme;
+  if (toggle) toggle.addEventListener("click", switchTheme);
 
   // Hero
   // A line left as "" in data.js is hidden.

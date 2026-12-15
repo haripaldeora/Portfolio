@@ -344,6 +344,14 @@ button:focus-visible {
 .ideogram-strip .band.gneg { fill: #e6e4f0; }
 :root[data-theme="dark"] .ideogram-strip .band.gneg { fill: #2a2650; }
 
+/* The theme switch's circular reveal (js/main.js) replaces the default
+   cross-fade. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
 /* Search: a button in the header, and the BLAST-style dialog (js/blast.js). */
 .search-open {
   display: inline-flex;
@@ -4169,6 +4177,137 @@ main section[id] {
   text-decoration: underline;
   text-decoration-color: var(--underline);
   text-underline-offset: 3px;
+}
+
+/* The colophon: which tool each part of the page is drawn after. */
+.colophon {
+  flex: 1 0 100%;
+  margin-top: 6px;
+}
+
+.colophon summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  cursor: pointer;
+  list-style: none;
+}
+
+.colophon summary::-webkit-details-marker {
+  display: none;
+}
+
+.colophon summary::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-right: 1.6px solid currentColor;
+  border-bottom: 1.6px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 0.2s ease;
+}
+
+.colophon[open] summary::before {
+  transform: rotate(45deg);
+}
+
+.colophon summary:hover {
+  color: var(--text);
+}
+
+.colophon p {
+  max-width: 62em;
+  margin: 14px 0 0;
+  line-height: 1.55;
+}
+
+.colophon dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 18px;
+  max-width: 62em;
+  margin: 12px 0 0;
+}
+
+.colophon dt {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.colophon dd {
+  margin: 0;
+}
+
+@media (max-width: 600px) {
+  .colophon dl {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .colophon dd {
+    margin-bottom: 8px;
+  }
+}
+
+/* Keyboard shortcuts (js/keys.js). */
+.keys {
+  width: min(520px, calc(100vw - 24px));
+  max-width: none;
+  margin: 14vh auto auto;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: 0 40px 90px -30px rgba(22, 19, 43, 0.55);
+  color: var(--text);
+}
+
+.keys::backdrop {
+  background: rgba(22, 19, 43, 0.38);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+
+.keys-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 16px 14px 20px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.keys-title {
+  margin: 0;
+  font: 650 1.0625rem/1.2 var(--sans);
+}
+
+.keys-list {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 12px 18px;
+  margin: 0;
+  padding: 18px 20px 20px;
+  font-size: 0.9375rem;
+}
+
+.keys-list dt {
+  white-space: nowrap;
+}
+
+.keys-list dd {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.keys-combo {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.kbd-hint {
+  white-space: nowrap;
 }
 
 .noscript {

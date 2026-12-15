@@ -292,9 +292,10 @@
         made.svg,
         el("figcaption", {}, [el("strong", {}, "Figure 3" + letter + "."), " " + made.caption]),
       ]);
+      project.figureLabel = "3" + letter; // the skill network (js/skillnet.js) names projects by it
     }
 
-    var article = el("article", { className: "pj" + (project.accent ? " has-accent" : "") }, [
+    var article = el("article", { id: "pj-" + slug(project.title), className: "pj" + (project.accent ? " has-accent" : "") }, [
       figure,
       el("div", { className: "pj-body" }, [
         project.context ? el("p", { className: "meta" }, project.context) : null,

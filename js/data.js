@@ -91,10 +91,12 @@ window.PORTFOLIO = {
 
   // Experience cards. `logo` is an image in assets/logos/ (leave "" to show the
   // name instead). `tags` are the skill pills at the bottom of each card.
+  // `short` is the name used in the skill network (Figure 2b).
   experience: [
     {
       role: "Bioinformatics Research Co-op, Computational Immunology",
       org: "Dana-Farber Cancer Institute",
+      short: "Dana-Farber",
       team: "Ghobrial Lab",
       place: "Boston, MA",
       start: "Jul 2026",
@@ -111,6 +113,7 @@ window.PORTFOLIO = {
     {
       role: "Graduate Student (Research Affiliate)",
       org: "Broad Institute of MIT and Harvard",
+      short: "Broad Institute",
       team: "Getz Lab",
       place: "Cambridge, MA",
       start: "Jul 2026",
@@ -125,6 +128,7 @@ window.PORTFOLIO = {
 
   // Project cards. `accent` tints the card. `figure` draws a small schematic
   // above the text: "volcano", "plddt", "roc" or "variants" (leave "" for none).
+  // `short` is the name used in the skill network (Figure 2b).
   projects: [
     // Template for a new project (copy, paste above this line, fill in):
     // {
@@ -139,6 +143,7 @@ window.PORTFOLIO = {
     // },
     {
       title: "End-to-end RNA-seq pipeline: colorectal cancer under Nutlin-3 treatment",
+      short: "RNA-seq pipeline",
       accent: "#1f9d6a",
       figure: "volcano",
       points: [
@@ -150,6 +155,7 @@ window.PORTFOLIO = {
     },
     {
       title: "Protein structure prediction and developability screening with AlphaFold",
+      short: "AlphaFold screening",
       accent: "#1f7fc4",
       figure: "plddt",
       points: [
@@ -161,6 +167,7 @@ window.PORTFOLIO = {
     },
     {
       title: "Heart disease prediction with machine learning",
+      short: "Heart disease models",
       accent: "#5b5fd6",
       figure: "roc",
       points: [
@@ -172,6 +179,7 @@ window.PORTFOLIO = {
     },
     {
       title: "Reproducible NGS variant calling and genomic analysis pipeline",
+      short: "Variant calling pipeline",
       accent: "#d4582a",
       figure: "variants",
       points: [
@@ -287,20 +295,20 @@ window.PORTFOLIO = {
     },
   ],
 
-  // Figure 2b, every skill as a circular tree drawn like a phylogeny
-  // (js/skilltree.js). Each area is a clade, coloured with its `color` (the
-  // same as its line on the map); its `branches` group related tools, and
-  // each item is one leaf. An item can be a name, or { name, short } where
-  // `short` is the label drawn on the tree when the full name is too long to
-  // fit (the full name shows when someone points at it). Skills that are
-  // also stops on the map light up when their line is picked.
+  // Figure 2b, every skill as a network (js/skillnet.js). Each area is a
+  // cluster coloured with its `color` (the same as its line on the map), and
+  // its `branches` keep related tools next to each other. An item can be a
+  // name, or { name, short } where `short` is the label drawn in the network
+  // when the full name is long (the full name shows when someone points at
+  // it). Skills that are stops on the map are joined in the order of the
+  // line, and skills that a role or project above mentions are joined to it.
   skills: [
     {
       group: "Single-cell and immunology",
       color: "#1f7fc4",
       branches: [
         { name: "Single-cell", items: ["scRNA-seq", "Scanpy", "Seurat"] },
-        { name: "TCR", items: ["TCR-seq", { name: "TCR repertoire analysis", short: "Repertoire analysis" }, "GLIPH2", "tcrdist3", "OLGA"] },
+        { name: "TCR", items: ["TCR-seq", { name: "TCR repertoire analysis", short: "Repertoire analysis" }, "GLIPH2", "VDJdb", "tcrdist3", "OLGA"] },
         { name: "HLA", items: ["arcasHLA", "HLA genotyping"] },
       ],
     },
@@ -356,7 +364,7 @@ window.PORTFOLIO = {
       branches: [
         { name: "Workflows", items: ["Nextflow", "Snakemake", "Workflow automation", "Data integration"] },
         { name: "Compute", items: ["Docker", "Singularity", "Conda", "GCP", "HPC"] },
-        { name: "Databases", items: ["VDJdb", "Ensembl", "NCBI", "UniProt", "Gene Ontology", "KEGG", "Reactome", "BioMart", "BLAST"] },
+        { name: "Databases", items: ["Ensembl", "NCBI", "UniProt", "Gene Ontology", "KEGG", "Reactome", "BioMart", "BLAST"] },
       ],
     },
   ],

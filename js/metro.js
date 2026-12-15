@@ -283,9 +283,8 @@
     return btn;
   });
 
-  // Skills in the tree below the map (Figure 2b) that name a stop light up
-  // with its line. They're looked up each time, since the tree redraws
-  // itself when the screen changes size.
+  // Skills in the network below the map (Figure 2b) that name a stop light
+  // up with its line. They're looked up each time the line changes.
   function words(str) {
     return String(str).toLowerCase().split(/[\s,()\/]+/).filter(Boolean);
   }

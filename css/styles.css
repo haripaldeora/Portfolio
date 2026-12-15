@@ -2471,409 +2471,320 @@ main section[id] {
   display: none;
 }
 
-/* Figure 2b: every skill as a circular tree, drawn like a phylogeny
-   (js/skilltree.js). Wide screens put the legend beside the tree; narrow
-   ones draw the tree without names and list the skills under it. */
+/* Figure 2b: every skill as a network, drawn like a protein interaction
+   map (js/skillnet.js): areas are clusters with a soft membrane, the
+   pipelines from Figure 2a run through them, and on wide screens a rail of
+   roles and projects links to the skills they use. */
 
-.skilltree {
+.skillnet {
   position: relative;
   margin: 56px 0 0;
 }
 
-.skilltree .skills-head {
+.skillnet .skills-head {
   margin-top: 0;
 }
 
-.skilltree.is-wide {
-  display: grid;
-  grid-template-columns: minmax(250px, 1fr) auto;
-  grid-template-areas:
-    "head stage"
-    "legend stage"
-    "caption caption";
-  grid-template-rows: auto 1fr auto;
-  column-gap: 48px;
-  align-items: start;
-}
-
-.skilltree.is-wide .skills-head {
-  grid-area: head;
-}
-
-.skilltree.is-wide .tree-legend {
-  grid-area: legend;
-}
-
-.skilltree.is-wide .tree-stage {
-  grid-area: stage;
-}
-
-.skilltree.is-wide .tree-caption {
-  grid-area: caption;
-}
-
-/* The legend: one button per clade. */
-.tree-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 26px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.tree-key {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 34px;
-  padding: 4px 13px 4px 10px;
-  border: 1px solid var(--rule);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--text);
-  font: 600 0.8125rem/1.25 var(--sans);
-  text-align: left;
-  cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
-}
-
-.key-swatch {
-  flex: none;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--g);
-}
-
-.key-text {
-  display: block;
-}
-
-.key-branches {
-  display: none;
-}
-
-.key-count {
-  color: var(--muted);
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-}
-
-.tree-key:hover,
-.tree-key.on {
-  border-color: color-mix(in oklab, var(--g) 60%, var(--rule));
-  background: color-mix(in oklab, var(--g) 9%, var(--card));
-}
-
-.tree-key[aria-pressed="true"] {
-  border-color: var(--g);
-  box-shadow: inset 0 0 0 1px var(--g);
-}
-
-.tree-key:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.skilltree.is-wide .tree-legend {
-  flex-direction: column;
-  gap: 2px;
-  margin-top: 40px;
-}
-
-.skilltree.is-wide .tree-key {
-  display: grid;
-  grid-template-columns: 10px minmax(0, 1fr) auto;
-  align-items: start;
-  column-gap: 12px;
-  width: 100%;
-  padding: 9px 12px;
-  border-color: transparent;
-  border-radius: 12px;
-}
-
-.skilltree.is-wide .key-swatch {
-  margin-top: 5px;
-}
-
-.skilltree.is-wide .key-name {
-  display: block;
-  font-size: 0.9375rem;
-  font-weight: 650;
-  line-height: 1.3;
-}
-
-.skilltree.is-wide .key-branches {
-  display: block;
-  margin-top: 2px;
-  color: var(--muted);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  line-height: 1.4;
-}
-
-.skilltree.is-wide .key-count {
-  font-size: 0.875rem;
-  line-height: 1.6;
-}
-
-/* The tree: as big as fits on one screen under the header, so the whole
-   circle is in view at once (never more than 760px, never less than 540px). */
-.tree-stage {
-  --tree: min(760px, max(540px, calc(100vh - var(--header-h) - 48px)));
+.net-stage {
   position: relative;
-  width: min(100%, var(--tree));
-  margin: 12px auto 0;
-  border-radius: 50%;
-  container-type: inline-size;
+  margin-top: 22px;
   -webkit-user-select: none;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
 
-@supports (height: 100svh) {
-  .tree-stage {
-    --tree: min(760px, max(540px, calc(100svh - var(--header-h) - 48px)));
-  }
-}
-
-.skilltree.is-wide .tree-stage {
-  width: var(--tree);
-  margin: 0;
-}
-
-.skilltree.is-compact .tree-stage {
-  width: 100%;
-}
-
-.tree-stage:focus {
+.net-stage:focus {
   outline: none;
 }
 
-.tree-stage:focus-visible {
+.net-stage:focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 4px;
+  outline-offset: 8px;
+  border-radius: 14px;
 }
 
-.tree-stage.pointing {
-  cursor: pointer;
-}
-
-.tree-svg {
+.net-svg {
   display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1;
+  max-width: 100%;
   overflow: visible;
 }
 
-.tree-svg .wedge {
+.net-svg .blob {
   fill: var(--g);
-  opacity: 0.075;
+  fill-opacity: 0.075;
+  stroke: var(--g);
+  stroke-opacity: 0.32;
+  stroke-width: 1.5;
+  transition: fill-opacity 0.2s ease, stroke-opacity 0.2s ease;
+}
+
+.net-svg .blob.hl {
+  fill-opacity: 0.14;
+  stroke-opacity: 0.6;
+}
+
+:root[data-theme="dark"] .net-svg .blob {
+  fill-opacity: 0.12;
+  stroke-opacity: 0.42;
+}
+
+:root[data-theme="dark"] .net-svg .blob.hl {
+  fill-opacity: 0.2;
+  stroke-opacity: 0.7;
+}
+
+.net-svg .area-title {
+  fill: color-mix(in oklab, var(--g) 62%, var(--text));
+  font: 650 14px/1 var(--sans);
   transition: opacity 0.2s ease;
 }
 
-.tree-svg.dim .wedge {
-  opacity: 0.04;
+.net-svg .area-count {
+  fill: var(--muted);
+  font-weight: 500;
 }
 
-.tree-svg.dim .wedge.hl {
-  opacity: 0.15;
-}
-
-:root[data-theme="dark"] .tree-svg .wedge {
-  opacity: 0.12;
-}
-
-:root[data-theme="dark"] .tree-svg.dim .wedge {
-  opacity: 0.06;
-}
-
-:root[data-theme="dark"] .tree-svg.dim .wedge.hl {
-  opacity: 0.2;
-}
-
-.tree-svg .edge {
-  fill: none;
-  stroke: var(--g);
-  stroke-width: 1.7;
+.net-svg .path {
+  stroke: var(--p);
+  stroke-width: 2.6;
   stroke-linecap: round;
-  stroke-linejoin: round;
+  opacity: 0.5;
   transition: opacity 0.2s ease, stroke-width 0.2s ease;
 }
 
-.tree-svg .edge-area {
-  stroke: var(--muted);
-  stroke-width: 2;
+.net-svg .path.hl {
+  opacity: 1;
+  stroke-width: 3.4;
 }
 
-.tree-svg .edge-leaf {
+/* Links to roles and projects show only for what's picked, so the map
+   stays calm. */
+.net-svg .spoke {
+  stroke: var(--text);
   stroke-width: 1.3;
-}
-
-.tree-svg.dim .edge:not(.hl) {
-  opacity: 0.2;
-}
-
-.tree-svg .edge.hl {
-  stroke: var(--g);
-  stroke-width: 3;
-}
-
-.tree-svg .edge-leaf.hl {
-  stroke-width: 2.2;
-}
-
-.tree-svg .strip {
-  fill: var(--g);
+  stroke-dasharray: 3 4;
+  opacity: 0;
   transition: opacity 0.2s ease;
 }
 
-.tree-svg .strip.alt {
-  fill: color-mix(in oklab, var(--g) 52%, var(--card));
+.net-svg .spoke.hl {
+  opacity: 0.55;
 }
 
-.tree-svg.dim .strip:not(.hl) {
-  opacity: 0.3;
+.net-svg .node {
+  cursor: pointer;
+  transition: opacity 0.2s ease;
 }
 
-.tree-svg .tip {
-  fill: var(--g);
-  stroke: var(--card);
-  stroke-width: 1.2;
+@media (hover: hover) and (pointer: fine) {
+  .net-svg .node {
+    cursor: grab;
+  }
+}
+
+.net-stage.dragging,
+.net-stage.dragging .node {
+  cursor: grabbing;
+}
+
+.net-svg .hit {
+  fill: transparent;
+}
+
+.net-svg .dot {
+  stroke: color-mix(in oklab, var(--g) 55%, #000000);
+  stroke-width: 0.8;
   transform-box: fill-box;
   transform-origin: center;
   transition: transform 0.2s ease;
 }
 
-.tree-svg .leaf {
-  transition: opacity 0.2s ease;
-}
-
-.tree-svg .leaf text {
+.net-svg .name {
   fill: var(--text);
-  font-family: var(--sans);
-  font-weight: 500;
+  font: 500 13px/1 var(--sans);
+  /* a halo in the cluster's own tint, so paths never run through a name */
+  stroke: color-mix(in oklab, var(--g) 7.5%, var(--bg));
+  stroke-width: 5px;
+  stroke-linejoin: round;
+  paint-order: stroke;
 }
 
-.tree-svg.dim .leaf:not(.hl) {
-  opacity: 0.28;
+:root[data-theme="dark"] .net-svg .name {
+  stroke: color-mix(in oklab, var(--g) 12%, var(--bg));
 }
 
-.tree-svg .leaf.hl text,
-.tree-svg .leaf.on text {
+.net-stage.dim .node:not(.hl) {
+  opacity: 0.22;
+}
+
+.net-stage.dim .path:not(.hl) {
+  opacity: 0.1;
+}
+
+.net-stage.dim .blob:not(.hl) {
+  fill-opacity: 0.04;
+  stroke-opacity: 0.16;
+}
+
+.net-stage.dim .area-title:not(.hl) {
+  opacity: 0.45;
+}
+
+.net-svg .node.hl .name,
+.net-svg .node.on .name {
   font-weight: 650;
 }
 
-.tree-svg .leaf.picked .tip,
-.tree-svg .leaf.match .tip {
-  transform: scale(1.75);
+.net-svg .node.picked .dot,
+.net-svg .node.match .dot {
+  transform: scale(1.5);
 }
 
 /* Lit from the map (js/metro.js), in the picked line's colour. */
-.tree-svg .leaf.on .tip {
+.net-svg .node.on .dot {
   fill: var(--c);
-  transform: scale(1.9);
+  transform: scale(1.6);
 }
 
-.tree-svg .leaf.on text {
+.net-svg .node.on .name {
   fill: color-mix(in oklab, var(--c) 72%, var(--text));
 }
 
-.tree-root line {
-  stroke: var(--muted);
-  stroke-width: 2;
-  stroke-linecap: round;
-}
-
-.tree-root circle {
-  fill: var(--text);
-}
-
-/* What's picked, in the ring's hole. */
-.tree-readout {
+/* Roles and projects: links to their cards, in a rail between the rows. */
+.net-hub {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  display: grid;
-  justify-items: center;
-  gap: 3px;
-  transform: translate(-50%, -50%);
-  text-align: center;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 14px 0 12px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: 0 1px 2px rgba(22, 19, 43, 0.05), 0 8px 18px -12px rgba(22, 19, 43, 0.35);
+  color: var(--text);
+  font: 600 0.8125rem/1 var(--sans);
+  text-decoration: none;
+  white-space: nowrap;
+  transform: translateY(-50%);
+  transition: opacity 0.2s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.net-hub.is-role {
+  padding: 0 14px;
+  background: #ffffff;
+}
+
+.net-hub img {
+  display: block;
+  width: auto;
+  height: 22px;
+}
+
+.hub-fig {
+  padding: 4px 6px;
+  border-radius: 6px;
+  background: var(--tag);
+  color: var(--muted);
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+
+.net-hub:hover,
+.net-hub.hl {
+  border-color: color-mix(in oklab, var(--text) 45%, var(--rule));
+}
+
+.net-hub:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.net-stage.dim .net-hub:not(.hl) {
+  opacity: 0.4;
+}
+
+/* A labelled divider above the rail of roles and projects. */
+.net-rail-label {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
   pointer-events: none;
 }
 
-.readout-swatch {
-  width: 22px;
-  height: 5px;
-  margin-bottom: 5px;
-  border-radius: 3px;
-  background: var(--g);
+.net-rail-label::before,
+.net-rail-label::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--rule);
 }
 
-.readout-name {
-  margin: 0;
-  color: var(--text);
-  font: 650 clamp(0.875rem, 2.3cqi, 1.0625rem) / 1.25 var(--sans);
-  text-wrap: balance;
-  overflow-wrap: anywhere;
+/* What a skill is and where it's used. */
+.net-tip {
+  position: absolute;
+  z-index: 3;
+  width: max-content;
+  max-width: 270px;
+  padding: 10px 13px 11px;
+  border-top: 3px solid var(--g, var(--accent));
+  border-radius: 10px;
+  background: var(--text);
+  box-shadow: 0 12px 28px -14px rgba(22, 19, 43, 0.55);
+  color: var(--bg);
+  pointer-events: none;
+  transform: translate(-50%, -100%);
 }
 
-.readout-path {
+.net-tip.below {
+  transform: translate(-50%, 0);
+}
+
+.net-tip p {
   margin: 0;
-  color: var(--muted);
-  font-size: clamp(0.71875rem, 1.75cqi, 0.8125rem);
+}
+
+.tip-name {
+  font-weight: 650;
+  font-size: 0.9375rem;
+  line-height: 1.3;
+}
+
+.tip-path {
+  margin-top: 2px;
+  opacity: 0.72;
+  font-size: 0.8125rem;
   line-height: 1.35;
-  text-wrap: balance;
 }
 
-.readout-map {
-  margin: 3px 0 0;
-  color: color-mix(in oklab, var(--g) 70%, var(--text));
-  font-size: clamp(0.6875rem, 1.6cqi, 0.75rem);
-  font-weight: 600;
-  line-height: 1.35;
-  text-wrap: balance;
-}
-
-.readout-hint {
-  margin: 0;
-  color: var(--muted);
-  font-size: clamp(0.75rem, 1.9cqi, 0.875rem);
+.tip-row {
+  margin-top: 6px !important;
+  font-size: 0.8125rem;
   line-height: 1.4;
-  text-wrap: balance;
 }
 
-/* The list: for screen readers on wide screens, shown on narrow ones. */
-.skilltree:not(.is-compact) .tree-list {
+.tip-row + .tip-row {
+  margin-top: 2px !important;
+}
+
+/* The same skills as a list: read by screen readers, and printed. */
+.skillnet .tree-list {
   position: absolute;
   width: 1px;
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-
-.skilltree.is-compact .tree-legend {
-  display: none;
-}
-
-.skilltree.is-compact .tree-stage {
-  margin-top: 22px;
-}
-
-.skilltree.is-compact .readout-name {
-  font-size: 0.9375rem;
-}
-
-.skilltree.is-compact .readout-path,
-.skilltree.is-compact .readout-hint {
-  font-size: 0.75rem;
-}
-
-.skilltree.is-compact .readout-map {
-  display: none;
 }
 
 .tree-list {
@@ -3202,12 +3113,18 @@ main section[id] {
 
 /* A card someone jumped to from Figure 4 glows for a moment. */
 @media (prefers-reduced-motion: no-preference) {
-  .xp.flash {
+  .xp.flash,
+  .pj.flash {
     animation: card-flash 2s ease-out;
   }
 }
 
-.xp.flash {
+.pj {
+  --brand: var(--pc);
+}
+
+.xp.flash,
+.pj.flash {
   outline: 3px solid color-mix(in oklab, var(--brand, var(--accent)) 55%, transparent);
   outline-offset: 4px;
 }
@@ -3510,15 +3427,10 @@ figcaption {
   .skills-head {
     margin-top: 0;
   }
-  .skilltree {
-    display: block !important;
-  }
-  .tree-stage,
-  .tree-legend {
+  .net-stage {
     display: none !important;
   }
-  .skilltree:not(.is-compact) .tree-list,
-  .skilltree.is-compact .tree-list {
+  .skillnet .tree-list {
     position: static;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));

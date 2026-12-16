@@ -1363,7 +1363,7 @@ html.blast-open {
   }
 }
 
-/* Once they have, the animation is switched off (so the lens copy never replays it). */
+/* Once they have, the animation is switched off so it never replays. */
 .toolkit.settled .cell.tool {
   animation: none;
 }
@@ -1572,21 +1572,6 @@ html.blast-open {
   }
 }
 
-/* The lens: a magnified copy of the tissue in a ring, tool names on top. */
-.lens {
-  display: none;
-  pointer-events: none;
-}
-
-.toolkit.lens-on .lens {
-  display: inline;
-}
-
-.lens-ring {
-  fill: none;
-  stroke: #ffffff;
-}
-
 /* The tour's zoom: names on the cells, outlines and graph lines kept fine,
    and the floating group labels out of the way. */
 .zoom-names {
@@ -1611,66 +1596,18 @@ html.blast-open {
   pointer-events: none;
 }
 
-.toolkit.zoomed .tissue-content:not(.lens-image) .membrane {
+.toolkit.zoomed .tissue-content .membrane {
   vector-effect: non-scaling-stroke;
 }
 
-.toolkit.zoomed .tissue-content:not(.lens-image) .knn line {
+.toolkit.zoomed .tissue-content .knn line {
   stroke-width: calc(1.4px / var(--z, 1));
 }
 
-.toolkit.zoomed .tissue-content:not(.lens-image) .knn .node {
+.toolkit.zoomed .tissue-content .knn .node {
   transform: scale(calc(1.5 / var(--z, 1)));
   transform-box: fill-box;
   transform-origin: center;
-}
-
-/* Lines inside the lens are scaled up with it; keep them fine. */
-.lens-image .knn line {
-  stroke-width: 0.65;
-}
-
-.lens-ring-back {
-  fill: none;
-  stroke: rgba(22, 19, 43, 0.55);
-  filter: drop-shadow(0 6px 10px rgba(22, 19, 43, 0.35));
-}
-
-.lens-names {
-  fill: #ffffff;
-  stroke: rgba(16, 12, 36, 0.62);
-  font-family: var(--sans);
-  font-weight: 650;
-  paint-order: stroke;
-  stroke-linejoin: round;
-  text-anchor: middle;
-}
-
-.lens-name {
-  transition: opacity 0.2s ease;
-}
-
-.lens-name.dim {
-  opacity: 0.4;
-}
-
-.lens-power {
-  fill: #ffffff;
-  stroke: rgba(16, 12, 36, 0.6);
-  font-family: var(--sans);
-  font-weight: 700;
-  paint-order: stroke;
-  text-anchor: middle;
-}
-
-/* The pointer's own tag and any group label under the lens step aside. */
-.toolkit.lens-on .tissue-tip {
-  display: none;
-}
-
-.tissue-label.under-lens {
-  opacity: 0 !important;
-  pointer-events: none;
 }
 
 /* The tour: a button in the viewer bar, then the story in the caption. */

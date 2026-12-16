@@ -596,33 +596,36 @@
 
   // --------------------------------------------------- caption and highlight
 
-  function defaultCaption() {
-    caption.textContent = "";
+  // Both write into the caption, or into another element given as `el`.
+  function defaultCaption(el) {
+    el = el || caption;
+    el.textContent = "";
     var strong = document.createElement("strong");
     strong.textContent = "Figure 1.";
-    caption.appendChild(strong);
-    caption.appendChild(document.createTextNode(
+    el.appendChild(strong);
+    el.appendChild(document.createTextNode(
       " My toolkit as a multiplexed tissue image, like the spatial proteomics data I analyze: " +
       "each cell is a tool or method I work with, grouped by domain. Point at or tap a cell to see which tool it is, or take the tour."
     ));
   }
 
-  function groupCaption(gi, ti) {
+  function groupCaption(gi, ti, el) {
     var g = groups[gi];
-    caption.textContent = "";
+    el = el || caption;
+    el.textContent = "";
     var strong = document.createElement("strong");
     strong.textContent = g.name + ".";
-    caption.appendChild(strong);
-    caption.appendChild(document.createTextNode(" "));
+    el.appendChild(strong);
+    el.appendChild(document.createTextNode(" "));
     (g.tools || []).forEach(function (tool, t) {
-      if (t) caption.appendChild(document.createTextNode(", "));
+      if (t) el.appendChild(document.createTextNode(", "));
       if (t === ti) {
         var hit = document.createElement("span");
         hit.className = "hit-tool";
         hit.textContent = tool;
-        caption.appendChild(hit);
+        el.appendChild(hit);
       } else {
-        caption.appendChild(document.createTextNode(tool));
+        el.appendChild(document.createTextNode(tool));
       }
     });
   }
@@ -838,6 +841,56 @@
   }
 
   defaultCaption();
+
+  // ------------------------------------------------ a caption that holds still
+  // The figure sits centered beside the text, so a caption that gained or lost
+  // a line while you point at the tissue would move the picture under the
+  // pointer: the pointer lands on another cell, the caption changes back, and
+  // the picture shakes. So the caption box stays as tall as the tallest
+  // caption that pointing or tapping can show, measured at the current width
+  // (all of them at once, in hidden copies, so it costs one layout).
+  var captionFloor = parseFloat(getComputedStyle(caption).minHeight) || 0;
+  var captionWidth = -1;
+  function holdCaptionHeight() {
+    var width = caption.clientWidth;
+    if (!width) return;
+    captionWidth = width;
+    var copies = document.createElement("div");
+    copies.setAttribute("aria-hidden", "true");
+    copies.style.cssText = "position:absolute;left:0;top:0;visibility:hidden;pointer-events:none;width:" + width + "px";
+    var copy = function (fill) {
+      var p = document.createElement("p");
+      p.className = "toolkit-caption";
+      p.style.cssText = "margin:0;min-height:0";
+      fill(p);
+      copies.appendChild(p);
+    };
+    copy(function (p) { defaultCaption(p); });
+    groups.forEach(function (g, gi) {
+      copy(function (p) { groupCaption(gi, -1, p); });
+      (g.tools || []).forEach(function (tool, ti) {
+        copy(function (p) { groupCaption(gi, ti, p); });
+      });
+    });
+    figure.appendChild(copies);
+    var tallest = captionFloor;
+    Array.prototype.forEach.call(copies.children, function (p) {
+      tallest = Math.max(tallest, p.getBoundingClientRect().height);
+    });
+    figure.removeChild(copies);
+    caption.style.minHeight = tallest.toFixed(2) + "px";
+  }
+  holdCaptionHeight();
+  // Measure again once the web fonts are in, and whenever the width changes.
+  if (document.fonts) {
+    if (document.fonts.ready) document.fonts.ready.then(function () { holdCaptionHeight(); });
+    if (document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", function () { holdCaptionHeight(); });
+  }
+  if (window.ResizeObserver) {
+    new ResizeObserver(function () {
+      if (caption.clientWidth !== captionWidth) holdCaptionHeight();
+    }).observe(caption);
+  }
 
   // --------------------------------------------------------- the scan reveal
 
